@@ -184,6 +184,7 @@ pub struct PracticeState {
     pub overlay_tint: Color,
     pub screen_shake: f32,
     pub sfx_mask: u32,
+    pub bomb_queued: bool,
     pub rng: Rng64,
     pub spell_phase_age: u32,
     pub cycle_idx: u32,
@@ -224,6 +225,7 @@ impl Default for PracticeState {
             overlay_tint: Color::srgba(0.0, 0.0, 0.0, 0.0),
             screen_shake: 0.0,
             sfx_mask: 0,
+            bomb_queued: false,
             rng: Rng64(0x2026_1217_CAFE_BABE),
             spell_phase_age: 0,
             cycle_idx: 0,
@@ -613,8 +615,7 @@ pub fn handle_commands_and_hotkeys(
                 }
             }
             UiCommand::TriggerBomb => {
-                // Handled via dedicated bomb flag in keyboard/command trigger below
-                state.sfx_mask |= 1 << 30; // internal request bit
+                state.bomb_queued = true;
             }
             UiCommand::SetPointer { active, x, y } => {
                 state.pointer_active = active;
@@ -635,7 +636,7 @@ pub fn handle_commands_and_hotkeys(
         state.autofire = !state.autofire;
     }
     if keys.just_pressed(KeyCode::KeyX) || keys.just_pressed(KeyCode::KeyK) {
-        state.sfx_mask |= 1 << 30;
+        state.bomb_queued = true;
     }
 }
 
@@ -705,6 +706,7 @@ pub fn reset_spell_if_needed(
     state.cycle_idx = 0;
     state.boss_target = Vec2::new(0.0, 165.0);
     state.sfx_mask = SFX_SPELL_START;
+    state.bomb_queued = false;
 
     if let Ok(mut pt) = player_q.single_mut() {
         pt.translation = Vec3::new(0.0, -220.0, 10.0);
@@ -736,8 +738,8 @@ pub fn fixed_simulation_step(
     mut e_bullets: Query<(Entity, &mut Transform, &mut EnemyBullet, &mut Mesh2d), (Without<Player>, Without<Boss>, Without<PlayerBullet>, Without<BombOrb>)>,
     mut bomb_orbs: Query<(Entity, &mut Transform, &mut BombOrb), (Without<Player>, Without<Boss>, Without<PlayerBullet>, Without<EnemyBullet>)>,
 ) {
-    let bomb_requested = (state.sfx_mask & (1 << 30)) != 0;
-    state.sfx_mask &= !(1 << 30);
+    let bomb_requested = state.bomb_queued;
+    state.bomb_queued = false;
 
     if state.paused || state.status != RunStatus::Playing {
         return;
