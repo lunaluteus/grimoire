@@ -75,6 +75,7 @@ pub enum BulletKind {
     ButterflyBlue,
     ButterflyPurple,
     ButterflyRed,
+    BigOrbRed,
 }
 
 impl BulletKind {
@@ -91,6 +92,7 @@ impl BulletKind {
             Self::ButterflyBlue => assets.butterfly_blue.clone(),
             Self::ButterflyPurple => assets.butterfly_purple.clone(),
             Self::ButterflyRed => assets.butterfly_red.clone(),
+            Self::BigOrbRed => assets.big_orb_red.clone(),
         }
     }
 
@@ -114,6 +116,7 @@ impl BulletKind {
             Self::OrbCyan => 3.8,
             Self::StarGold => 3.5,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
+            Self::BigOrbRed => 10.5,
         }
     }
 }
@@ -189,8 +192,8 @@ impl Default for PracticeState {
             paused: false,
             autofire: true,
             frame: 0,
-            timer: 36.0,
-            max_time: 36.0,
+            timer: 40.0,
+            max_time: 40.0,
             boss_hp: 1.0,
             boss_max_hp: 1.0,
             is_survival: true,
@@ -309,6 +312,8 @@ pub struct Familiar {
 pub struct LaserBeam {
     pub origin: Vec2,
     pub angle: f32,
+    pub sweep_vel: f32,
+    pub sweep_dur: u32,
     pub length: f32,
     pub half_width: f32,
     pub age: u32,
@@ -430,6 +435,8 @@ pub fn spawn_laser(
     assets: &DanmakuAssets,
     origin: Vec2,
     angle: f32,
+    sweep_vel: f32,
+    sweep_dur: u32,
     length: f32,
     half_width: f32,
     telegraph_dur: u32,
@@ -446,6 +453,8 @@ pub fn spawn_laser(
         LaserBeam {
             origin,
             angle,
+            sweep_vel,
+            sweep_dur,
             length,
             half_width,
             age: 0,
@@ -459,6 +468,43 @@ pub fn spawn_laser(
         Transform::from_xyz(origin.x, origin.y, 13.0)
             .with_rotation(Quat::from_rotation_z(angle))
             .with_scale(Vec3::new(length, 1.8, 1.0)),
+    ));
+}
+
+pub fn spawn_split_bullet(
+    commands: &mut Commands,
+    assets: &DanmakuAssets,
+    kind: BulletKind,
+    pos: Vec2,
+    init_vel: Vec2,
+    final_vel: Vec2,
+    tag: u8,
+) {
+    let angle = init_vel.y.atan2(init_vel.x);
+    let rot = if kind.directional() {
+        Quat::from_rotation_z(angle)
+    } else {
+        Quat::IDENTITY
+    };
+    let z = if kind == BulletKind::BigOrbRed { 14.0 } else { 15.0 };
+    commands.spawn((
+        EnemyBullet {
+            kind,
+            vel: init_vel,
+            stored_vel: init_vel,
+            angle,
+            target_angle: final_vel.y.atan2(final_vel.x),
+            hitbox_r: kind.hitbox_radius(),
+            grazed: false,
+            age: 0,
+            tag,
+            frozen: false,
+            rewound: false,
+            rewind_vel: final_vel,
+        },
+        Mesh2d(kind.mesh(assets)),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(pos.x, pos.y, z).with_rotation(rot),
     ));
 }
 
@@ -1056,7 +1102,13 @@ pub fn sync_visuals_and_bridge(
             hxt.translation.y = bt.translation.y;
             let spin = if state.time_frozen { 0.0 } else { state.frame as f32 * 0.02 };
             hxt.rotation = Quat::from_rotation_z(spin);
-            let base = if state.spell_id == 2 { 0.72 } else { 1.0 };
+            let base = if state.spell_id == 3 {
+                1.48
+            } else if state.spell_id == 2 {
+                0.72
+            } else {
+                1.0
+            };
             let pulse = base + (state.frame as f32 * 0.06).sin() * 0.04;
             hxt.scale = Vec3::splat(pulse);
         }
@@ -1203,6 +1255,12 @@ pub fn update_lasers_and_familiars(
         if laser.age >= total {
             commands.entity(ent).despawn();
             continue;
+        }
+
+        // Smooth rotating telegraph sweep (e.g. PCB Hangonchou cyan CW / magenta CCW lock-in!)
+        if laser.age <= laser.sweep_dur && laser.sweep_vel != 0.0 {
+            laser.angle += laser.sweep_vel;
+            tf.rotation = Quat::from_rotation_z(laser.angle);
         }
 
         let width_scale = if laser.age < laser.telegraph_dur {

@@ -17,7 +17,7 @@ pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
         3 => SpellMeta {
             base_hp: 1.0, // Timeout survival card (invulnerable Boss)
-            time_limit: 36.0,
+            time_limit: 40.0,
             base_bonus: 3_000_000,
             is_survival: true,
         },

@@ -3,32 +3,32 @@
 //! Original Reference:
 //!   Touhou 7: Perfect Cherry Blossom (东方妖妖梦) Stage 6 Final — Yuyuko Saigyouji
 //!   Resurrection Butterfly -80% Reflowering- (「反魂蝶 -八分咲-」)
-//!   Visual DNA verified directly from THBWiki PCB screenshots:
-//!     - Yuyuko's ethereal dark silhouette + glowing cherry-blossom halo in upper center
-//!     - Ring of glowing spirit familiars around Yuyuko firing alternating Magenta & Cyan
-//!       straight lasers (preceded by crisp razor-thin telegraph lines!)
-//!     - Alternating Blue/Purple radial butterfly ribbons & dazzling Crimson curved butterfly grids
-//!     - Timeout Survival Spell Card (survive the reflowering cycles to capture!)
 //!
-//! Creative Remix (LuaSTG Weekly Style — "Wither & Reflower / 枯荣双息"):
-//!   1. Familiar ring smoothly revolves 30° between bloom waves, sweeping thin telegraph beams
-//!      into a fresh angular lattice before igniting thick HDR Magenta/Cyan lasers.
-//!   2. When the Crimson butterfly burst blooms, remaining Blue/Purple butterflies briefly
-//!      "wither" (decelerate & curl gently like falling cherry petals) as the sharp red
-//!      counter-rotating diagonal butterfly grid slices across the field.
-//!   3. Each successive cycle deepens the bloom (一分咲 → 三分咲 → 五分咲 → 八分咲 → 满开),
-//!      gently ramping ring density and rotation tempo through the 36-second survival!
+//! Faithful PCB Mechanics + LuaSTG Weekly Remix ("双华轮回"):
+//!   1. Rotating Lock-In Lasers: Cyan sweeps CW, Magenta sweeps CCW during telegraph,
+//!      locks cleanly, then ignites (6 -> 8 -> 10 -> 12+ ways across bloom cycles).
+//!   2. 6-Ring Stacked Blue (3-stack) & Purple (2-stack) Butterflies: Emerge as tight
+//!      concentric rings and peel radially apart at Yuyuko's magic-circle rim.
+//!   3. True PCB 4-Wave 3-Stacked Red Butterflies (赤蝶弾 3発重ね):
+//!      4 rapid rings alternating CW / CCW / CW / CCW. Each node is 3 overlapped red
+//!      butterflies expanding slowly to Yuyuko's magic-circle boundary (upper playfield!),
+//!      then smoothly accelerating & separating into 3 speed tiers with harmonic petal
+//!      shear so each wave's slow tail interlocks with the next opposing wave's fast front!
+//!      Zero late bends — every butterfly flies 100% straight across the lower playfield.
+//!   4. 3-Stacked Giant Red Bubble Orbs (赤大弾): From Cycle 2 onward on Hard/Lunatic
+//!      (Cycle 3 on Normal), 3-deep radial crimson orb columns surge through the laser lanes.
 
 use crate::bridge::{SFX_REWIND, SFX_TIME_RESUME};
 use crate::engine::{
-    shapes::DanmakuAssets, spawn_enemy_bullet, spawn_laser, spawn_particles, spawn_shockwave,
+    shapes::DanmakuAssets, spawn_laser, spawn_particles, spawn_shockwave, spawn_split_bullet,
     BombOrb, Boss, BulletKind, Difficulty, EnemyBullet, Familiar, Player, PlayerBullet,
     PracticeState,
 };
 use bevy::prelude::*;
 use std::f32::consts::TAU;
 
-const CYCLE_LEN: u32 = 270; // 4.5s per full Blue/Purple -> Crimson bloom cycle
+const CYCLE_LEN: u32 = 320; // 5.33s full Hangonchou bloom cycle (~7 cycles across 40s)
+const ANCHORS_X: [f32; 8] = [0.0, 42.0, -42.0, 34.0, -34.0, 26.0, -26.0, 0.0];
 
 pub fn step(
     commands: &mut Commands,
@@ -42,194 +42,293 @@ pub fn step(
     >,
 ) {
     state.time_frozen = false;
-    state.boss_target = Vec2::new(0.0, 172.0);
 
-    // Spawn orbiting familiar ring on frame 1
+    // Spawn orbiting sakura-spirit familiar ring on frame 1
     if state.spell_phase_age == 1 {
-        let fam_count = match state.difficulty {
-            Difficulty::Normal => 6,
-            Difficulty::Hard => 6,
-            Difficulty::Lunatic => 8,
-        };
-        for k in 0..fam_count {
-            let ang = (k as f32 / fam_count as f32) * TAU;
+        state.boss_target = Vec2::new(0.0, 178.0);
+        for k in 0..8 {
+            let ang = (k as f32 / 8.0) * TAU;
             commands.spawn((
                 Familiar {
                     base_angle: ang,
-                    radius: 86.0,
-                    is_cyan: k % 2 == 1,
+                    radius: 80.0,
+                    is_cyan: k % 2 == 0,
                 },
                 Mesh2d(assets.familiar_orb.clone()),
                 MeshMaterial2d(assets.mat_white.clone()),
                 Transform::from_xyz(
-                    boss_pos.x + ang.cos() * 86.0,
-                    boss_pos.y + ang.sin() * 86.0,
+                    boss_pos.x + ang.cos() * 80.0,
+                    boss_pos.y + ang.sin() * 80.0,
                     8.0,
                 ),
             ));
         }
     }
 
-    if state.spell_phase_age < 30 {
+    if state.spell_phase_age < 24 {
         return;
     }
 
-    let t = state.spell_phase_age - 30;
+    let t = state.spell_phase_age - 24;
     let cf = t % CYCLE_LEN;
     let cycle = t / CYCLE_LEN;
     state.cycle_idx = cycle;
 
     let sp = state.difficulty.bullet_speed();
-    let dens = state.difficulty.density();
-    // Escalate gently across bloom stages (0..1)
-    let bloom_progress = (1.0 - state.timer / state.max_time).clamp(0.0, 1.0);
-    let fam_count = if state.difficulty == Difficulty::Lunatic { 8 } else { 6 };
+    let bloom = (1.0 - state.timer / state.max_time).clamp(0.0, 1.0);
 
-    // Smooth familiar ring angular phase (rotates 30 deg during transition cf 120..155)
-    let base_rot = (cycle as f32) * (TAU / (fam_count as f32 * 2.0));
-    let trans_frac = if (120..155).contains(&cf) {
-        let u = (cf - 120) as f32 / 35.0;
-        u * u * (3.0 - 2.0 * u)
-    } else if cf >= 155 {
-        1.0
+    // Smoothly glide Yuyuko to the next cycle's horizontal anchor near the end of each cycle
+    let anchor_idx = if cf >= 272 {
+        ((cycle + 1) as usize) % ANCHORS_X.len()
     } else {
-        0.0
+        (cycle as usize) % ANCHORS_X.len()
     };
-    state.clock_angle_min = base_rot + trans_frac * (TAU / (fam_count as f32 * 2.0));
+    state.boss_target = Vec2::new(ANCHORS_X[anchor_idx], 178.0);
+
+    // Gentle continuous revolution of orbiting familiars
+    state.clock_angle_min = (t as f32) * 0.012;
 
     // =========================================================================
-    // Phase 1 (cf 0..130): Alternating Magenta/Cyan Lasers + Blue & Purple
-    // radial butterfly ribbons (classic PCB Hangonchou Wave 1!)
+    // 1. Rotating Lock-In Lasers (cf == 4):
+    //    Cyan sweeps CW (-sweep), Magenta sweeps CCW (+sweep), locks, ignites!
+    //    Starts at 6-way (3 pairs) and grows +2 ways per cycle like real PCB.
     // =========================================================================
-    if cf == 6 {
+    if cf == 4 {
         state.rewind_active = false;
-        let angle_now = state.clock_angle_min;
-        for k in 0..fam_count {
-            let a = angle_now + (k as f32 / fam_count as f32) * TAU;
-            let origin = boss_pos + Vec2::new(a.cos() * 86.0, a.sin() * 86.0);
-            // Alternate outward radial laser beams (with 44f razor-thin telegraph!)
+        let max_pairs: u32 = match state.difficulty {
+            Difficulty::Normal => 5,
+            Difficulty::Hard => 6,
+            Difficulty::Lunatic => 7,
+        };
+        let pairs = (3 + cycle).min(max_pairs);
+        let total_beams = pairs * 2;
+        let sweep_dur: u32 = 34;
+        let sweep_ang: f32 = 0.34;
+        let sweep_rate = sweep_ang / (sweep_dur as f32);
+        // Cycle 0 matches PCB b01.jpg exactly (240 deg Magenta lower-left, 300 deg Cyan lower-right),
+        // then shifts slightly each cycle so no single bottom spot is permanently safe.
+        let base_phase = (cycle as f32) * 0.26;
+
+        for k in 0..total_beams {
+            let is_cyan = k % 2 == 1;
+            let target_a = base_phase + (k as f32 / total_beams as f32) * TAU;
+            // Cyan sweeps CW (negative angle delta), Magenta sweeps CCW (positive angle delta)
+            let (start_a, sweep_vel) = if is_cyan {
+                (target_a + sweep_ang, -sweep_rate)
+            } else {
+                (target_a - sweep_ang, sweep_rate)
+            };
             spawn_laser(
                 commands,
                 assets,
-                origin,
-                a,
-                680.0,
-                6.5,
-                44,
-                74,
-                16,
-                k % 2 == 1,
+                boss_pos,
+                start_a,
+                sweep_vel,
+                sweep_dur,
+                740.0,
+                6.8,
+                48, // 34f rotating telegraph + 14f stationary lock warning
+                88, // active beam through the blue/purple curtain
+                14, // smooth fade out as red ring blooms
+                is_cyan,
             );
         }
     }
 
-    // 4 layered radial ribbons of alternating Blue & Purple butterflies
-    if cf == 20 || cf == 34 || cf == 48 || cf == 62 {
-        let layer = (cf - 20) / 14;
-        let petals = ((16.0 * dens + bloom_progress * 6.0).round() as u32).max(14);
-        let spd = (118.0 + layer as f32 * 22.0 + bloom_progress * 26.0) * sp;
-        let rot = state.clock_angle_min + (layer as f32) * 0.04;
-        for k in 0..petals {
-            let a = rot + (k as f32 / petals as f32) * TAU;
-            let kind = if k % 2 == 0 {
-                BulletKind::ButterflyBlue
-            } else {
-                BulletKind::ButterflyPurple
-            };
-            spawn_enemy_bullet(
-                commands,
-                assets,
-                kind,
-                boss_pos + Vec2::new(a.cos() * 24.0, a.sin() * 24.0),
-                Vec2::new(a.cos() * spd, a.sin() * spd),
-                20,
-            );
-        }
-        if cf == 20 {
-            state.sfx_mask |= SFX_TIME_RESUME;
-            spawn_shockwave(commands, assets, boss_pos, 220.0, 26);
-        }
-    }
-
     // =========================================================================
-    // Transition (cf 132): "Wither" pulse — remaining Blue/Purple butterflies
-    // gently decelerate & curl like drifting petals before the Crimson Reflower!
+    // 2. 3-Stacked Giant Red Bubble Orbs (赤大弾, cf == 10):
+    //    Hard & Lunatic from Cycle 2 onward (Normal from Cycle 3 onward as 2-stack).
     // =========================================================================
-    if cf == 132 {
-        state.rewind_active = true;
-        state.sfx_mask |= SFX_REWIND;
-        state.overlay_tint = Color::srgba(1.15, 0.35, 0.65, 0.32);
-        spawn_shockwave(commands, assets, boss_pos, 280.0, 30);
+    let spawn_big_orbs = match state.difficulty {
+        Difficulty::Normal => cycle >= 2,
+        Difficulty::Hard | Difficulty::Lunatic => cycle >= 1,
+    };
+    if cf == 10 && spawn_big_orbs {
+        let (orb_ways, stack_n): (u32, usize) = match state.difficulty {
+            Difficulty::Normal => (14 + cycle.min(3) * 2, 2),
+            Difficulty::Hard => (18 + cycle.min(4) * 2, 3),
+            Difficulty::Lunatic => (22 + cycle.min(4) * 2, 3),
+        };
+        let orb_phase = (cycle as f32) * 0.37;
+        let v_init = 80.0 * sp;
+        let tiers: [f32; 3] = [116.0, 154.0, 194.0];
 
-        let curl_dir = if cycle % 2 == 0 { 0.36 } else { -0.36 };
-        for (_ent, _tf, mut eb, _) in e_bullets.iter_mut() {
-            if eb.tag == 20 {
-                let a = eb.vel.y.atan2(eb.vel.x) + curl_dir;
-                let s = (eb.vel.length() * 0.72).max(78.0);
-                eb.vel = Vec2::new(a.cos() * s, a.sin() * s);
+        for k in 0..orb_ways {
+            let a = orb_phase + (k as f32 / orb_ways as f32) * TAU;
+            let dir_v = Vec2::new(a.cos(), a.sin());
+            let spawn_pos = boss_pos + dir_v * 24.0;
+            for &tier_spd in tiers.iter().take(stack_n) {
+                spawn_split_bullet(
+                    commands,
+                    assets,
+                    BulletKind::BigOrbRed,
+                    spawn_pos,
+                    dir_v * v_init,
+                    dir_v * (tier_spd * sp),
+                    32, // splits at age 24..40 right around magic circle rim
+                );
             }
         }
     }
 
     // =========================================================================
-    // Phase 2 (cf 148..268): Dazzling White-Halo Crimson Butterfly Grids +
-    // Shifted Laser Lattice (classic PCB Hangonchou Wave 2!)
+    // 3. 6-Ring Stacked Blue (3-stack) & Purple (2-stack) Butterfly Curtain:
+    //    Fires at cf = 16, 26, 36, 46, 56, 66; peels straight radially at magic circle!
     // =========================================================================
-    if cf == 156 {
-        state.rewind_active = false;
-        let angle_now = state.clock_angle_min;
-        for k in 0..fam_count {
-            let a = angle_now + (k as f32 / fam_count as f32) * TAU;
-            let origin = boss_pos + Vec2::new(a.cos() * 86.0, a.sin() * 86.0);
-            spawn_laser(
-                commands,
-                assets,
-                origin,
-                a,
-                680.0,
-                6.5,
-                42,
-                68,
-                16,
-                k % 2 == 0,
-            );
-        }
-    }
+    if cf >= 16 && cf <= 66 && (cf - 16) % 10 == 0 {
+        let ring_i = (cf - 16) / 10; // 0..=5
+        let is_blue = ring_i % 2 == 0;
+        let ways: u32 = match state.difficulty {
+            Difficulty::Normal => 18 + cycle.min(5) * 2,
+            Difficulty::Hard => 22 + cycle.min(5) * 2,
+            Difficulty::Lunatic => 26 + cycle.min(5) * 3,
+        };
+        let half_step = if is_blue { 0.0 } else { 0.5 };
+        let base_a = (cycle as f32) * 0.41 + (ring_i as f32) * 0.028;
+        let v_init = 86.0 * sp;
 
-    if cf == 152 || cf == 172 || cf == 192 || cf == 212 {
-        let wave_i = (cf - 152) / 20;
-        let dir = if wave_i % 2 == 0 { 1.0 } else { -1.0 };
-        let n = ((18.0 * dens + bloom_progress * 6.0).round() as u32).max(14);
-        let spd = (132.0 + bloom_progress * 32.0) * sp;
-        let base = (cycle as f32) * 0.5 + (wave_i as f32) * 0.22 * dir;
+        let blue_tiers: [f32; 3] = [126.0, 164.0, 206.0];
+        let purple_tiers: [f32; 2] = [144.0, 188.0];
+        let kind = if is_blue {
+            BulletKind::ButterflyBlue
+        } else {
+            BulletKind::ButterflyPurple
+        };
 
-        for k in 0..n {
-            let a = base + (k as f32 / n as f32) * TAU;
-            let spawn_pos = boss_pos + Vec2::new(a.cos() * 44.0, a.sin() * 44.0);
-            // Diagonal lattice angle creating classic criss-crossing crimson butterfly grid
-            let launch_a = a + dir * 0.44;
-            spawn_enemy_bullet(
-                commands,
-                assets,
-                BulletKind::ButterflyRed,
-                spawn_pos,
-                Vec2::new(launch_a.cos() * spd, launch_a.sin() * spd),
-                21,
-            );
+        for k in 0..ways {
+            let a = base_a + ((k as f32 + half_step) / ways as f32) * TAU;
+            let dir_v = Vec2::new(a.cos(), a.sin());
+            let spawn_pos = boss_pos + dir_v * 20.0;
+
+            if is_blue {
+                for &spd in &blue_tiers {
+                    let final_spd = (spd + bloom * 22.0) * sp;
+                    spawn_split_bullet(
+                        commands,
+                        assets,
+                        kind,
+                        spawn_pos,
+                        dir_v * v_init,
+                        dir_v * final_spd,
+                        30,
+                    );
+                }
+            } else {
+                for &spd in &purple_tiers {
+                    let final_spd = (spd + bloom * 22.0) * sp;
+                    spawn_split_bullet(
+                        commands,
+                        assets,
+                        kind,
+                        spawn_pos,
+                        dir_v * v_init,
+                        dir_v * final_spd,
+                        30,
+                    );
+                }
+            }
         }
-        if cf == 152 {
+
+        if cf == 16 {
             state.sfx_mask |= SFX_TIME_RESUME;
-            spawn_particles(commands, assets, &mut state.rng, boss_pos, 18, 165.0, 24);
+            spawn_shockwave(commands, assets, boss_pos, 230.0, 24);
         }
     }
 
-    // Subtle continuous curve on crimson butterflies (tag = 21) for graceful blooming arcs
-    let curve_rate = if cycle % 2 == 0 { 0.0042 } else { -0.0042 };
+    // =========================================================================
+    // 4. True PCB 4-Wave 3-Stacked Red Butterflies (赤蝶弾 3発重ね):
+    //    Fires at cf = 108 (CW), 128 (CCW), 148 (CW), 168 (CCW).
+    //    Each node is 3 overlapped red butterflies expanding slowly to Yuyuko's
+    //    magic-circle edge (age 24..40, upper playfield!), then smoothly peeling
+    //    into 3 speed tiers with harmonic petal shear so opposing waves weave!
+    // =========================================================================
+    if cf == 104 {
+        state.rewind_active = true;
+        state.sfx_mask |= SFX_REWIND;
+        state.overlay_tint = Color::srgba(1.15, 0.28, 0.52, 0.24);
+        spawn_shockwave(commands, assets, boss_pos, 285.0, 28);
+    }
+    if cf == 184 {
+        state.rewind_active = false;
+    }
+
+    if cf >= 108 && cf <= 168 && (cf - 108) % 20 == 0 {
+        let wave_i = (cf - 108) / 20; // 0, 1, 2, 3
+        // Odd waves (1st & 3rd -> wave_i 0, 2) twist CW (-1.0); Even waves (2nd & 4th -> 1, 3) twist CCW (+1.0)
+        let twist_dir: f32 = if wave_i % 2 == 0 { -1.0 } else { 1.0 };
+
+        // Authentic PCB progression: 1st & 2nd waves lighter, 3rd denser, 4th densest + cycle growth!
+        let wave_bonus: u32 = match wave_i {
+            0 | 1 => 0,
+            2 => 2,
+            _ => 4,
+        };
+        let base_ways: u32 = match state.difficulty {
+            Difficulty::Normal => 22,
+            Difficulty::Hard => 28,
+            Difficulty::Lunatic => 34,
+        };
+        let ways = base_ways + wave_bonus + cycle.min(4) * 2;
+        let base_a = (cycle as f32) * 0.53 + (wave_i as f32) * 0.11 * twist_dir;
+
+        // Compact slow expansion to magic-circle rim
+        let v_init = 76.0 * sp;
+        // Core twist angle + subtle bloom escalation
+        let base_twist = 0.37 + bloom * 0.05;
+
+        // 3 stacked tiers: (final_speed_base, harmonic_twist_mult)
+        // Creative LuaSTG weekly remix ("双华偏振"): fast lead bends slightly steeper,
+        // mid holds core diagonal, slow tail bends shallower -> fanning into 3-petal ribbons!
+        let red_tiers: [(f32, f32); 3] = [
+            (132.0, 0.84), // slow tail
+            (178.0, 1.00), // mid core
+            (226.0, 1.16), // fast lead
+        ];
+
+        for k in 0..ways {
+            let a = base_a + (k as f32 / ways as f32) * TAU;
+            let radial = Vec2::new(a.cos(), a.sin());
+            let spawn_pos = boss_pos + radial * 22.0;
+            let init_vel = radial * v_init;
+
+            for &(spd_base, twist_mul) in &red_tiers {
+                let final_a = a + twist_dir * base_twist * twist_mul;
+                let final_spd = (spd_base + bloom * 26.0) * sp;
+                let final_vel = Vec2::new(final_a.cos() * final_spd, final_a.sin() * final_spd);
+                spawn_split_bullet(
+                    commands,
+                    assets,
+                    BulletKind::ButterflyRed,
+                    spawn_pos,
+                    init_vel,
+                    final_vel,
+                    31, // peels at age 24..40 right at Yuyuko's magic-circle boundary!
+                );
+            }
+        }
+
+        if wave_i == 0 {
+            state.sfx_mask |= SFX_TIME_RESUME;
+            spawn_particles(commands, assets, &mut state.rng, boss_pos, 22, 185.0, 24);
+        }
+    }
+
+    // =========================================================================
+    // 5. Smooth Magic-Circle-Rim Differential Acceleration & Peel-Off:
+    //    Every stacked bullet completes its split high in the upper playfield
+    //    (age <= 40), then travels 100% straight through the entire dodging zone!
+    // =========================================================================
     for (_ent, _tf, mut eb, _) in e_bullets.iter_mut() {
-        if eb.tag == 21 && eb.age < 110 {
-            let a = eb.vel.y.atan2(eb.vel.x) + curve_rate;
-            let s = eb.vel.length();
-            eb.vel = Vec2::new(a.cos() * s, a.sin() * s);
+        let (start_age, end_age) = match eb.tag {
+            30 => (22_u32, 36_u32), // Blue/Purple radial separation
+            31 => (24_u32, 40_u32), // Red butterfly 3-stack CW/CCW petal peel
+            32 => (24_u32, 40_u32), // Giant Red Orb 3-stack radial separation
+            _ => continue,
+        };
+        if eb.age >= start_age && eb.age <= end_age {
+            let u = (eb.age - start_age) as f32 / (end_age - start_age) as f32;
+            let ease = u * u * (3.0 - 2.0 * u);
+            eb.vel = eb.stored_vel.lerp(eb.rewind_vel, ease);
         }
     }
 }

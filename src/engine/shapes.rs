@@ -27,6 +27,7 @@ pub struct DanmakuAssets {
     pub butterfly_blue: Handle<Mesh>,
     pub butterfly_purple: Handle<Mesh>,
     pub butterfly_red: Handle<Mesh>,
+    pub big_orb_red: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
@@ -322,6 +323,21 @@ fn make_butterfly_mesh(rim: [f32; 4], wing: [f32; 4]) -> Mesh {
     b.build()
 }
 
+/// Classic PCB giant crimson bubble orb (赤大弾): blazing white outer ring + rich crimson halo + ruby core.
+fn make_big_orb_red_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft outer crimson aura
+    b.push_disc(0.0, 0.0, 23.0, 28, [2.2, 0.25, 0.42, 0.75], [1.4, 0.08, 0.18, 0.0]);
+    // Iconic crisp HDR white outer bubble shell (matching PCB d01.jpg!)
+    b.push_disc(0.0, 0.0, 19.5, 28, [2.9, 2.7, 2.8, 0.96], [2.6, 1.9, 2.1, 0.92]);
+    // Rich crimson inner body
+    b.push_disc(0.0, 0.0, 13.8, 24, [2.1, 0.12, 0.22, 0.98], [2.8, 0.35, 0.48, 0.95]);
+    // Deep ruby eye + bright specular highlight
+    b.push_disc(0.0, 0.0, 7.2, 20, [0.45, 0.03, 0.08, 0.96], [1.65, 0.08, 0.16, 0.95]);
+    b.push_disc(-4.2, 4.2, 3.2, 12, [3.0, 2.7, 2.8, 0.85], [2.4, 1.4, 1.6, 0.0]);
+    b.build()
+}
+
 /// Unit-length laser mesh along +X ([0..1] in X, [-0.5..0.5] in Y).
 /// Scale X = beam length, Scale Y = beam thickness (2.0 for telegraph, 16.0 for active beam).
 fn make_laser_mesh(edge_col: [f32; 4]) -> Mesh {
@@ -423,6 +439,7 @@ pub fn init_assets(
         butterfly_blue: meshes.add(make_butterfly_mesh([0.32, 0.55, 3.0, 1.0], [0.55, 0.72, 1.65, 0.46])),
         butterfly_purple: meshes.add(make_butterfly_mesh([1.85, 0.42, 2.9, 1.0], [1.15, 0.58, 1.75, 0.46])),
         butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
+        big_orb_red: meshes.add(make_big_orb_red_mesh()),
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
