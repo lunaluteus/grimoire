@@ -9,6 +9,7 @@ pub mod s08_purely_bullet_hell;
 pub mod s09_starbow_break;
 pub mod s10_subterranean_rose;
 pub mod s11_fire_bird;
+pub mod s12_mishaguji;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -23,6 +24,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        12 => SpellMeta {
+            base_hp: 7200.0,
+            time_limit: 76.0,
+            base_bonus: 5_800_000,
+            is_survival: false,
+        },
         11 => SpellMeta {
             base_hp: 6200.0,
             time_limit: 64.0,
@@ -104,6 +111,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        12 => s12_mishaguji::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         11 => s11_fire_bird::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         10 => s10_subterranean_rose::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         9 => s09_starbow_break::step(commands, state, assets, player_pos, boss_pos, e_bullets),

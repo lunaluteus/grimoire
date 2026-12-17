@@ -90,6 +90,8 @@ pub enum BulletKind {
     PillRed,
     PillBlue,
     ScaleBlue,
+    ScaleGreen,
+    ScaleGold,
     RoseBlue,
     RoseRed,
 }
@@ -123,6 +125,8 @@ impl BulletKind {
             Self::PillRed => assets.pill_red.clone(),
             Self::PillBlue => assets.pill_blue.clone(),
             Self::ScaleBlue => assets.scale_blue.clone(),
+            Self::ScaleGreen => assets.scale_green.clone(),
+            Self::ScaleGold => assets.scale_gold.clone(),
             Self::RoseBlue => assets.rose_blue.clone(),
             Self::RoseRed => assets.rose_red.clone(),
         }
@@ -144,6 +148,8 @@ impl BulletKind {
                 | Self::PillRed
                 | Self::PillBlue
                 | Self::ScaleBlue
+                | Self::ScaleGreen
+                | Self::ScaleGold
         )
     }
 
@@ -169,7 +175,7 @@ impl BulletKind {
             | Self::RiceRed
             | Self::PelletRed
             | Self::PelletCyan => 2.8,
-            Self::PillRed | Self::PillBlue | Self::ScaleBlue => 3.0,
+            Self::PillRed | Self::PillBlue | Self::ScaleBlue | Self::ScaleGreen | Self::ScaleGold => 3.0,
         }
     }
 }
@@ -242,7 +248,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 11,
+            spell_id: 12,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -776,6 +782,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            12 => assets.boss_suwako.clone(),
             11 => assets.boss_mokou.clone(),
             10 => assets.boss_koishi.clone(),
             9 => assets.boss_flandre.clone(),
@@ -1197,6 +1204,8 @@ pub fn fixed_simulation_step(
             54.0
         } else if (130..=134).contains(&eb.tag) {
             52.0
+        } else if (140..=149).contains(&eb.tag) {
+            56.0
         } else {
             40.0
         };

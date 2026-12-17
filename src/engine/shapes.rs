@@ -42,6 +42,8 @@ pub struct DanmakuAssets {
     pub pill_red: Handle<Mesh>,
     pub pill_blue: Handle<Mesh>,
     pub scale_blue: Handle<Mesh>,
+    pub scale_green: Handle<Mesh>,
+    pub scale_gold: Handle<Mesh>,
     pub rose_blue: Handle<Mesh>,
     pub rose_red: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
@@ -64,6 +66,7 @@ pub struct DanmakuAssets {
     pub boss_flandre: Handle<Mesh>,
     pub boss_koishi: Handle<Mesh>,
     pub boss_mokou: Handle<Mesh>,
+    pub boss_suwako: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -510,10 +513,9 @@ fn make_radiation_trefoil_mesh() -> Mesh {
     b.build()
 }
 
-/// Classic UFO arrowhead / lotus-scale bullet pointing along +X (蓝鳞弹, Devil's Recitation).
-fn make_scale_blue_mesh() -> Mesh {
+/// Classic Touhou arrowhead / lotus-scale bullet pointing along +X (鳞弹: blue UFO, emerald/gold MoF Mishaguji).
+fn make_scale_mesh(rim: [f32; 4]) -> Mesh {
     let mut b = MeshBuilder::new();
-    let rim = [0.24, 0.48, 3.0, 1.0];
     let core = [3.1, 3.1, 3.2, 1.0];
     // Curved lotus-petal arrowhead outer rim
     b.push_quad([-6.8, -5.2], [1.5, -5.6], [9.5, 0.0], [-4.5, 0.0], rim);
@@ -521,6 +523,30 @@ fn make_scale_blue_mesh() -> Mesh {
     // Crisp blazing white inner leaf
     b.push_quad([-4.0, -3.0], [1.2, -3.2], [6.6, 0.0], [-2.8, 0.0], core);
     b.push_quad([-4.0, 3.0], [1.2, 3.2], [6.6, 0.0], [-2.8, 0.0], core);
+    b.build()
+}
+
+/// Suwako Moriya silhouette: iconic frog-eye hat, golden curls, white blouse, crimson skirt & Moriya halo (MoF Extra).
+fn make_boss_suwako_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Swirling violet-emerald Moriya curse god halo (matching mishaguji.jpg!)
+    b.push_disc(0.0, 0.0, 36.0, 32, [0.95, 0.42, 2.15, 0.50], [0.18, 1.35, 0.55, 0.0]);
+    b.push_ring(25.0, 27.5, 36, [0.35, 2.45, 0.78, 0.78]);
+    // Iconic crimson-red pleated skirt (mishaguji.jpg!)
+    b.push_tri([0.0, 3.0], [-15.5, -18.0], [15.5, -18.0], [2.25, 0.22, 0.24, 1.0]);
+    // White puffy blouse & emerald waist sash
+    b.push_quad([-9.0, 11.0], [9.0, 11.0], [10.0, -2.5], [-10.0, -2.5], [2.35, 2.30, 2.38, 1.0]);
+    b.push_quad([-9.5, -1.0], [9.5, -1.0], [10.0, -3.5], [-10.0, -3.5], [0.35, 2.15, 0.75, 1.0]);
+    // Golden blonde curls & face
+    b.push_disc(0.0, 13.5, 7.2, 16, [2.65, 2.25, 0.78, 1.0], [2.15, 1.65, 0.42, 1.0]);
+    // Iconic pale mint-green Pyonta frog-eye hat!
+    b.push_quad([-14.0, 18.0], [14.0, 18.0], [11.5, 21.0], [-11.5, 21.0], [0.78, 2.05, 1.35, 1.0]);
+    b.push_disc(0.0, 22.0, 8.8, 18, [0.85, 2.15, 1.42, 1.0], [0.55, 1.65, 1.05, 1.0]);
+    // Twin protruding white frog eyes on top of hat with dark pupils
+    for s in [-1.0_f32, 1.0_f32] {
+        b.push_disc(s * 6.8, 27.5, 4.3, 14, [2.95, 2.95, 3.05, 1.0], [2.2, 2.35, 2.4, 1.0]);
+        b.push_disc(s * 6.8, 27.5, 2.0, 10, [0.10, 0.12, 0.16, 1.0], [0.10, 0.12, 0.16, 1.0]);
+    }
     b.build()
 }
 
@@ -841,7 +867,9 @@ pub fn init_assets(
         pellet_cyan: meshes.add(make_pellet_mesh([0.55, 2.15, 3.0, 1.0])),
         pill_red: meshes.add(make_pill_mesh([3.0, 0.26, 0.38, 1.0])),
         pill_blue: meshes.add(make_pill_mesh([0.28, 0.55, 3.0, 1.0])),
-        scale_blue: meshes.add(make_scale_blue_mesh()),
+        scale_blue: meshes.add(make_scale_mesh([0.24, 0.48, 3.0, 1.0])),
+        scale_green: meshes.add(make_scale_mesh([0.22, 2.95, 0.58, 1.0])),
+        scale_gold: meshes.add(make_scale_mesh([2.95, 2.25, 0.26, 1.0])),
         rose_blue: meshes.add(make_rose_mesh(
             [0.24, 0.62, 3.0, 0.96],
             [0.42, 1.35, 3.0, 1.0],
@@ -871,6 +899,7 @@ pub fn init_assets(
         boss_flandre: meshes.add(make_boss_flandre_mesh()),
         boss_koishi: meshes.add(make_boss_koishi_mesh()),
         boss_mokou: meshes.add(make_boss_mokou_mesh()),
+        boss_suwako: meshes.add(make_boss_suwako_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
