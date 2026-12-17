@@ -69,6 +69,7 @@ pub enum BulletKind {
     KnifeRed,
     FireballRed,
     OrbBlue,
+    OrbRed,
     OrbViolet,
     OrbCyan,
     StarGold,
@@ -77,6 +78,7 @@ pub enum BulletKind {
     ButterflyRed,
     BigOrbRed,
     RiceBlue,
+    RiceWhite,
     PelletRed,
     PelletCyan,
     PillRed,
@@ -91,6 +93,7 @@ impl BulletKind {
             Self::KnifeRed => assets.knife_red.clone(),
             Self::FireballRed => assets.fireball_red.clone(),
             Self::OrbBlue => assets.orb_blue.clone(),
+            Self::OrbRed => assets.orb_red.clone(),
             Self::OrbViolet => assets.orb_violet.clone(),
             Self::OrbCyan => assets.orb_cyan.clone(),
             Self::StarGold => assets.star_gold.clone(),
@@ -99,6 +102,7 @@ impl BulletKind {
             Self::ButterflyRed => assets.butterfly_red.clone(),
             Self::BigOrbRed => assets.big_orb_red.clone(),
             Self::RiceBlue => assets.rice_blue.clone(),
+            Self::RiceWhite => assets.rice_white.clone(),
             Self::PelletRed => assets.pellet_red.clone(),
             Self::PelletCyan => assets.pellet_cyan.clone(),
             Self::PillRed => assets.pill_red.clone(),
@@ -116,6 +120,7 @@ impl BulletKind {
                 | Self::ButterflyPurple
                 | Self::ButterflyRed
                 | Self::RiceBlue
+                | Self::RiceWhite
                 | Self::PillRed
                 | Self::PillBlue
         )
@@ -125,12 +130,12 @@ impl BulletKind {
         match self {
             Self::KnifeBlue | Self::KnifeGreen | Self::KnifeRed => 3.1,
             Self::FireballRed => 4.2,
-            Self::OrbBlue | Self::OrbViolet => 3.3,
+            Self::OrbBlue | Self::OrbRed | Self::OrbViolet => 3.3,
             Self::OrbCyan => 3.8,
             Self::StarGold => 3.5,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed => 10.5,
-            Self::RiceBlue | Self::PelletRed | Self::PelletCyan => 2.8,
+            Self::RiceBlue | Self::RiceWhite | Self::PelletRed | Self::PelletCyan => 2.8,
             Self::PillRed | Self::PillBlue => 3.0,
         }
     }
@@ -196,22 +201,24 @@ pub struct PracticeState {
     pub spell_phase_age: u32,
     pub cycle_idx: u32,
     pub boss_target: Vec2,
+    pub gravity_pull: f32,
+    pub core_hazard_r: f32,
     pub needs_reset: bool,
 }
 
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 5,
+            spell_id: 6,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
             autofire: true,
             frame: 0,
-            timer: 48.0,
-            max_time: 48.0,
-            boss_hp: 4400.0,
-            boss_max_hp: 4400.0,
+            timer: 58.0,
+            max_time: 58.0,
+            boss_hp: 5600.0,
+            boss_max_hp: 5600.0,
             is_survival: false,
             graze: 0,
             score: 0,
@@ -237,6 +244,8 @@ impl Default for PracticeState {
             spell_phase_age: 0,
             cycle_idx: 0,
             boss_target: Vec2::new(0.0, 165.0),
+            gravity_pull: 0.0,
+            core_hazard_r: 0.0,
             needs_reset: true,
         }
     }
@@ -655,10 +664,12 @@ pub fn reset_spell_if_needed(
     mut commands: Commands,
     mut state: ResMut<PracticeState>,
     assets: Res<DanmakuAssets>,
-    mut player_q: Query<&mut Transform, (With<Player>, Without<Boss>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>)>,
-    mut boss_q: Query<(&mut Transform, &mut Mesh2d), (With<Boss>, Without<Player>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>)>,
-    mut dial_q: Query<(&mut Transform, &mut Mesh2d), (With<ClockDial>, Without<Player>, Without<Boss>, Without<ClockHandHour>, Without<ClockHandMin>)>,
-    mut hands_q: Query<&mut Transform, (Or<(With<ClockHandHour>, With<ClockHandMin>)>, Without<Player>, Without<Boss>, Without<ClockDial>)>,
+    mut player_q: Query<&mut Transform, (With<Player>, Without<Boss>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>, Without<BossVortex>)>,
+    mut boss_q: Query<(&mut Transform, &mut Mesh2d), (With<Boss>, Without<Player>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>, Without<BossVortex>)>,
+    mut dial_q: Query<(&mut Transform, &mut Mesh2d), (With<ClockDial>, Without<Player>, Without<Boss>, Without<ClockHandHour>, Without<ClockHandMin>, Without<BossVortex>)>,
+    mut hand_h_q: Query<(&mut Transform, &mut Mesh2d), (With<ClockHandHour>, Without<Player>, Without<Boss>, Without<ClockDial>, Without<ClockHandMin>, Without<BossVortex>)>,
+    mut hand_m_q: Query<&mut Transform, (With<ClockHandMin>, Without<Player>, Without<Boss>, Without<ClockDial>, Without<ClockHandHour>, Without<BossVortex>)>,
+    mut vortex_q: Query<&mut Mesh2d, (With<BossVortex>, Without<Boss>, Without<ClockDial>, Without<ClockHandHour>)>,
     e_bullets: Query<Entity, With<EnemyBullet>>,
     p_bullets: Query<Entity, With<PlayerBullet>>,
     bombs: Query<Entity, With<BombOrb>>,
@@ -716,7 +727,13 @@ pub fn reset_spell_if_needed(
     state.rng = Rng64(0x2026_1217_0000_0001 ^ ((state.spell_id as u64) << 16) ^ (state.difficulty as u64));
     state.spell_phase_age = 0;
     state.cycle_idx = 0;
-    state.boss_target = Vec2::new(0.0, 165.0);
+    state.boss_target = if state.spell_id == 6 {
+        Vec2::new(0.0, 44.0)
+    } else {
+        Vec2::new(0.0, 165.0)
+    };
+    state.gravity_pull = 0.0;
+    state.core_hazard_r = 0.0;
     state.sfx_mask = SFX_SPELL_START;
     state.bomb_queued = false;
 
@@ -724,15 +741,23 @@ pub fn reset_spell_if_needed(
         pt.translation = Vec3::new(0.0, -220.0, 10.0);
     }
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
-        bt.translation = Vec3::new(0.0, 165.0, 6.0);
+        bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            6 => assets.boss_utsuho.clone(),
             5 => assets.boss_reisen.clone(),
             4 => assets.boss_sanae.clone(),
             3 => assets.boss_yuyuko.clone(),
             _ => assets.boss_sakuya.clone(),
         });
     }
-    // Backdrop swap: Sakuya (#01/#02) uses crimson clockface + hands; Reisen (#05) uses Lunatic Full Moon!
+    if let Ok(mut vmesh) = vortex_q.single_mut() {
+        *vmesh = Mesh2d(if state.spell_id == 6 {
+            assets.solar_core.clone()
+        } else {
+            assets.boss_vortex_violet.clone()
+        });
+    }
+    // Backdrop swap: Sakuya (#01/#02) clockface; Reisen (#05) Lunatic Moon; Utsuho (#06) rotating Radiation Trefoil!
     if let Ok((mut dtf, mut dmesh)) = dial_q.single_mut() {
         if state.spell_id == 5 {
             *dmesh = Mesh2d(assets.lunatic_moon.clone());
@@ -744,9 +769,19 @@ pub fn reset_spell_if_needed(
             dtf.scale = Vec3::ZERO;
         }
     }
-    let hand_scale = if state.spell_id <= 2 { 1.0 } else { 0.0 };
-    for mut htf in hands_q.iter_mut() {
-        htf.scale = Vec3::splat(hand_scale);
+    if let Ok((mut htf, mut hmesh)) = hand_h_q.single_mut() {
+        if state.spell_id == 6 {
+            *hmesh = Mesh2d(assets.radiation_trefoil.clone());
+            htf.scale = Vec3::ONE;
+        } else if state.spell_id <= 2 {
+            *hmesh = Mesh2d(assets.clock_hand_hour.clone());
+            htf.scale = Vec3::ONE;
+        } else {
+            htf.scale = Vec3::ZERO;
+        }
+    }
+    if let Ok(mut mtf) = hand_m_q.single_mut() {
+        mtf.scale = Vec3::splat(if state.spell_id <= 2 { 1.0 } else { 0.0 });
     }
     spawn_shockwave(&mut commands, &assets, Vec2::new(0.0, 165.0), 300.0, 32);
 }
@@ -880,6 +915,19 @@ pub fn fixed_simulation_step(
             let mv = diff / dist * dist.min(max_step);
             player_tf.translation.x += mv.x;
             player_tf.translation.y += mv.y;
+        }
+    }
+
+    // Radial gravity pull (e.g., #06 Subterranean Sun pulling player toward the solar core!)
+    if state.gravity_pull > 0.0 && state.deathbomb_timer == 0 {
+        let sun_pos = boss_tf.translation.truncate();
+        let cur = player_tf.translation.truncate();
+        let to_sun = sun_pos - cur;
+        let dist = to_sun.length();
+        if dist > 4.0 {
+            let pull = (to_sun / dist) * (state.gravity_pull * DT);
+            player_tf.translation.x += pull.x;
+            player_tf.translation.y += pull.y;
         }
     }
 
@@ -1036,7 +1084,7 @@ pub fn fixed_simulation_step(
             commands.entity(ent).despawn();
             continue;
         }
-        if pos.distance(bpos) < 28.0 {
+        if pos.distance(bpos) < state.core_hazard_r.max(28.0) {
             if !state.is_survival {
                 state.boss_hp -= pb.dmg;
             }
@@ -1103,7 +1151,8 @@ pub fn fixed_simulation_step(
         }
 
         let pos = tf.translation.truncate();
-        if pos.x.abs() > HALF_W + 40.0 || pos.y.abs() > HALF_H + 40.0 {
+        let margin = if eb.tag == 80 { 145.0 } else { 40.0 };
+        if pos.x.abs() > HALF_W + margin || pos.y.abs() > HALF_H + margin {
             commands.entity(ent).despawn();
             continue;
         }
@@ -1133,6 +1182,18 @@ pub fn fixed_simulation_step(
                 state.sfx_mask |= SFX_GRAZE;
                 spawn_particles(&mut commands, &assets, &mut state.rng, (ppos + pos) * 0.5, 3, 115.0, 14);
             }
+        }
+    }
+
+    // Central Solar Core lethal hazard collision (Subterranean Sun #06)
+    if state.core_hazard_r > 0.0 && state.invuln == 0 && state.deathbomb_timer == 0 {
+        let core_r = state.core_hazard_r + player_hit_r;
+        if ppos.distance_squared(bpos) < core_r * core_r {
+            state.deathbomb_timer = DEATHBOMB_FRAMES;
+            state.screen_shake = 10.0;
+            state.overlay_tint = Color::srgba(1.0, 0.32, 0.18, 0.50);
+            state.sfx_mask |= SFX_MISS;
+            spawn_shockwave(&mut commands, &assets, ppos, 120.0, 20);
         }
     }
 }
@@ -1193,7 +1254,10 @@ pub fn sync_visuals_and_bridge(
         if let Ok(mut vt) = vortex_q.single_mut() {
             vt.translation.x = bt.translation.x;
             vt.translation.y = bt.translation.y;
-            let target_s = if state.spell_id == 2 {
+            let target_s = if state.spell_id == 6 {
+                let s = (state.core_hazard_r / 48.0).max(0.01);
+                s * (1.0 + (state.frame as f32 * 0.16).sin() * 0.03)
+            } else if state.spell_id == 2 {
                 if state.rewind_active { 1.24 } else { 1.0 + (state.frame as f32 * 0.14).sin() * 0.06 }
             } else {
                 0.0

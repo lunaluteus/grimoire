@@ -21,6 +21,7 @@ pub struct DanmakuAssets {
     pub knife_red: Handle<Mesh>,
     pub fireball_red: Handle<Mesh>,
     pub orb_blue: Handle<Mesh>,
+    pub orb_red: Handle<Mesh>,
     pub orb_violet: Handle<Mesh>,
     pub orb_cyan: Handle<Mesh>,
     pub star_gold: Handle<Mesh>,
@@ -29,6 +30,7 @@ pub struct DanmakuAssets {
     pub butterfly_red: Handle<Mesh>,
     pub big_orb_red: Handle<Mesh>,
     pub rice_blue: Handle<Mesh>,
+    pub rice_white: Handle<Mesh>,
     pub pellet_red: Handle<Mesh>,
     pub pellet_cyan: Handle<Mesh>,
     pub pill_red: Handle<Mesh>,
@@ -47,14 +49,17 @@ pub struct DanmakuAssets {
     pub boss_yuyuko: Handle<Mesh>,
     pub boss_sanae: Handle<Mesh>,
     pub boss_reisen: Handle<Mesh>,
+    pub boss_utsuho: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
+    pub solar_core: Handle<Mesh>,
     #[allow(dead_code)]
     pub boss_hp_ring_unit: Handle<Mesh>,
 
     // Effects & Stage Backdrop
     pub clockface: Handle<Mesh>,
     pub lunatic_moon: Handle<Mesh>,
+    pub radiation_trefoil: Handle<Mesh>,
     pub clock_hand_hour: Handle<Mesh>,
     pub clock_hand_min: Handle<Mesh>,
     pub shockwave_ring: Handle<Mesh>,
@@ -437,6 +442,60 @@ fn make_lunatic_moon_mesh() -> Mesh {
     b.build()
 }
 
+/// Utsuho Reiuji silhouette (compact dark-wing silhouette at the heart of the solar core).
+fn make_boss_utsuho_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Dark raven wings silhouette + glowing crimson control-rod eye
+    b.push_tri([-6.0, 4.0], [-28.0, 14.0], [-22.0, -14.0], [0.14, 0.08, 0.12, 0.85]);
+    b.push_tri([6.0, 4.0], [28.0, 14.0], [22.0, -14.0], [0.14, 0.08, 0.12, 0.85]);
+    b.push_disc(0.0, 0.0, 11.0, 18, [2.8, 0.35, 0.25, 0.9], [1.6, 0.12, 0.10, 0.65]);
+    b.push_disc(0.0, 0.0, 4.5, 14, [3.2, 3.0, 2.8, 1.0], [2.6, 1.2, 0.6, 0.85]);
+    b.build()
+}
+
+/// Blazing Subterranean Sun core (unit base hazard radius = 48.0, scaled dynamically by stage!).
+fn make_solar_core_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Outer molten orange-crimson solar corona
+    b.push_disc(0.0, 0.0, 68.0, 48, [2.4, 0.24, 0.14, 0.88], [1.2, 0.05, 0.04, 0.0]);
+    // Mid scorching amber-scarlet plasma ring
+    b.push_disc(0.0, 0.0, 54.0, 44, [2.8, 1.15, 0.45, 0.96], [2.3, 0.22, 0.16, 0.86]);
+    // Incandescent HDR white fusion core (exact radius 48.0 matching core_hazard_r scale!)
+    b.push_disc(0.0, 0.0, 48.0, 44, [3.2, 2.95, 2.85, 0.98], [2.9, 2.35, 2.15, 0.94]);
+    b.build()
+}
+
+/// Giant rotating SA-style radiation trefoil backdrop (☢) behind the central Subterranean Sun.
+fn make_radiation_trefoil_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let blade_in = [0.68, 0.18, 0.06, 0.42];
+    let blade_out = [0.42, 0.28, 0.04, 0.26];
+    let rim_col = [0.82, 0.52, 0.12, 0.38];
+    // Outer cautionary halo ring
+    b.push_ring(250.0, 260.0, 64, rim_col);
+    b.push_ring(138.0, 144.0, 48, [0.85, 0.22, 0.10, 0.34]);
+    // Three 60-degree trefoil sectors spaced by 120 degrees
+    for k in 0..3 {
+        let a_start = (k as f32) * (TAU / 3.0) + 0.15;
+        let segs = 12;
+        let span = TAU / 6.0;
+        for s in 0..segs {
+            let a0 = a_start + (s as f32 / segs as f32) * span;
+            let a1 = a_start + ((s + 1) as f32 / segs as f32) * span;
+            let r_in = 76.0;
+            let r_out = 252.0;
+            b.push_quad(
+                [a0.cos() * r_in, a0.sin() * r_in],
+                [a0.cos() * r_out, a0.sin() * r_out],
+                [a1.cos() * r_out, a1.sin() * r_out],
+                [a1.cos() * r_in, a1.sin() * r_in],
+                if s % 2 == 0 { blade_in } else { blade_out },
+            );
+        }
+    }
+    b.build()
+}
+
 /// Unit-length laser mesh along +X ([0..1] in X, [-0.5..0.5] in Y).
 /// Scale X = beam length, Scale Y = beam thickness (2.0 for telegraph, 16.0 for active beam).
 fn make_laser_mesh(edge_col: [f32; 4]) -> Mesh {
@@ -532,6 +591,7 @@ pub fn init_assets(
         knife_red: meshes.add(make_knife_mesh([3.0, 0.35, 0.55, 1.0], [1.6, 0.18, 0.3, 0.42])),
         fireball_red: meshes.add(make_fireball_mesh()),
         orb_blue: meshes.add(make_small_orb_mesh([0.28, 0.58, 3.0, 1.0])),
+        orb_red: meshes.add(make_small_orb_mesh([3.0, 0.16, 0.20, 1.0])),
         orb_violet: meshes.add(make_small_orb_mesh([1.75, 0.52, 2.9, 1.0])),
         orb_cyan: meshes.add(make_orb_mesh([0.4, 2.3, 2.9, 1.0])),
         star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
@@ -540,6 +600,7 @@ pub fn init_assets(
         butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
         big_orb_red: meshes.add(make_big_orb_red_mesh()),
         rice_blue: meshes.add(make_rice_mesh([0.28, 0.56, 3.0, 1.0])),
+        rice_white: meshes.add(make_rice_mesh([2.8, 2.35, 1.35, 1.0])),
         pellet_red: meshes.add(make_pellet_mesh([2.9, 0.42, 0.62, 1.0])),
         pellet_cyan: meshes.add(make_pellet_mesh([0.55, 2.15, 3.0, 1.0])),
         pill_red: meshes.add(make_pill_mesh([3.0, 0.26, 0.38, 1.0])),
@@ -557,12 +618,15 @@ pub fn init_assets(
         boss_yuyuko: meshes.add(make_boss_yuyuko_mesh()),
         boss_sanae: meshes.add(make_boss_sanae_mesh()),
         boss_reisen: meshes.add(make_boss_reisen_mesh()),
+        boss_utsuho: meshes.add(make_boss_utsuho_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
+        solar_core: meshes.add(make_solar_core_mesh()),
         boss_hp_ring_unit: meshes.add(Annulus::new(38.0, 41.5)),
 
         clockface: meshes.add(make_clockface_mesh()),
         lunatic_moon: meshes.add(make_lunatic_moon_mesh()),
+        radiation_trefoil: meshes.add(make_radiation_trefoil_mesh()),
         clock_hand_hour: meshes.add(make_clock_hand(122.0, 5.2, [0.06, 0.03, 0.05, 0.88])),
         clock_hand_min: meshes.add(make_clock_hand(185.0, 3.4, [0.09, 0.04, 0.06, 0.90])),
         shockwave_ring: meshes.add({

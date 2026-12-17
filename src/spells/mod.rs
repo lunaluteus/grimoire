@@ -3,6 +3,7 @@ pub mod s02_eternal_meek;
 pub mod s03_hangonchou;
 pub mod s04_pentagram;
 pub mod s05_invisible_moon;
+pub mod s06_subterranean_sun;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -17,6 +18,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        6 => SpellMeta {
+            base_hp: 5600.0,
+            time_limit: 58.0,
+            base_bonus: 3_600_000,
+            is_survival: false,
+        },
         5 => SpellMeta {
             base_hp: 4400.0,
             time_limit: 48.0,
@@ -62,6 +69,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        6 => s06_subterranean_sun::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         5 => s05_invisible_moon::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         4 => s04_pentagram::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         3 => s03_hangonchou::step(commands, state, assets, player_pos, boss_pos, e_bullets),
