@@ -22,6 +22,9 @@ pub struct DanmakuAssets {
     pub fireball_red: Handle<Mesh>,
     pub orb_blue: Handle<Mesh>,
     pub orb_red: Handle<Mesh>,
+    pub orb_orange: Handle<Mesh>,
+    pub orb_yellow: Handle<Mesh>,
+    pub orb_green: Handle<Mesh>,
     pub orb_violet: Handle<Mesh>,
     pub orb_cyan: Handle<Mesh>,
     pub star_gold: Handle<Mesh>,
@@ -53,6 +56,7 @@ pub struct DanmakuAssets {
     pub boss_utsuho: Handle<Mesh>,
     pub boss_byakuren: Handle<Mesh>,
     pub boss_junko: Handle<Mesh>,
+    pub boss_flandre: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -576,6 +580,40 @@ fn make_boss_yuyuko_mesh() -> Mesh {
     b.build()
 }
 
+fn make_boss_flandre_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Deep crimson EoSD Extra aura behind Flandre
+    b.push_disc(0.0, 0.0, 34.0, 28, [1.85, 0.16, 0.24, 0.55], [0.65, 0.04, 0.08, 0.0]);
+    // Iconic dark iron chandelier wing rods (left & right)
+    let rod = [0.16, 0.12, 0.18, 0.95];
+    b.push_line([-5.0, 4.0], [-36.0, 12.0], 1.8, rod);
+    b.push_line([5.0, 4.0], [36.0, 12.0], 1.8, rod);
+    // 7 glowing HDR rainbow crystals hanging along her wings!
+    let crystals: [(f32, f32, [f32; 4]); 7] = [
+        (-34.0, 4.0, [3.0, 0.22, 0.26, 1.0]),  // Red
+        (-25.0, 2.0, [3.0, 1.25, 0.18, 1.0]),  // Orange
+        (-16.0, 0.0, [2.9, 2.65, 0.24, 1.0]),  // Yellow
+        (16.0, 0.0, [0.28, 2.85, 0.65, 1.0]),  // Green
+        (24.0, 2.0, [0.25, 2.45, 3.0, 1.0]),   // Cyan
+        (31.0, 4.0, [0.35, 0.68, 3.0, 1.0]),   // Blue
+        (38.0, 6.0, [2.05, 0.45, 3.0, 1.0]),   // Violet
+    ];
+    for &(cx, cy, col) in &crystals {
+        b.push_line([cx, cy + 7.0], [cx, cy + 1.5], 0.9, rod);
+        b.push_tri([cx, cy + 3.5], [cx - 3.6, cy - 3.0], [cx + 3.6, cy - 3.0], col);
+        b.push_tri([cx, cy - 8.0], [cx - 3.6, cy - 3.0], [cx + 3.6, cy - 3.0], col);
+    }
+    // Scarlet vampire dress with crisp white collar/trim
+    b.push_tri([0.0, 13.0], [-15.5, -18.0], [15.5, -18.0], [2.05, 0.18, 0.26, 1.0]);
+    b.push_quad([-15.5, -18.0], [15.5, -18.0], [14.0, -14.8], [-14.0, -14.8], [2.2, 2.15, 2.25, 1.0]);
+    b.push_tri([0.0, 9.0], [-6.5, 1.5], [6.5, 1.5], [2.2, 2.15, 2.25, 1.0]);
+    // Golden blonde hair & mobcap
+    b.push_disc(0.0, 14.0, 7.6, 16, [2.4, 2.0, 0.68, 1.0], [1.85, 1.35, 0.35, 1.0]);
+    b.push_disc(-7.5, 10.5, 3.2, 10, [2.3, 1.85, 0.55, 1.0], [1.7, 1.2, 0.3, 1.0]);
+    b.push_quad([-6.0, 19.5], [6.0, 19.5], [4.8, 16.5], [-4.8, 16.5], [2.4, 2.35, 2.45, 1.0]);
+    b.build()
+}
+
 fn make_boss_sakuya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
     // Blue maid dress & white apron silhouette
@@ -639,6 +677,9 @@ pub fn init_assets(
         fireball_red: meshes.add(make_fireball_mesh()),
         orb_blue: meshes.add(make_small_orb_mesh([0.28, 0.58, 3.0, 1.0])),
         orb_red: meshes.add(make_small_orb_mesh([3.0, 0.16, 0.20, 1.0])),
+        orb_orange: meshes.add(make_small_orb_mesh([3.0, 1.18, 0.16, 1.0])),
+        orb_yellow: meshes.add(make_small_orb_mesh([2.95, 2.65, 0.22, 1.0])),
+        orb_green: meshes.add(make_small_orb_mesh([0.26, 2.85, 0.62, 1.0])),
         orb_violet: meshes.add(make_small_orb_mesh([1.75, 0.52, 2.9, 1.0])),
         orb_cyan: meshes.add(make_orb_mesh([0.4, 2.3, 2.9, 1.0])),
         star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
@@ -669,6 +710,7 @@ pub fn init_assets(
         boss_utsuho: meshes.add(make_boss_utsuho_mesh()),
         boss_byakuren: meshes.add(make_boss_byakuren_mesh()),
         boss_junko: meshes.add(make_boss_junko_mesh()),
+        boss_flandre: meshes.add(make_boss_flandre_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

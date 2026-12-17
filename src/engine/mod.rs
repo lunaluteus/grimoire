@@ -70,6 +70,9 @@ pub enum BulletKind {
     FireballRed,
     OrbBlue,
     OrbRed,
+    OrbOrange,
+    OrbYellow,
+    OrbGreen,
     OrbViolet,
     OrbCyan,
     StarGold,
@@ -95,6 +98,9 @@ impl BulletKind {
             Self::FireballRed => assets.fireball_red.clone(),
             Self::OrbBlue => assets.orb_blue.clone(),
             Self::OrbRed => assets.orb_red.clone(),
+            Self::OrbOrange => assets.orb_orange.clone(),
+            Self::OrbYellow => assets.orb_yellow.clone(),
+            Self::OrbGreen => assets.orb_green.clone(),
             Self::OrbViolet => assets.orb_violet.clone(),
             Self::OrbCyan => assets.orb_cyan.clone(),
             Self::StarGold => assets.star_gold.clone(),
@@ -133,7 +139,12 @@ impl BulletKind {
         match self {
             Self::KnifeBlue | Self::KnifeGreen | Self::KnifeRed => 3.1,
             Self::FireballRed => 4.2,
-            Self::OrbBlue | Self::OrbRed | Self::OrbViolet => 3.3,
+            Self::OrbBlue
+            | Self::OrbRed
+            | Self::OrbOrange
+            | Self::OrbYellow
+            | Self::OrbGreen
+            | Self::OrbViolet => 3.3,
             Self::OrbCyan => 3.8,
             Self::StarGold => 3.5,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
@@ -212,7 +223,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 8,
+            spell_id: 9,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -746,6 +757,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            9 => assets.boss_flandre.clone(),
             8 => assets.boss_junko.clone(),
             7 => assets.boss_byakuren.clone(),
             6 => assets.boss_utsuho.clone(),
@@ -1156,7 +1168,13 @@ pub fn fixed_simulation_step(
         }
 
         let pos = tf.translation.truncate();
-        let margin = if eb.tag == 80 { 145.0 } else { 40.0 };
+        let margin = if eb.tag == 80 {
+            145.0
+        } else if (90..=103).contains(&eb.tag) {
+            72.0
+        } else {
+            40.0
+        };
         if pos.x.abs() > HALF_W + margin || pos.y.abs() > HALF_H + margin {
             commands.entity(ent).despawn();
             continue;
