@@ -20,6 +20,8 @@ pub struct DanmakuAssets {
     pub knife_green: Handle<Mesh>,
     pub knife_red: Handle<Mesh>,
     pub fireball_red: Handle<Mesh>,
+    pub orb_blue: Handle<Mesh>,
+    pub orb_violet: Handle<Mesh>,
     pub orb_cyan: Handle<Mesh>,
     pub star_gold: Handle<Mesh>,
 
@@ -31,6 +33,8 @@ pub struct DanmakuAssets {
     pub player_amulet: Handle<Mesh>,
     pub boss_sakuya: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
+    pub boss_vortex_violet: Handle<Mesh>,
+    #[allow(dead_code)]
     pub boss_hp_ring_unit: Handle<Mesh>,
 
     // Effects & Stage Backdrop
@@ -162,6 +166,41 @@ fn make_fireball_mesh() -> Mesh {
     b.push_disc(0.0, 0.0, 7.6, 16, [2.6, 0.72, 0.45, 1.0], [1.9, 0.16, 0.16, 0.9]);
     // Blazing white core
     b.push_disc(0.0, 0.0, 4.0, 14, [3.0, 2.8, 2.5, 1.0], [2.4, 1.6, 1.2, 0.85]);
+    b.build()
+}
+
+fn make_small_orb_mesh(rim: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Classic EoSD crisp small round orb: saturated glowing rim + bright pure white core
+    b.push_disc(0.0, 0.0, 7.6, 16, rim, [rim[0] * 0.7, rim[1] * 0.7, rim[2] * 0.85, 0.12]);
+    b.push_disc(0.0, 0.0, 6.2, 16, rim, rim);
+    b.push_disc(0.0, 0.0, 4.1, 14, [3.1, 3.1, 3.2, 1.0], [2.4, 2.5, 2.8, 0.96]);
+    b.build()
+}
+
+/// Swirling luminous violet vortex sphere around Sakuya (homage to EoSD Eternal Meek screenshot).
+fn make_vortex_violet_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 44.0, 32, [1.5, 0.9, 2.5, 0.82], [0.55, 0.22, 1.45, 0.0]);
+    b.push_disc(0.0, 0.0, 29.0, 28, [2.4, 2.2, 2.8, 0.92], [1.1, 0.58, 2.2, 0.52]);
+    // 4 curved swirl petals
+    for k in 0..4 {
+        let base = (k as f32 / 4.0) * TAU;
+        for step in 0..6 {
+            let t0 = step as f32 / 6.0;
+            let t1 = (step + 1) as f32 / 6.0;
+            let a0 = base + t0 * 1.4;
+            let a1 = base + t1 * 1.4;
+            let r0 = 14.0 + t0 * 24.0;
+            let r1 = 14.0 + t1 * 24.0;
+            b.push_line(
+                [a0.cos() * r0, a0.sin() * r0],
+                [a1.cos() * r1, a1.sin() * r1],
+                2.6 * (1.0 - t0 * 0.55),
+                [1.8, 1.35, 2.7, 0.65 * (1.0 - t0 * 0.6)],
+            );
+        }
+    }
     b.build()
 }
 
@@ -308,6 +347,8 @@ pub fn init_assets(
         knife_green: meshes.add(make_knife_mesh([0.35, 2.8, 0.75, 1.0], [0.18, 1.4, 0.4, 0.38])),
         knife_red: meshes.add(make_knife_mesh([3.0, 0.35, 0.55, 1.0], [1.6, 0.18, 0.3, 0.42])),
         fireball_red: meshes.add(make_fireball_mesh()),
+        orb_blue: meshes.add(make_small_orb_mesh([0.28, 0.58, 3.0, 1.0])),
+        orb_violet: meshes.add(make_small_orb_mesh([1.75, 0.52, 2.9, 1.0])),
         orb_cyan: meshes.add(make_orb_mesh([0.4, 2.3, 2.9, 1.0])),
         star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
 
@@ -318,6 +359,7 @@ pub fn init_assets(
         player_amulet: meshes.add(make_player_shot_mesh(4.2, 9.0, [0.55, 1.9, 2.4, 0.76])),
         boss_sakuya: meshes.add(make_boss_sakuya_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
+        boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         boss_hp_ring_unit: meshes.add(Annulus::new(38.0, 41.5)),
 
         clockface: meshes.add(make_clockface_mesh()),

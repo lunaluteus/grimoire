@@ -502,6 +502,17 @@
   // =========================================================================
   const SPELLS = [
     {
+      id: 2,
+      issue: '#02',
+      date: '2026-12-17',
+      title: '奇术「无尽温顺的时钟眼 ~ Eternal Meek · Eye of the Storm」',
+      boss: '十六夜咲夜 · Sakuya Izayoi',
+      originGame: '东方红魔乡 (EoSD) Stage 6 道中',
+      originSpell: '奇术「エターナルミーク」',
+      notes:
+        '还原红魔乡实机特征（巨型红铜表盘 + 包裹咲夜的紫罗兰漩涡光球 + 高速变速乱射的蓝边白芯小玉）。周活改编「移形暴风眼」：小玉从半径 38px 的紫涡外缘喷出（短时保留极窄动态安置）；每 3.67 秒紫涡脉动预警、近处蓝玉短暂“温顺”减速，随后咲夜滑移至新锚点并在旧位留下一圈慢速紫玉，搭配高峰期的青色切线旋鞭。',
+    },
+    {
       id: 1,
       issue: '#01',
       date: '2026-12-17',
@@ -687,7 +698,9 @@
       phasePill.textContent = '✦ THE WORLD · TIME STOP ✦';
       phasePill.className = 'freeze';
     } else if (s.rewindActive) {
-      phasePill.textContent = '⟲ CHRONO-SHEAR · REWIND ⟲';
+      phasePill.textContent = s.spellId === 2
+        ? '◎ EYE OF THE STORM · SHIFTING ◎'
+        : '⟲ CHRONO-SHEAR · REWIND ⟲';
       phasePill.className = 'rewind';
     } else {
       phasePill.className = '';

@@ -68,6 +68,8 @@ pub enum BulletKind {
     KnifeGreen,
     KnifeRed,
     FireballRed,
+    OrbBlue,
+    OrbViolet,
     OrbCyan,
     StarGold,
 }
@@ -79,6 +81,8 @@ impl BulletKind {
             Self::KnifeGreen => assets.knife_green.clone(),
             Self::KnifeRed => assets.knife_red.clone(),
             Self::FireballRed => assets.fireball_red.clone(),
+            Self::OrbBlue => assets.orb_blue.clone(),
+            Self::OrbViolet => assets.orb_violet.clone(),
             Self::OrbCyan => assets.orb_cyan.clone(),
             Self::StarGold => assets.star_gold.clone(),
         }
@@ -92,6 +96,7 @@ impl BulletKind {
         match self {
             Self::KnifeBlue | Self::KnifeGreen | Self::KnifeRed => 3.1,
             Self::FireballRed => 4.2,
+            Self::OrbBlue | Self::OrbViolet => 3.3,
             Self::OrbCyan => 3.8,
             Self::StarGold => 3.5,
         }
@@ -162,7 +167,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 1,
+            spell_id: 2,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -214,6 +219,9 @@ pub struct Boss;
 
 #[derive(Component)]
 pub struct BossHexagram;
+
+#[derive(Component)]
+pub struct BossVortex;
 
 #[derive(Component)]
 pub struct ClockDial;
@@ -304,7 +312,7 @@ pub fn spawn_scene_entities(mut commands: Commands, assets: Res<DanmakuAssets>) 
         Transform::from_xyz(0.0, 0.0, 35.0),
     ));
 
-    // Boss & Hexagram magic circle
+    // Boss, Hexagram magic circle, and Eternal Meek violet vortex
     commands.spawn((
         Boss,
         Mesh2d(assets.boss_sakuya.clone()),
@@ -316,6 +324,12 @@ pub fn spawn_scene_entities(mut commands: Commands, assets: Res<DanmakuAssets>) 
         Mesh2d(assets.boss_hexagram.clone()),
         MeshMaterial2d(assets.mat_white.clone()),
         Transform::from_xyz(0.0, 165.0, 4.0),
+    ));
+    commands.spawn((
+        BossVortex,
+        Mesh2d(assets.boss_vortex_violet.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, 165.0, 7.0).with_scale(Vec3::ZERO),
     ));
 
     // Player, Focus ring, and glowing true hitbox
@@ -642,7 +656,7 @@ pub fn fixed_simulation_step(
     }
 
     if dir != Vec2::ZERO {
-        let spd = if state.focus { 108.0 } else { 246.0 };
+        let spd = if state.focus { 134.0 } else { 296.0 };
         let step = dir.normalize() * spd * DT;
         player_tf.translation.x += step.x;
         player_tf.translation.y += step.y;
@@ -651,7 +665,7 @@ pub fn fixed_simulation_step(
         let diff = state.pointer_pos - cur;
         let dist = diff.length();
         if dist > 1.0 {
-            let max_step = (if state.focus { 150.0 } else { 360.0 }) * DT;
+            let max_step = (if state.focus { 185.0 } else { 420.0 }) * DT;
             let mv = diff / dist * dist.min(max_step);
             player_tf.translation.x += mv.x;
             player_tf.translation.y += mv.y;
@@ -886,16 +900,17 @@ pub fn sync_visuals_and_bridge(
     mut state: ResMut<PracticeState>,
     assets: Res<DanmakuAssets>,
     mut materials: ResMut<Assets<ColorMaterial>>,
-    player_q: Query<&Transform, (With<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
-    mut hitbox_q: Query<&mut Transform, (With<PlayerHitbox>, Without<Player>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
-    mut focus_q: Query<&mut Transform, (With<FocusRing>, Without<Player>, Without<PlayerHitbox>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
-    boss_q: Query<&Transform, (With<Boss>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
-    mut hex_q: Query<&mut Transform, (With<BossHexagram>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
-    mut hand_h_q: Query<&mut Transform, (With<ClockHandHour>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandMin>, Without<MainCamera>)>,
-    mut hand_m_q: Query<&mut Transform, (With<ClockHandMin>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<MainCamera>)>,
-    mut cam_q: Query<&mut Transform, (With<MainCamera>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>)>,
-    mut waves: Query<(Entity, &mut Transform, &mut Shockwave), (Without<MainCamera>, Without<Particle>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>)>,
-    mut parts: Query<(Entity, &mut Transform, &mut Particle), (Without<MainCamera>, Without<Shockwave>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    player_q: Query<&Transform, (With<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hitbox_q: Query<&mut Transform, (With<PlayerHitbox>, Without<Player>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut focus_q: Query<&mut Transform, (With<FocusRing>, Without<Player>, Without<PlayerHitbox>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    boss_q: Query<&Transform, (With<Boss>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hex_q: Query<&mut Transform, (With<BossHexagram>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut vortex_q: Query<&mut Transform, (With<BossVortex>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hand_h_q: Query<&mut Transform, (With<ClockHandHour>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hand_m_q: Query<&mut Transform, (With<ClockHandMin>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<MainCamera>)>,
+    mut cam_q: Query<&mut Transform, (With<MainCamera>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    mut waves: Query<(Entity, &mut Transform, &mut Shockwave), (Without<MainCamera>, Without<Particle>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    mut parts: Query<(Entity, &mut Transform, &mut Particle), (Without<MainCamera>, Without<Shockwave>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<BossVortex>, Without<ClockHandHour>, Without<ClockHandMin>)>,
     e_bullets: Query<Entity, With<EnemyBullet>>,
 ) {
     if let Ok(pt) = player_q.single() {
@@ -921,8 +936,20 @@ pub fn sync_visuals_and_bridge(
             hxt.translation.y = bt.translation.y;
             let spin = if state.time_frozen { 0.0 } else { state.frame as f32 * 0.02 };
             hxt.rotation = Quat::from_rotation_z(spin);
-            let pulse = 1.0 + (state.frame as f32 * 0.06).sin() * 0.04;
+            let base = if state.spell_id == 2 { 0.72 } else { 1.0 };
+            let pulse = base + (state.frame as f32 * 0.06).sin() * 0.04;
             hxt.scale = Vec3::splat(pulse);
+        }
+        if let Ok(mut vt) = vortex_q.single_mut() {
+            vt.translation.x = bt.translation.x;
+            vt.translation.y = bt.translation.y;
+            let target_s = if state.spell_id == 2 {
+                if state.rewind_active { 1.24 } else { 1.0 + (state.frame as f32 * 0.14).sin() * 0.06 }
+            } else {
+                0.0
+            };
+            vt.scale = Vec3::splat(vt.scale.x + (target_s - vt.scale.x) * 0.18);
+            vt.rotation = Quat::from_rotation_z(-state.frame as f32 * 0.12);
         }
     }
 
