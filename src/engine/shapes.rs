@@ -39,6 +39,8 @@ pub struct DanmakuAssets {
     pub pill_red: Handle<Mesh>,
     pub pill_blue: Handle<Mesh>,
     pub scale_blue: Handle<Mesh>,
+    pub rose_blue: Handle<Mesh>,
+    pub rose_red: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
@@ -57,6 +59,7 @@ pub struct DanmakuAssets {
     pub boss_byakuren: Handle<Mesh>,
     pub boss_junko: Handle<Mesh>,
     pub boss_flandre: Handle<Mesh>,
+    pub boss_koishi: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -580,6 +583,51 @@ fn make_boss_yuyuko_mesh() -> Mesh {
     b.build()
 }
 
+/// Multi-layered HDR blooming rose bullet matching SA Extra Subterranean Rose.
+fn make_rose_mesh(outer: [f32; 4], mid: [f32; 4], core: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft outer floral glow halo
+    b.push_disc(0.0, 0.0, 21.5, 20, [outer[0] * 0.75, outer[1] * 0.75, outer[2] * 0.75, 0.52], [outer[0] * 0.35, outer[1] * 0.35, outer[2] * 0.35, 0.0]);
+    // Outer ring of 8 lush scalloped petals
+    for k in 0..8 {
+        let a = (k as f32 / 8.0) * TAU;
+        b.push_disc(a.cos() * 11.2, a.sin() * 11.2, 8.8, 12, mid, outer);
+    }
+    // Inner ring of 6 rotated petals
+    for k in 0..6 {
+        let a = (k as f32 / 6.0) * TAU + 0.32;
+        b.push_disc(a.cos() * 6.4, a.sin() * 6.4, 6.2, 12, core, mid);
+    }
+    // Luminous crystalline blossom heart
+    b.push_disc(0.0, 0.0, 5.2, 14, [3.1, 3.1, 3.2, 1.0], core);
+    b.build()
+}
+
+/// Koishi Komeiji silhouette: bowler hat with golden ribbon, yellow blouse, emerald skirt & closed third eye cord.
+fn make_boss_koishi_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Deep crimson-rose subconscious aura
+    b.push_disc(0.0, 0.0, 34.0, 28, [1.65, 0.22, 0.42, 0.52], [0.55, 0.05, 0.16, 0.0]);
+    // Dangling third-eye crimson cords curving outward
+    let cord = [1.85, 0.22, 0.36, 0.92];
+    b.push_line([0.0, 2.0], [-16.0, -8.0], 1.3, cord);
+    b.push_line([0.0, 2.0], [16.0, -8.0], 1.3, cord);
+    // Emerald pleated skirt
+    b.push_tri([0.0, 2.0], [-15.5, -18.5], [15.5, -18.5], [0.26, 1.55, 0.58, 1.0]);
+    // Warm golden-yellow blouse with green diamond buttons
+    b.push_quad([-8.0, 11.0], [8.0, 11.0], [10.0, -3.0], [-10.0, -3.0], [2.25, 1.85, 0.42, 1.0]);
+    // Closed sapphire-indigo Third Eye pendant on chest
+    b.push_disc(0.0, 1.5, 4.6, 14, [0.35, 0.72, 2.6, 1.0], [0.12, 0.22, 0.75, 0.95]);
+    b.push_line([-3.8, 1.5], [3.8, 1.5], 0.9, [0.08, 0.06, 0.12, 1.0]);
+    // Pale mint-green hair & face
+    b.push_disc(0.0, 14.5, 7.2, 16, [1.55, 1.95, 1.65, 1.0], [0.85, 1.25, 1.05, 1.0]);
+    // Iconic dark bowler hat with bright yellow ribbon
+    b.push_quad([-12.5, 19.0], [12.5, 19.0], [10.5, 21.5], [-10.5, 21.5], [0.14, 0.16, 0.22, 1.0]);
+    b.push_disc(0.0, 23.0, 7.8, 16, [0.18, 0.20, 0.28, 1.0], [0.12, 0.14, 0.20, 1.0]);
+    b.push_quad([-8.2, 20.6], [8.2, 20.6], [7.8, 22.8], [-7.8, 22.8], [2.6, 2.15, 0.35, 1.0]);
+    b.build()
+}
+
 fn make_boss_flandre_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
     // Deep crimson EoSD Extra aura behind Flandre
@@ -694,6 +742,16 @@ pub fn init_assets(
         pill_red: meshes.add(make_pill_mesh([3.0, 0.26, 0.38, 1.0])),
         pill_blue: meshes.add(make_pill_mesh([0.28, 0.55, 3.0, 1.0])),
         scale_blue: meshes.add(make_scale_blue_mesh()),
+        rose_blue: meshes.add(make_rose_mesh(
+            [0.24, 0.62, 3.0, 0.96],
+            [0.42, 1.35, 3.0, 1.0],
+            [1.65, 2.45, 3.1, 1.0],
+        )),
+        rose_red: meshes.add(make_rose_mesh(
+            [3.0, 0.24, 0.12, 0.96],
+            [3.0, 1.45, 0.18, 1.0],
+            [3.1, 2.85, 0.85, 1.0],
+        )),
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
@@ -711,6 +769,7 @@ pub fn init_assets(
         boss_byakuren: meshes.add(make_boss_byakuren_mesh()),
         boss_junko: meshes.add(make_boss_junko_mesh()),
         boss_flandre: meshes.add(make_boss_flandre_mesh()),
+        boss_koishi: meshes.add(make_boss_koishi_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

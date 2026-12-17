@@ -87,6 +87,8 @@ pub enum BulletKind {
     PillRed,
     PillBlue,
     ScaleBlue,
+    RoseBlue,
+    RoseRed,
 }
 
 impl BulletKind {
@@ -115,6 +117,8 @@ impl BulletKind {
             Self::PillRed => assets.pill_red.clone(),
             Self::PillBlue => assets.pill_blue.clone(),
             Self::ScaleBlue => assets.scale_blue.clone(),
+            Self::RoseBlue => assets.rose_blue.clone(),
+            Self::RoseRed => assets.rose_red.clone(),
         }
     }
 
@@ -149,6 +153,7 @@ impl BulletKind {
             Self::StarGold => 3.5,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed => 10.5,
+            Self::RoseBlue | Self::RoseRed => 11.5,
             Self::RiceBlue | Self::RiceWhite | Self::PelletRed | Self::PelletCyan => 2.8,
             Self::PillRed | Self::PillBlue | Self::ScaleBlue => 3.0,
         }
@@ -223,7 +228,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 9,
+            spell_id: 10,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -757,6 +762,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            10 => assets.boss_koishi.clone(),
             9 => assets.boss_flandre.clone(),
             8 => assets.boss_junko.clone(),
             7 => assets.boss_byakuren.clone(),
@@ -1172,6 +1178,8 @@ pub fn fixed_simulation_step(
             145.0
         } else if (90..=103).contains(&eb.tag) {
             72.0
+        } else if (110..=127).contains(&eb.tag) {
+            54.0
         } else {
             40.0
         };

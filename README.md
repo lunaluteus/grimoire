@@ -14,6 +14,7 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 
 | # | Release Date | Remix Title | Original Reference |
 |---|--------------|-------------|--------------------|
+| `#10` | `2026-12-17` | 「地底蔷薇 · 无意识绽放 ~ Subterranean Rose · Unconscious Bloom」 | 《东方地灵殿》Stage Extra 终符 · 古明地恋 · 「サブタレイニアンローズ」 |
 | `#09` | `2026-12-17` | 禁弹「碎裂星虹 ~ Starbow Break · Prism Rupture」 | 《东方红魔乡》Stage Extra · 芙兰朵露 · 禁弾「スターボウブレイク」 |
 | `#08` | `2026-12-17` | 纯符「纯粹弹幕地狱·棱镜 ~ Purely Bullet Hell · Prism」 | 《东方绀珠传》Stage 6 终符 · 纯狐 · 純符「ピュアリーバレットヘル」 |
 | `#07` | `2026-12-17` | 大魔法「魔神复诵·圣堂回响 ~ Cathedral Recitation」 | 《东方星莲船》Stage 6 · 圣白莲 · 大魔法「魔神復誦」 |
