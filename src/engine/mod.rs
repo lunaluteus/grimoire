@@ -76,6 +76,9 @@ pub enum BulletKind {
     ButterflyPurple,
     ButterflyRed,
     BigOrbRed,
+    RiceBlue,
+    PelletRed,
+    PelletCyan,
 }
 
 impl BulletKind {
@@ -93,6 +96,9 @@ impl BulletKind {
             Self::ButterflyPurple => assets.butterfly_purple.clone(),
             Self::ButterflyRed => assets.butterfly_red.clone(),
             Self::BigOrbRed => assets.big_orb_red.clone(),
+            Self::RiceBlue => assets.rice_blue.clone(),
+            Self::PelletRed => assets.pellet_red.clone(),
+            Self::PelletCyan => assets.pellet_cyan.clone(),
         }
     }
 
@@ -105,6 +111,7 @@ impl BulletKind {
                 | Self::ButterflyBlue
                 | Self::ButterflyPurple
                 | Self::ButterflyRed
+                | Self::RiceBlue
         )
     }
 
@@ -117,6 +124,7 @@ impl BulletKind {
             Self::StarGold => 3.5,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed => 10.5,
+            Self::RiceBlue | Self::PelletRed | Self::PelletCyan => 2.8,
         }
     }
 }
@@ -186,17 +194,17 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 3,
+            spell_id: 4,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
             autofire: true,
             frame: 0,
-            timer: 40.0,
-            max_time: 40.0,
-            boss_hp: 1.0,
-            boss_max_hp: 1.0,
-            is_survival: true,
+            timer: 46.0,
+            max_time: 46.0,
+            boss_hp: 4200.0,
+            boss_max_hp: 4200.0,
+            is_survival: false,
             graze: 0,
             score: 0,
             bonus: 1_000_000,
@@ -508,6 +516,42 @@ pub fn spawn_split_bullet(
     ));
 }
 
+pub fn spawn_staged_bullet(
+    commands: &mut Commands,
+    assets: &DanmakuAssets,
+    kind: BulletKind,
+    pos: Vec2,
+    slide_vel: Vec2,
+    final_vel: Vec2,
+    tag: u8,
+) {
+    let angle = slide_vel.y.atan2(slide_vel.x);
+    let rot = if kind.directional() {
+        Quat::from_rotation_z(angle)
+    } else {
+        Quat::IDENTITY
+    };
+    commands.spawn((
+        EnemyBullet {
+            kind,
+            vel: Vec2::ZERO,
+            stored_vel: slide_vel,
+            angle,
+            target_angle: final_vel.y.atan2(final_vel.x),
+            hitbox_r: kind.hitbox_radius(),
+            grazed: false,
+            age: 0,
+            tag,
+            frozen: false,
+            rewound: false,
+            rewind_vel: final_vel,
+        },
+        Mesh2d(kind.mesh(assets)),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(pos.x, pos.y, 15.0).with_rotation(rot),
+    ));
+}
+
 pub fn spawn_enemy_bullet(
     commands: &mut Commands,
     assets: &DanmakuAssets,
@@ -667,14 +711,14 @@ pub fn reset_spell_if_needed(
     }
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(0.0, 165.0, 6.0);
-        *bmesh = Mesh2d(if state.spell_id == 3 {
-            assets.boss_yuyuko.clone()
-        } else {
-            assets.boss_sakuya.clone()
+        *bmesh = Mesh2d(match state.spell_id {
+            4 => assets.boss_sanae.clone(),
+            3 => assets.boss_yuyuko.clone(),
+            _ => assets.boss_sakuya.clone(),
         });
     }
-    // Show giant crimson clockface for Sakuya cards (#01/#02), hide for Yuyuko (#03)
-    let clock_scale = if state.spell_id == 3 { 0.0 } else { 1.0 };
+    // Show giant crimson clockface for Sakuya cards (#01/#02), hide for Yuyuko (#03) & Sanae (#04)
+    let clock_scale = if state.spell_id >= 3 { 0.0 } else { 1.0 };
     for mut ctf in clock_q.iter_mut() {
         ctf.scale = Vec3::splat(clock_scale);
     }
@@ -1012,8 +1056,10 @@ pub fn fixed_simulation_step(
             tf.translation.x += eb.vel.x * DT;
             tf.translation.y += eb.vel.y * DT;
             if eb.kind.directional() {
-                eb.angle = eb.vel.y.atan2(eb.vel.x);
-                tf.rotation = Quat::from_rotation_z(eb.angle);
+                if eb.vel.length_squared() > 1e-4 {
+                    eb.angle = eb.vel.y.atan2(eb.vel.x);
+                    tf.rotation = Quat::from_rotation_z(eb.angle);
+                }
             } else {
                 tf.rotation = Quat::from_rotation_z(eb.age as f32 * 0.08);
             }
@@ -1104,6 +1150,8 @@ pub fn sync_visuals_and_bridge(
             hxt.rotation = Quat::from_rotation_z(spin);
             let base = if state.spell_id == 3 {
                 1.48
+            } else if state.spell_id == 4 {
+                1.18
             } else if state.spell_id == 2 {
                 0.72
             } else {

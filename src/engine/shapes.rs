@@ -28,6 +28,9 @@ pub struct DanmakuAssets {
     pub butterfly_purple: Handle<Mesh>,
     pub butterfly_red: Handle<Mesh>,
     pub big_orb_red: Handle<Mesh>,
+    pub rice_blue: Handle<Mesh>,
+    pub pellet_red: Handle<Mesh>,
+    pub pellet_cyan: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
@@ -40,6 +43,7 @@ pub struct DanmakuAssets {
     pub player_amulet: Handle<Mesh>,
     pub boss_sakuya: Handle<Mesh>,
     pub boss_yuyuko: Handle<Mesh>,
+    pub boss_sanae: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     #[allow(dead_code)]
@@ -338,6 +342,39 @@ fn make_big_orb_red_mesh() -> Mesh {
     b.build()
 }
 
+/// Classic Touhou elongated rice bullet pointing along +X (青米粒弾, MoF Gray Thaumaturgy).
+fn make_rice_mesh(rim: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Outer elongated diamond-rice glow
+    b.push_quad([-8.2, 0.0], [0.0, 4.4], [8.6, 0.0], [0.0, -4.4], rim);
+    // Crisp blazing white inner grain
+    b.push_quad([-5.6, 0.0], [0.0, 2.3], [6.2, 0.0], [0.0, -2.3], [3.1, 3.1, 3.2, 1.0]);
+    b.build()
+}
+
+/// Crisp small glowing star-pellet (赤粒弾 / 白青粒弾 for Sanae's pentagram constellations).
+fn make_pellet_mesh(rim: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 6.4, 14, rim, [rim[0] * 0.65, rim[1] * 0.65, rim[2] * 0.75, 0.15]);
+    b.push_disc(0.0, 0.0, 5.0, 14, rim, rim);
+    b.push_disc(0.0, 0.0, 3.2, 12, [3.1, 3.1, 3.2, 1.0], [2.4, 2.5, 2.7, 0.96]);
+    b.build()
+}
+
+/// Sanae Kochiya silhouette: emerald hair, white Moriya shrine vestment, royal blue skirt & wind halo.
+fn make_boss_sanae_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft Moriya emerald-gold wind aura
+    b.push_disc(0.0, 0.0, 34.0, 28, [0.55, 1.85, 1.15, 0.52], [0.22, 0.95, 0.65, 0.0]);
+    // Deep blue skirt & white shrine top
+    b.push_tri([0.0, 12.0], [-17.0, -19.0], [17.0, -19.0], [0.18, 0.34, 1.15, 1.0]);
+    b.push_tri([0.0, 14.0], [-11.0, -4.0], [11.0, -4.0], [1.65, 1.7, 1.8, 1.0]);
+    // Emerald hair & frog-ornament glint
+    b.push_disc(0.0, 13.5, 8.2, 18, [0.42, 1.95, 0.92, 1.0], [0.24, 1.35, 0.62, 1.0]);
+    b.push_disc(5.5, 17.0, 3.0, 10, [2.6, 2.3, 0.85, 1.0], [1.8, 1.5, 0.4, 0.7]);
+    b.build()
+}
+
 /// Unit-length laser mesh along +X ([0..1] in X, [-0.5..0.5] in Y).
 /// Scale X = beam length, Scale Y = beam thickness (2.0 for telegraph, 16.0 for active beam).
 fn make_laser_mesh(edge_col: [f32; 4]) -> Mesh {
@@ -440,6 +477,9 @@ pub fn init_assets(
         butterfly_purple: meshes.add(make_butterfly_mesh([1.85, 0.42, 2.9, 1.0], [1.15, 0.58, 1.75, 0.46])),
         butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
         big_orb_red: meshes.add(make_big_orb_red_mesh()),
+        rice_blue: meshes.add(make_rice_mesh([0.28, 0.56, 3.0, 1.0])),
+        pellet_red: meshes.add(make_pellet_mesh([2.9, 0.42, 0.62, 1.0])),
+        pellet_cyan: meshes.add(make_pellet_mesh([0.55, 2.15, 3.0, 1.0])),
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
@@ -451,6 +491,7 @@ pub fn init_assets(
         player_amulet: meshes.add(make_player_shot_mesh(4.2, 9.0, [0.55, 1.9, 2.4, 0.76])),
         boss_sakuya: meshes.add(make_boss_sakuya_mesh()),
         boss_yuyuko: meshes.add(make_boss_yuyuko_mesh()),
+        boss_sanae: meshes.add(make_boss_sanae_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         boss_hp_ring_unit: meshes.add(Annulus::new(38.0, 41.5)),

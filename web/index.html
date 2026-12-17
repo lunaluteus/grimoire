@@ -502,6 +502,17 @@
   // =========================================================================
   const SPELLS = [
     {
+      id: 4,
+      issue: '#04',
+      date: '2026-12-17',
+      title: '秘术「一子相传之星仪 ~ Pentagram Transit」',
+      boss: '东风谷早苗 · Sanae Kochiya',
+      originGame: '东方风神录 (MoF) Stage 5',
+      originSpell: '秘術「グレイソーマタージ / 一子相伝の弾幕」',
+      notes:
+        '还原风神录实机特征（自机朝向锁定的同心红/青米/白青三重五芒星一笔画成 → 每层实为 5 重叠星朝正五边形五向刚性平移分裂出 5 颗完整小五芒星 → 星角如风车卷开后化作顺滑星流）。周活改编「双星仪」：奇偶轮切换正反手性旋展并配合早苗横向滑步，分裂瞬间从星阵顶点迸发金色奇迹星芒，兼顾诱导路线规划与高密度读弹。',
+    },
+    {
       id: 3,
       issue: '#03',
       date: '2026-12-17',
@@ -709,11 +720,13 @@
       phasePill.textContent = '✦ THE WORLD · TIME STOP ✦';
       phasePill.className = 'freeze';
     } else if (s.rewindActive) {
-      phasePill.textContent = s.spellId === 3
-        ? '✿ WITHER & REFLOWER · 双华轮回 ✿'
-        : s.spellId === 2
-          ? '◎ EYE OF THE STORM · SHIFTING ◎'
-          : '⟲ CHRONO-SHEAR · REWIND ⟲';
+      phasePill.textContent = s.spellId === 4
+        ? '★ PENTAGRAM TRANSIT · 五芒星仪 ★'
+        : s.spellId === 3
+          ? '✿ WITHER & REFLOWER · 双华轮回 ✿'
+          : s.spellId === 2
+            ? '◎ EYE OF THE STORM · SHIFTING ◎'
+            : '⟲ CHRONO-SHEAR · REWIND ⟲';
       phasePill.className = 'rewind';
     } else {
       phasePill.className = '';
