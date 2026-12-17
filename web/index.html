@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Grimoire — Touhou Spell Card Practice (Bevy WASM)</title>
+<style>
+  :root {
+    --bg: #08050d;
+    --panel: rgba(19, 11, 28, 0.94);
+    --border: rgba(242, 201, 125, 0.26);
+    --gold: #f2c97d;
+    --gold-dim: #a5844e;
+    --crimson: #e34a6f;
+    --cyan: #6ce5ff;
+    --mint: #7ef2a6;
+    --text: #f3eaf8;
+    --muted: #a695b8;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 25% 15%, #1d0e29 0%, #0a0511 55%, #040307 100%);
+    color: var(--text);
+    font-family: "Noto Serif SC", "Songti SC", "Hiragino Mincho ProN", "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+  #app {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1120px;
+    width: 100%;
+    justify-content: center;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  }
+  /* Left: Spell Archive */
+  #archive {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .brand-kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.24em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+  .brand-title {
+    margin: 2px 0 3px;
+    font-size: 22px;
+    letter-spacing: 0.12em;
+    background: linear-gradient(180deg, #fff5df 0%, #f2c97d 55%, #e36382 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .section-label {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+  #spell-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 460px;
+  }
+  .spell-item {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(242, 201, 125, 0.2);
+    border-radius: 8px;
+    padding: 10px 11px;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .spell-item:hover {
+    background: rgba(242, 201, 125, 0.1);
+    border-color: rgba(242, 201, 125, 0.5);
+  }
+  .spell-item.active {
+    background: linear-gradient(160deg, rgba(227, 74, 111, 0.25), rgba(86, 26, 68, 0.36));
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(227, 74, 111, 0.24);
+  }
+  .spell-meta-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .spell-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff6ea;
+    margin-bottom: 3px;
+  }
+  .spell-origin {
+    font-size: 11px;
+    color: #cdb8e0;
+    margin-bottom: 5px;
+  }
+  .spell-record {
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    color: var(--mint);
+  }
+  .remix-card {
+    margin-top: auto;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px;
+    padding: 10px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #cab8dc;
+  }
+  .remix-card strong { color: var(--gold); }
+
+  /* Center: Bevy Canvas Stage */
+  #stage-wrap {
+    position: relative;
+    width: 480px;
+    height: 640px;
+    border: 2px solid rgba(242, 201, 125, 0.48);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #080410;
+    box-shadow: 0 0 36px rgba(0, 0, 0, 0.85);
+    flex-shrink: 0;
+    touch-action: none;
+  }
+  canvas#bevy {
+    display: block;
+    width: 480px;
+    height: 640px;
+    outline: none;
+  }
+  /* Live Top Spell HUD over Canvas */
+  #canvas-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 9px 12px 10px;
+    background: linear-gradient(180deg, rgba(8, 4, 16, 0.82) 0%, rgba(8, 4, 16, 0.0) 100%);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .boss-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  #hud-boss-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffe8c2;
+    letter-spacing: 0.06em;
+  }
+  #hud-timer {
+    font-family: ui-monospace, monospace;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffe69e;
+    text-shadow: 0 0 10px rgba(255, 200, 90, 0.5);
+  }
+  #hud-timer.low { color: #ff5c7c; }
+  .hp-track {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 4px 0 6px;
+  }
+  #hud-hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff4b78, #ffd37a);
+    transition: width 0.06s linear;
+  }
+  .spell-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  #hud-spell-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff2f8;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  }
+  #hud-bonus {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--mint);
+  }
+  #hud-bonus.failed { color: #a58da8; }
+  #phase-pill {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 5;
+  }
+  #phase-pill.freeze {
+    opacity: 1;
+    background: rgba(88, 122, 230, 0.72);
+    border: 1px solid #a8c7ff;
+    color: #eef5ff;
+  }
+  #phase-pill.rewind {
+    opacity: 1;
+    background: rgba(224, 146, 38, 0.78);
+    border: 1px solid #ffe08a;
+    color: #fff8e2;
+  }
+  /* Overlays */
+  .stage-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 40%, rgba(28, 12, 42, 0.84), rgba(7, 4, 14, 0.92));
+    backdrop-filter: blur(2px);
+    z-index: 10;
+    transition: opacity 0.2s ease;
+  }
+  .stage-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ov-kicker {
+    font-family: ui-monospace, monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.26em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .ov-title {
+    margin: 0 0 10px;
+    font-size: 28px;
+    color: #fff6e6;
+    text-shadow: 0 0 18px rgba(227, 74, 111, 0.55);
+  }
+  .ov-sub {
+    font-size: 13px;
+    color: #d6c5e8;
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .primary-btn {
+    padding: 11px 28px;
+    background: linear-gradient(135deg, #d83e63, #8f1f4c);
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    color: #fff8eb;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 20px rgba(216, 62, 99, 0.4);
+  }
+  .primary-btn:hover { filter: brightness(1.08); }
+
+  /* Right: Controls & Telemetry */
+  #sidebar {
+    width: 248px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .diff-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .choice-btn {
+    flex: 1;
+    padding: 7px 4px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(242, 201, 125, 0.22);
+    border-radius: 6px;
+    color: #d7c5e8;
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .choice-btn.active {
+    background: rgba(227, 74, 111, 0.34);
+    border-color: var(--gold);
+    color: #fff8eb;
+    font-weight: 700;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+    font-size: 12px;
+  }
+  .stat-row span:first-child { color: var(--muted); }
+  .stat-row span:last-child {
+    font-family: ui-monospace, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff5e6;
+  }
+  .stat-row span.cyan { color: var(--cyan); }
+  .stat-row span.gold { color: var(--gold); }
+  .stat-row span.mint { color: var(--mint); }
+  .mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .mini-btn {
+    padding: 7px 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(242, 201, 125, 0.24);
+    border-radius: 6px;
+    color: #e6d8f2;
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mini-btn:hover { background: rgba(242, 201, 125, 0.14); }
+  .mini-btn.on {
+    border-color: rgba(108, 229, 255, 0.65);
+    color: #ccf8ff;
+    background: rgba(108, 229, 255, 0.12);
+  }
+  .keys-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 7px;
+    padding: 9px 10px;
+    font-size: 11px;
+    line-height: 1.75;
+    color: #bda8d0;
+  }
+  .keys-box div { display: flex; justify-content: space-between; }
+  .keys-box kbd { font-family: ui-monospace, monospace; color: var(--gold); }
+  .engine-foot {
+    text-align: center;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    color: #7d6992;
+  }
+  @media (max-width: 1060px) {
+    #app { flex-wrap: wrap; }
+    #archive, #sidebar { width: 480px; max-width: 96vw; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Left: Release-date sorted Spell Card Archive -->
+  <aside id="archive" class="panel">
+    <div class="brand">
+      <div class="brand-kicker">The Grimoire of Luna</div>
+      <h1 class="brand-title">符卡魔导书 · Grimoire</h1>
+      <div class="brand-sub">Bevy 0.20 (Rust → WASM) 单卡练习集<br>仿 LuaSTG 周活 · 按发布时间排序</div>
+    </div>
+
+    <div class="section-label">Spell Archive · 按发布时间倒序</div>
+    <div id="spell-list"></div>
+
+    <div class="remix-card" id="remix-notes"></div>
+  </aside>
+
+  <!-- Center: Bevy WebGL2 HDR Playfield -->
+  <main id="stage-wrap">
+    <canvas id="bevy" width="480" height="640" tabindex="0"></canvas>
+
+    <div id="canvas-hud">
+      <div class="boss-top-row">
+        <span id="hud-boss-name">十六夜咲夜 · Sakuya Izayoi</span>
+        <span id="hud-timer">52.0</span>
+      </div>
+      <div class="hp-track"><div id="hud-hp-fill"></div></div>
+      <div class="spell-title-row">
+        <span id="hud-spell-title">时镜「双刻之界 ~ The Dual World」</span>
+        <span id="hud-bonus">BONUS 1,000,000</span>
+      </div>
+    </div>
+
+    <div id="phase-pill">TIME STOP</div>
+
+    <div id="loading-overlay" class="stage-overlay">
+      <div class="ov-kicker">BEVY 0.20 · WEBGPU / WEBGL2 WASM</div>
+      <h2 class="ov-title">正在装填魔导书…</h2>
+      <div class="ov-sub" id="loading-msg">加载 Rust WebAssembly 弹幕引擎中</div>
+    </div>
+
+    <div id="result-overlay" class="stage-overlay hidden">
+      <div class="ov-kicker" id="res-kicker">SPELL CARD CAPTURED</div>
+      <h2 class="ov-title" id="res-title">GET SPELL CARD BONUS!</h2>
+      <div class="ov-sub" id="res-sub"></div>
+      <button class="primary-btn" id="btn-retry-ov">立即重试 · RETRY (R)</button>
+    </div>
+  </main>
+
+  <!-- Right: Difficulty, Telemetry & Controls -->
+  <aside id="sidebar" class="panel">
+    <div>
+      <div class="section-label">Difficulty · 难度</div>
+      <div class="diff-row" id="diff-row">
+        <button class="choice-btn" data-diff="0">Normal</button>
+        <button class="choice-btn active" data-diff="1">Hard</button>
+        <button class="choice-btn" data-diff="2">Lunatic</button>
+      </div>
+
+      <div style="height:12px;"></div>
+      <div class="section-label">Telemetry · 实时战况</div>
+      <div class="stat-row"><span>SCORE</span><span class="gold" id="st-score">0</span></div>
+      <div class="stat-row"><span>GRAZE</span><span class="cyan" id="st-graze">0</span></div>
+      <div class="stat-row"><span>BOMB (练习救场)</span><span class="mint" id="st-bombs">☆</span></div>
+      <div class="stat-row"><span>ACTIVE BULLETS</span><span id="st-bullets">0</span></div>
+
+      <div style="height:12px;"></div>
+      <div class="mini-grid">
+        <button class="mini-btn on" id="btn-autofire">[C] 自动射击: 开</button>
+        <button class="mini-btn on" id="btn-sound">[M] 音效: 开</button>
+        <button class="mini-btn" id="btn-restart">[R] 瞬间重开</button>
+        <button class="mini-btn" id="btn-pause">[P] 暂停</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="keys-box">
+        <div><span>移动 / 触屏拖拽</span><kbd>↑↓←→ / WASD</kbd></div>
+        <div><span>低速 &amp; 判定点</span><kbd>Shift</kbd></div>
+        <div><span>射击 / 自动</span><kbd>Z / C</kbd></div>
+        <div><span>灵击 Bomb (0.2s 决死)</span><kbd>X / K</kbd></div>
+        <div><span>零延迟重开本卡</span><kbd>R</kbd></div>
+        <div><span>暂停 / 静音</span><kbd>P / M</kbd></div>
+      </div>
+      <div style="height:8px;"></div>
+      <div class="engine-foot">BEVY 0.20.1 · 60Hz FIXED · HDR BLOOM</div>
+    </div>
+  </aside>
+</div>
+
+<script type="module">
+  import init, {
+    grimoire_select_spell,
+    grimoire_restart,
+    grimoire_set_autofire,
+    grimoire_toggle_pause,
+    grimoire_trigger_bomb,
+    grimoire_set_pointer,
+  } from './grimoire.js';
+
+  // =========================================================================
+  // Release-Date Sorted Spell Card Catalog (newest first!)
+  // =========================================================================
+  const SPELLS = [
+    {
+      id: 1,
+      issue: '#01',
+      date: '2026-12-17',
+      title: '时镜「双刻之界 ~ The Dual World」',
+      boss: '十六夜咲夜 · Sakuya Izayoi',
+      originGame: '东方红魔乡 (EoSD) Stage 5',
+      originSpell: '幻世「ザ・ワールド」',
+      notes:
+        '还原红魔乡实机特征（红铜罗马表盘 + 六芒星阵 + 赤红炎弹 + 银刃蓝/绿/红柄飞刀）。周活改编「双刻交错」：时停时炎弹化作绿柄飞刀沿表盘切线呈齿轮状旋排、红柄飞刀在安全圈外刻出瞄准新月；奇数轮时间复动后追加 0.35s 逆刻微回溯脉冲，将绿刀回扣成 12 刻度光廊与蓝刀交织。',
+    },
+  ];
+
+  const DIFF_NAMES = ['Normal', 'Hard', 'Lunatic'];
+  const STATS_KEY = 'grimoire_spell_stats_v1';
+
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}'); }
+    catch { return {}; }
+  }
+  function saveStats(st) {
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch {}
+  }
+
+  let stats = loadStats();
+  let currentSpellId = SPELLS[0].id;
+  let currentDiff = 1; // Hard default (classic EoSD The World difficulty!)
+  let soundOn = true;
+  let wasmReady = false;
+  let lastStatus = 0;
+
+  // =========================================================================
+  // Crisp Web Audio SFX Engine driven by Bevy WASM sfx bitmask
+  // =========================================================================
+  let audioCtx = null;
+  let lastShotAt = 0, lastHitAt = 0, lastGrazeAt = 0;
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function tone(freq, endFreq, type, dur, vol, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playSfxMask(mask) {
+    if (!mask || !soundOn) return;
+    const now = performance.now();
+    if ((mask & (1 << 0)) && now - lastShotAt > 70) {
+      lastShotAt = now;
+      tone(920, 440, 'triangle', 0.04, 0.04);
+    }
+    if ((mask & (1 << 1)) && now - lastHitAt > 55) {
+      lastHitAt = now;
+      tone(250, 130, 'square', 0.03, 0.03);
+    }
+    if ((mask & (1 << 2)) && now - lastGrazeAt > 36) {
+      lastGrazeAt = now;
+      tone(2200 + Math.random() * 350, 1500, 'sine', 0.028, 0.07);
+    }
+    if (mask & (1 << 3)) {
+      // Iconic Time-Stop bass drop + clock tick!
+      tone(260, 42, 'sawtooth', 0.42, 0.16);
+      tone(1600, 1200, 'triangle', 0.05, 0.10, 0.04);
+      tone(1200, 900, 'triangle', 0.05, 0.08, 0.22);
+    }
+    if (mask & (1 << 4)) {
+      // Time-Resume crisp bell chime
+      tone(660, 1320, 'sine', 0.18, 0.11);
+      tone(990, 1480, 'triangle', 0.14, 0.07, 0.03);
+    }
+    if (mask & (1 << 5)) {
+      // Micro-Rewind reverse sweep
+      tone(320, 1180, 'sawtooth', 0.26, 0.11);
+      tone(880, 440, 'triangle', 0.18, 0.08, 0.08);
+    }
+    if (mask & (1 << 6)) {
+      tone(200, 45, 'sawtooth', 0.55, 0.18);
+      tone(620, 1280, 'sine', 0.4, 0.12);
+    }
+    if (mask & (1 << 7)) {
+      tone(1260, 110, 'sawtooth', 0.4, 0.16);
+      tone(880, 90, 'triangle', 0.35, 0.12, 0.03);
+    }
+    if (mask & (1 << 8)) {
+      [587, 880, 1174, 1397, 1760].forEach((f, i) => tone(f, f * 1.01, 'triangle', 0.22, 0.11, i * 0.055));
+    }
+    if (mask & (1 << 9)) {
+      tone(880, 1320, 'sine', 0.36, 0.12);
+    }
+  }
+
+  // =========================================================================
+  // UI Rendering & Record Keeping
+  // =========================================================================
+  const spellListEl = document.getElementById('spell-list');
+  const remixNotesEl = document.getElementById('remix-notes');
+  const resultOverlay = document.getElementById('result-overlay');
+  const phasePill = document.getElementById('phase-pill');
+
+  function statKey(spellId, diff) {
+    return `s${spellId}_d${diff}`;
+  }
+
+  function renderArchive() {
+    spellListEl.innerHTML = '';
+    for (const sp of SPELLS) {
+      const rec = stats[statKey(sp.id, currentDiff)] || { cap: 0, att: 0 };
+      const btn = document.createElement('button');
+      btn.className = 'spell-item' + (sp.id === currentSpellId ? ' active' : '');
+      btn.innerHTML = `
+        <div class="spell-meta-top"><span>${sp.issue}</span><span>${sp.date}</span></div>
+        <div class="spell-name">${sp.title}</div>
+        <div class="spell-origin">原作：${sp.originGame} · ${sp.originSpell}</div>
+        <div class="spell-record">${DIFF_NAMES[currentDiff]} 收卡：${rec.cap} / ${rec.att}</div>
+      `;
+      btn.addEventListener('click', () => {
+        currentSpellId = sp.id;
+        selectAndStart();
+      });
+      spellListEl.appendChild(btn);
+    }
+    const cur = SPELLS.find(s => s.id === currentSpellId) || SPELLS[0];
+    document.getElementById('hud-boss-name').textContent = cur.boss;
+    document.getElementById('hud-spell-title').textContent = cur.title;
+    remixNotesEl.innerHTML = `<strong>原作出处：</strong>${cur.originGame} ${cur.originSpell}<br><strong>周活改编：</strong>${cur.notes}`;
+  }
+
+  function selectAndStart() {
+    renderArchive();
+    lastStatus = 0;
+    resultOverlay.classList.add('hidden');
+    if (wasmReady) {
+      grimoire_select_spell(currentSpellId, currentDiff);
+      document.getElementById('bevy').focus();
+    }
+  }
+
+  // Called every frame from Rust/WASM via bridge.rs
+  window.__grimoireSync = (jsonStr) => {
+    const s = JSON.parse(jsonStr);
+    playSfxMask(s.sfx);
+
+    const timerEl = document.getElementById('hud-timer');
+    timerEl.textContent = s.timer.toFixed(1);
+    timerEl.classList.toggle('low', s.timer <= 8.0);
+    document.getElementById('hud-hp-fill').style.width = `${(s.hpRatio * 100).toFixed(2)}%`;
+
+    const bonusEl = document.getElementById('hud-bonus');
+    bonusEl.classList.toggle('failed', s.bonusFailed);
+    bonusEl.textContent = s.bonusFailed ? 'BONUS FAILED' : `BONUS ${s.bonus.toLocaleString()}`;
+
+    document.getElementById('st-score').textContent = s.score.toLocaleString();
+    document.getElementById('st-graze').textContent = String(s.graze);
+    document.getElementById('st-bombs').textContent = s.bombs > 0 ? '☆'.repeat(s.bombs) : '—';
+    document.getElementById('st-bullets').textContent = String(s.bullets);
+
+    const afBtn = document.getElementById('btn-autofire');
+    afBtn.textContent = `[C] 自动射击: ${s.autofire ? '开' : '关'}`;
+    afBtn.classList.toggle('on', s.autofire);
+
+    if (s.timeFrozen) {
+      phasePill.textContent = '✦ THE WORLD · TIME STOP ✦';
+      phasePill.className = 'freeze';
+    } else if (s.rewindActive) {
+      phasePill.textContent = '⟲ CHRONO-SHEAR · REWIND ⟲';
+      phasePill.className = 'rewind';
+    } else {
+      phasePill.className = '';
+    }
+
+    // Detect transition into Captured (1) or Failed (2)
+    if (s.status !== 0 && lastStatus === 0) {
+      const k = statKey(s.spellId, s.difficulty);
+      const rec = stats[k] || { cap: 0, att: 0 };
+      rec.att += 1;
+      if (s.status === 1) rec.cap += 1;
+      stats[k] = rec;
+      saveStats(stats);
+      renderArchive();
+
+      document.getElementById('res-kicker').textContent =
+        s.status === 1 ? 'SPELL CARD CAPTURED' : 'SPELL CARD FAILED';
+      document.getElementById('res-title').textContent =
+        s.status === 1 ? '收取成功！' : (s.hpRatio <= 0 ? '击破（已用 Bomb / 未收卡）' : '被击中 / 超时');
+      document.getElementById('res-sub').textContent =
+        `难度 ${DIFF_NAMES[s.difficulty]} · 得分 ${s.score.toLocaleString()} · 擦弹 ${s.graze} · 剩余 ${s.timer.toFixed(1)}s`;
+      resultOverlay.classList.remove('hidden');
+    } else if (s.status === 0 && s.paused) {
+      document.getElementById('res-kicker').textContent = 'PAUSED';
+      document.getElementById('res-title').textContent = '暂停中';
+      document.getElementById('res-sub').textContent = '按 P / Esc 继续，或按 R 瞬间重开本卡';
+      resultOverlay.classList.remove('hidden');
+    } else if (s.status === 0 && !s.paused) {
+      resultOverlay.classList.add('hidden');
+    }
+    lastStatus = s.status;
+  };
+
+  // Controls & Buttons
+  document.querySelectorAll('#diff-row .choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#diff-row .choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentDiff = Number(btn.dataset.diff);
+      selectAndStart();
+    });
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', () => {
+    lastStatus = 0;
+    resultOverlay.classList.add('hidden');
+    if (wasmReady) grimoire_restart();
+  });
+  document.getElementById('btn-retry-ov').addEventListener('click', () => {
+    lastStatus = 0;
+    resultOverlay.classList.add('hidden');
+    if (wasmReady) grimoire_restart();
+  });
+  document.getElementById('btn-pause').addEventListener('click', () => {
+    if (wasmReady) grimoire_toggle_pause();
+  });
+  document.getElementById('btn-autofire').addEventListener('click', () => {
+    const curOn = document.getElementById('btn-autofire').classList.contains('on');
+    if (wasmReady) grimoire_set_autofire(!curOn);
+  });
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    const b = document.getElementById('btn-sound');
+    b.textContent = `[M] 音效: ${soundOn ? '开' : '关'}`;
+    b.classList.toggle('on', soundOn);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    ensureAudio();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      e.preventDefault();
+    }
+    if (e.code === 'KeyM' && !e.repeat) {
+      soundOn = !soundOn;
+      const b = document.getElementById('btn-sound');
+      b.textContent = `[M] 音效: ${soundOn ? '开' : '关'}`;
+      b.classList.toggle('on', soundOn);
+    }
+  });
+
+  // Pointer / Touch drag mapped to Bevy 2D centered world coordinates (-240..240, +320..-320)
+  const canvas = document.getElementById('bevy');
+  let dragging = false;
+  function sendPointer(ev, active) {
+    if (!wasmReady) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((ev.clientX - rect.left) / rect.width) * 480.0 - 240.0;
+    const ny = 320.0 - ((ev.clientY - rect.top) / rect.height) * 640.0;
+    grimoire_set_pointer(active, nx, ny);
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    ensureAudio();
+    dragging = true;
+    sendPointer(e, true);
+  });
+  window.addEventListener('pointermove', (e) => { if (dragging) sendPointer(e, true); });
+  window.addEventListener('pointerup', (e) => { if (dragging) { dragging = false; sendPointer(e, false); } });
+  window.addEventListener('pointercancel', (e) => { if (dragging) { dragging = false; sendPointer(e, false); } });
+
+  renderArchive();
+
+  // Boot Bevy WASM
+  init().then(() => {
+    wasmReady = true;
+    document.getElementById('loading-overlay').classList.add('hidden');
+    grimoire_select_spell(currentSpellId, currentDiff);
+  }).catch((err) => {
+    // Bevy's winit uses a control-flow exception ("Using exceptions for control flow") on wasm start
+    if (String(err).includes('Using exceptions for control flow')) {
+      wasmReady = true;
+      document.getElementById('loading-overlay').classList.add('hidden');
+      setTimeout(() => grimoire_select_spell(currentSpellId, currentDiff), 60);
+    } else {
+      console.error(err);
+      document.getElementById('loading-msg').textContent = `加载失败：${err}`;
+    }
+  });
+</script>
+</body>
+</html>

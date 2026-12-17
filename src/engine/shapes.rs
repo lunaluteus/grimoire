@@ -1,0 +1,339 @@
+use bevy::{
+    asset::RenderAssetUsages,
+    mesh::Indices,
+    prelude::*,
+    render::render_resource::PrimitiveTopology,
+};
+use std::f32::consts::TAU;
+
+/// Shared procedural vertex-colored 2D meshes for GPU-batched HDR danmaku rendering.
+/// Every bullet/effect is a single Mesh2d entity using vertex colors + white ColorMaterial,
+/// so crisp white cores, glowing HDR rims, and distinct knife crossguards render in one draw call.
+#[derive(Resource)]
+pub struct DanmakuAssets {
+    pub mat_white: Handle<ColorMaterial>,
+    pub mat_tint_clock: Handle<ColorMaterial>,
+    pub mat_tint_freeze: Handle<ColorMaterial>,
+
+    // Bullet meshes (pointing along +X when directional)
+    pub knife_blue: Handle<Mesh>,
+    pub knife_green: Handle<Mesh>,
+    pub knife_red: Handle<Mesh>,
+    pub fireball_red: Handle<Mesh>,
+    pub orb_cyan: Handle<Mesh>,
+    pub star_gold: Handle<Mesh>,
+
+    // Player & Boss visuals
+    pub player_body: Handle<Mesh>,
+    pub player_hitbox: Handle<Mesh>,
+    pub player_focus_ring: Handle<Mesh>,
+    pub player_needle: Handle<Mesh>,
+    pub player_amulet: Handle<Mesh>,
+    pub boss_sakuya: Handle<Mesh>,
+    pub boss_hexagram: Handle<Mesh>,
+    pub boss_hp_ring_unit: Handle<Mesh>,
+
+    // Effects & Stage Backdrop
+    pub clockface: Handle<Mesh>,
+    pub clock_hand_hour: Handle<Mesh>,
+    pub clock_hand_min: Handle<Mesh>,
+    pub shockwave_ring: Handle<Mesh>,
+    pub particle_dot: Handle<Mesh>,
+    pub fullscreen_quad: Handle<Mesh>,
+}
+
+struct MeshBuilder {
+    positions: Vec<[f32; 3]>,
+    colors: Vec<[f32; 4]>,
+    indices: Vec<u32>,
+}
+
+impl MeshBuilder {
+    fn new() -> Self {
+        Self {
+            positions: Vec::new(),
+            colors: Vec::new(),
+            indices: Vec::new(),
+        }
+    }
+
+    fn push_tri(&mut self, a: [f32; 2], b: [f32; 2], c: [f32; 2], col: [f32; 4]) {
+        let base = self.positions.len() as u32;
+        self.positions.push([a[0], a[1], 0.0]);
+        self.positions.push([b[0], b[1], 0.0]);
+        self.positions.push([c[0], c[1], 0.0]);
+        self.colors.push(col);
+        self.colors.push(col);
+        self.colors.push(col);
+        self.indices.extend_from_slice(&[base, base + 1, base + 2]);
+    }
+
+    fn push_quad(&mut self, a: [f32; 2], b: [f32; 2], c: [f32; 2], d: [f32; 2], col: [f32; 4]) {
+        self.push_tri(a, b, c, col);
+        self.push_tri(a, c, d, col);
+    }
+
+    fn push_disc(&mut self, cx: f32, cy: f32, r: f32, segs: usize, center_col: [f32; 4], edge_col: [f32; 4]) {
+        let center_idx = self.positions.len() as u32;
+        self.positions.push([cx, cy, 0.0]);
+        self.colors.push(center_col);
+        for i in 0..segs {
+            let a = (i as f32 / segs as f32) * TAU;
+            self.positions.push([cx + a.cos() * r, cy + a.sin() * r, 0.0]);
+            self.colors.push(edge_col);
+        }
+        for i in 0..segs {
+            let next = (i + 1) % segs;
+            self.indices
+                .extend_from_slice(&[center_idx, center_idx + 1 + i as u32, center_idx + 1 + next as u32]);
+        }
+    }
+
+    fn push_ring(&mut self, r_in: f32, r_out: f32, segs: usize, col: [f32; 4]) {
+        let base = self.positions.len() as u32;
+        for i in 0..segs {
+            let a = (i as f32 / segs as f32) * TAU;
+            let (ca, sa) = (a.cos(), a.sin());
+            self.positions.push([ca * r_in, sa * r_in, 0.0]);
+            self.colors.push(col);
+            self.positions.push([ca * r_out, sa * r_out, 0.0]);
+            self.colors.push(col);
+        }
+        for i in 0..segs {
+            let n = (i + 1) % segs;
+            let i0 = base + (i * 2) as u32;
+            let i1 = i0 + 1;
+            let j0 = base + (n * 2) as u32;
+            let j1 = j0 + 1;
+            self.indices.extend_from_slice(&[i0, i1, j1, i0, j1, j0]);
+        }
+    }
+
+    fn push_line(&mut self, a: [f32; 2], b: [f32; 2], half_w: f32, col: [f32; 4]) {
+        let dx = b[0] - a[0];
+        let dy = b[1] - a[1];
+        let len = (dx * dx + dy * dy).sqrt().max(1e-5);
+        let nx = -dy / len * half_w;
+        let ny = dx / len * half_w;
+        self.push_quad(
+            [a[0] - nx, a[1] - ny],
+            [b[0] - nx, b[1] - ny],
+            [b[0] + nx, b[1] + ny],
+            [a[0] + nx, a[1] + ny],
+            col,
+        );
+    }
+
+    fn build(self) -> Mesh {
+        let mut mesh = Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::RENDER_WORLD,
+        );
+        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, self.positions);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, self.colors);
+        mesh.insert_indices(Indices::U32(self.indices));
+        mesh
+    }
+}
+
+/// Throwing knife pointing along +X: glowing colored hilt & crossguard + razor-bright silver-white blade.
+fn make_knife_mesh(hilt_col: [f32; 4], glow_col: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Subtle outer glow silhouette behind blade
+    b.push_quad([-10.5, 0.0], [-1.0, 5.0], [13.0, 0.0], [-1.0, -5.0], glow_col);
+    // Colored pommel & grip
+    b.push_quad([-11.5, -2.0], [-4.5, -2.0], [-4.5, 2.0], [-11.5, 2.0], hilt_col);
+    // Colored crossguard (iconic EoSD blue/green/red knife guard!)
+    b.push_quad([-5.5, -6.2], [-2.4, -6.2], [-2.4, 6.2], [-5.5, 6.2], hilt_col);
+    // Gleaming HDR white-silver blade
+    let blade_white = [2.2, 2.2, 2.35, 1.0];
+    let blade_edge = [0.85, 0.92, 1.0, 1.0];
+    b.push_tri([-2.5, 3.6], [12.5, 0.0], [-2.5, 0.0], blade_white);
+    b.push_tri([-2.5, 0.0], [12.5, 0.0], [-2.5, -3.6], blade_edge);
+    b.build()
+}
+
+/// EoSD-style glowing crimson fireball (炎弹): bright HDR white core + fiery orange-crimson outer aura.
+fn make_fireball_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft outer crimson flame aura
+    b.push_disc(0.0, 0.0, 12.0, 18, [2.0, 0.28, 0.22, 0.95], [1.2, 0.06, 0.08, 0.0]);
+    // Mid bright scarlet body
+    b.push_disc(0.0, 0.0, 7.6, 16, [2.6, 0.72, 0.45, 1.0], [1.9, 0.16, 0.16, 0.9]);
+    // Blazing white core
+    b.push_disc(0.0, 0.0, 4.0, 14, [3.0, 2.8, 2.5, 1.0], [2.4, 1.6, 1.2, 0.85]);
+    b.build()
+}
+
+fn make_orb_mesh(rim: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 7.5, 16, rim, [rim[0] * 0.5, rim[1] * 0.5, rim[2] * 0.5, 0.1]);
+    b.push_disc(0.0, 0.0, 4.0, 14, [2.8, 2.8, 2.8, 1.0], [2.0, 2.0, 2.0, 0.9]);
+    b.build()
+}
+
+fn make_star_mesh(rim: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    let spikes = 5;
+    for (r_out, r_in, col) in [(8.5, 3.8, rim), (4.6, 2.0, [2.8, 2.8, 2.6, 1.0])] {
+        for i in 0..(spikes * 2) {
+            let a0 = (i as f32 / (spikes * 2) as f32) * TAU;
+            let a1 = ((i + 1) as f32 / (spikes * 2) as f32) * TAU;
+            let r0 = if i % 2 == 0 { r_out } else { r_in };
+            let r1 = if (i + 1) % 2 == 0 { r_out } else { r_in };
+            b.push_tri([0.0, 0.0], [a0.cos() * r0, a0.sin() * r0], [a1.cos() * r1, a1.sin() * r1], col);
+        }
+    }
+    b.build()
+}
+
+/// Giant antique crimson-copper clockface inspired directly by EoSD Stage 5 background.
+fn make_clockface_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let copper_outer = [0.46, 0.11, 0.09, 0.72];
+    let copper_mid = [0.32, 0.07, 0.06, 0.52];
+    let gold_tick = [0.78, 0.36, 0.18, 0.78];
+
+    // Dial base discs
+    b.push_disc(0.0, 0.0, 245.0, 64, [0.24, 0.05, 0.06, 0.65], [0.10, 0.02, 0.03, 0.1]);
+    // Concentric engraved rings
+    b.push_ring(212.0, 218.0, 64, copper_outer);
+    b.push_ring(168.0, 173.0, 64, copper_outer);
+    b.push_ring(112.0, 115.0, 48, copper_mid);
+    b.push_ring(26.0, 31.0, 32, gold_tick);
+
+    // 12 Roman-style hour radial ticks + 60 subtle minute ticks
+    for i in 0..60 {
+        let a = (i as f32 / 60.0) * TAU;
+        let (ca, sa) = (a.cos(), a.sin());
+        if i % 5 == 0 {
+            let major = i % 15 == 0;
+            let hw = if major { 3.2 } else { 1.9 };
+            b.push_line([ca * 172.0, sa * 172.0], [ca * 212.0, sa * 212.0], hw, gold_tick);
+            // Subtle spoke toward center
+            b.push_line([ca * 32.0, sa * 32.0], [ca * 112.0, sa * 112.0], 0.9, [0.38, 0.10, 0.09, 0.32]);
+        } else {
+            b.push_line([ca * 198.0, sa * 198.0], [ca * 211.0, sa * 211.0], 0.85, copper_mid);
+        }
+    }
+    b.build()
+}
+
+fn make_clock_hand(length: f32, width: f32, col: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Points along +Y at rotation 0
+    b.push_quad([-width, -18.0], [width, -18.0], [width * 0.45, length], [-width * 0.45, length], col);
+    b.push_tri([-width * 1.4, length - 12.0], [width * 1.4, length - 12.0], [0.0, length + 10.0], col);
+    b.build()
+}
+
+/// Iconic glowing pink-white hexagram (Star of David) magic circle behind Sakuya.
+fn make_hexagram_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let glow = [2.2, 1.35, 1.65, 0.88];
+    let inner = [1.8, 0.72, 1.05, 0.72];
+    b.push_ring(52.0, 56.5, 48, glow);
+    b.push_ring(44.0, 46.2, 48, inner);
+    for tri in 0..2 {
+        let off = if tri == 0 { 0.0 } else { std::f32::consts::PI / 3.0 };
+        let pts: [[f32; 2]; 3] = std::array::from_fn(|k| {
+            let a = off + (k as f32 / 3.0) * TAU;
+            [a.cos() * 48.0, a.sin() * 48.0]
+        });
+        for k in 0..3 {
+            b.push_line(pts[k], pts[(k + 1) % 3], 2.0, glow);
+        }
+    }
+    b.build()
+}
+
+fn make_boss_sakuya_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Blue maid dress & white apron silhouette
+    b.push_tri([0.0, 14.0], [-16.0, -18.0], [16.0, -18.0], [0.24, 0.36, 0.88, 1.0]);
+    b.push_tri([0.0, 10.0], [-9.0, -15.0], [9.0, -15.0], [1.4, 1.45, 1.6, 1.0]);
+    // Crimson ribbon
+    b.push_quad([-5.0, 2.0], [5.0, 2.0], [5.0, -2.0], [-5.0, -2.0], [1.9, 0.25, 0.35, 1.0]);
+    // Silver hair & head
+    b.push_disc(0.0, 13.0, 7.2, 16, [1.5, 1.55, 1.7, 1.0], [0.9, 0.96, 1.15, 1.0]);
+    b.build()
+}
+
+fn make_player_body_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Classic crimson-white shrine maiden / magician silhouette
+    b.push_tri([0.0, 16.0], [-13.0, -12.0], [13.0, -12.0], [1.5, 0.22, 0.38, 1.0]);
+    b.push_tri([0.0, 12.0], [-7.5, -7.0], [7.5, -7.0], [1.6, 1.55, 1.6, 1.0]);
+    b.push_disc(0.0, 10.0, 3.8, 12, [2.2, 1.6, 0.55, 1.0], [1.8, 1.1, 0.35, 1.0]);
+    b.build()
+}
+
+fn make_player_hitbox_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 5.6, 16, [2.8, 0.25, 0.55, 1.0], [2.4, 0.15, 0.4, 0.4]);
+    b.push_disc(0.0, 0.0, 2.8, 14, [3.2, 3.2, 3.2, 1.0], [2.8, 2.8, 2.8, 1.0]);
+    b.build()
+}
+
+fn make_focus_ring_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let col = [1.8, 0.65, 1.0, 0.72];
+    b.push_ring(22.0, 23.6, 36, col);
+    for k in 0..6 {
+        let a0 = (k as f32 / 6.0) * TAU;
+        let a1 = ((k + 2) as f32 / 6.0) * TAU;
+        b.push_line([a0.cos() * 21.0, a0.sin() * 21.0], [a1.cos() * 21.0, a1.sin() * 21.0], 0.9, col);
+    }
+    b.build()
+}
+
+fn make_player_shot_mesh(w: f32, h: f32, col: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_quad([-w, -h], [w, -h], [w, h], [-w, h], col);
+    b.push_quad([-w * 0.45, -h * 0.8], [w * 0.45, -h * 0.8], [w * 0.45, h * 0.8], [-w * 0.45, h * 0.8], [2.5, 2.5, 2.5, 0.95]);
+    b.build()
+}
+
+pub fn init_assets(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+) {
+    let assets = DanmakuAssets {
+        mat_white: materials.add(ColorMaterial::from_color(Color::WHITE)),
+        mat_tint_clock: materials.add(ColorMaterial::from_color(Color::srgba(1.0, 0.95, 0.9, 1.0))),
+        mat_tint_freeze: materials.add(ColorMaterial::from_color(Color::srgba(0.65, 0.72, 1.1, 0.0))),
+
+        knife_blue: meshes.add(make_knife_mesh([0.45, 0.85, 3.0, 1.0], [0.22, 0.45, 1.5, 0.38])),
+        knife_green: meshes.add(make_knife_mesh([0.35, 2.8, 0.75, 1.0], [0.18, 1.4, 0.4, 0.38])),
+        knife_red: meshes.add(make_knife_mesh([3.0, 0.35, 0.55, 1.0], [1.6, 0.18, 0.3, 0.42])),
+        fireball_red: meshes.add(make_fireball_mesh()),
+        orb_cyan: meshes.add(make_orb_mesh([0.4, 2.3, 2.9, 1.0])),
+        star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
+
+        player_body: meshes.add(make_player_body_mesh()),
+        player_hitbox: meshes.add(make_player_hitbox_mesh()),
+        player_focus_ring: meshes.add(make_focus_ring_mesh()),
+        player_needle: meshes.add(make_player_shot_mesh(2.6, 12.0, [2.1, 0.45, 0.72, 0.82])),
+        player_amulet: meshes.add(make_player_shot_mesh(4.2, 9.0, [0.55, 1.9, 2.4, 0.76])),
+        boss_sakuya: meshes.add(make_boss_sakuya_mesh()),
+        boss_hexagram: meshes.add(make_hexagram_mesh()),
+        boss_hp_ring_unit: meshes.add(Annulus::new(38.0, 41.5)),
+
+        clockface: meshes.add(make_clockface_mesh()),
+        clock_hand_hour: meshes.add(make_clock_hand(122.0, 5.2, [0.06, 0.03, 0.05, 0.88])),
+        clock_hand_min: meshes.add(make_clock_hand(185.0, 3.4, [0.09, 0.04, 0.06, 0.90])),
+        shockwave_ring: meshes.add({
+            let mut b = MeshBuilder::new();
+            b.push_ring(0.92, 1.0, 48, [2.2, 1.85, 2.4, 0.85]);
+            b.build()
+        }),
+        particle_dot: meshes.add({
+            let mut b = MeshBuilder::new();
+            b.push_disc(0.0, 0.0, 3.2, 10, [2.4, 2.2, 2.6, 1.0], [1.2, 0.8, 1.4, 0.0]);
+            b.build()
+        }),
+        fullscreen_quad: meshes.add(Rectangle::new(500.0, 660.0)),
+    };
+    commands.insert_resource(assets);
+}

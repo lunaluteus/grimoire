@@ -1,0 +1,1012 @@
+pub mod shapes;
+
+use crate::bridge::{
+    self, HudSnapshot, UiCommand, SFX_BOMB, SFX_CAPTURE, SFX_GRAZE, SFX_HIT, SFX_MISS, SFX_SHOT,
+    SFX_SPELL_START,
+};
+use crate::engine::shapes::DanmakuAssets;
+use crate::spells;
+use bevy::prelude::*;
+use std::f32::consts::TAU;
+
+pub const HALF_W: f32 = 240.0;
+pub const HALF_H: f32 = 320.0;
+pub const DT: f32 = 1.0 / 60.0;
+const DEATHBOMB_FRAMES: u32 = 13; // ~0.21s grace window
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Difficulty {
+    Normal = 0,
+    Hard = 1,
+    Lunatic = 2,
+}
+
+impl Difficulty {
+    pub fn from_u32(v: u32) -> Self {
+        match v {
+            0 => Self::Normal,
+            1 => Self::Hard,
+            _ => Self::Lunatic,
+        }
+    }
+
+    pub fn bullet_speed(self) -> f32 {
+        match self {
+            Self::Normal => 0.84,
+            Self::Hard => 1.0,
+            Self::Lunatic => 1.16,
+        }
+    }
+
+    pub fn density(self) -> f32 {
+        match self {
+            Self::Normal => 0.78,
+            Self::Hard => 1.0,
+            Self::Lunatic => 1.28,
+        }
+    }
+
+    pub fn hp_scale(self) -> f32 {
+        match self {
+            Self::Normal => 0.88,
+            Self::Hard => 1.0,
+            Self::Lunatic => 1.15,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RunStatus {
+    Playing = 0,
+    Captured = 1,
+    Failed = 2,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BulletKind {
+    KnifeBlue,
+    KnifeGreen,
+    KnifeRed,
+    FireballRed,
+    OrbCyan,
+    StarGold,
+}
+
+impl BulletKind {
+    pub fn mesh(self, assets: &DanmakuAssets) -> Handle<Mesh> {
+        match self {
+            Self::KnifeBlue => assets.knife_blue.clone(),
+            Self::KnifeGreen => assets.knife_green.clone(),
+            Self::KnifeRed => assets.knife_red.clone(),
+            Self::FireballRed => assets.fireball_red.clone(),
+            Self::OrbCyan => assets.orb_cyan.clone(),
+            Self::StarGold => assets.star_gold.clone(),
+        }
+    }
+
+    pub fn directional(self) -> bool {
+        matches!(self, Self::KnifeBlue | Self::KnifeGreen | Self::KnifeRed)
+    }
+
+    pub fn hitbox_radius(self) -> f32 {
+        match self {
+            Self::KnifeBlue | Self::KnifeGreen | Self::KnifeRed => 3.1,
+            Self::FireballRed => 4.2,
+            Self::OrbCyan => 3.8,
+            Self::StarGold => 3.5,
+        }
+    }
+}
+
+/// Deterministic xorshift64* PRNG for consistent replays and fair bullet spreads.
+#[derive(Clone, Copy, Debug)]
+pub struct Rng64(pub u64);
+
+impl Rng64 {
+    pub fn next_u64(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        self.0 = x;
+        x.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+
+    pub fn next_f32(&mut self) -> f32 {
+        ((self.next_u64() >> 40) as f32) / ((1u32 << 24) as f32)
+    }
+
+    pub fn range(&mut self, lo: f32, hi: f32) -> f32 {
+        lo + (hi - lo) * self.next_f32()
+    }
+}
+
+#[derive(Resource)]
+pub struct PracticeState {
+    pub spell_id: u32,
+    pub difficulty: Difficulty,
+    pub status: RunStatus,
+    pub paused: bool,
+    pub autofire: bool,
+    pub frame: u32,
+    pub timer: f32,
+    pub max_time: f32,
+    pub boss_hp: f32,
+    pub boss_max_hp: f32,
+    pub graze: u32,
+    pub score: u64,
+    pub bonus: u64,
+    pub bonus_failed: bool,
+    pub lives: i32,
+    pub bombs: i32,
+    pub invuln: u32,
+    pub deathbomb_timer: u32,
+    pub shot_cd: u32,
+    pub focus: bool,
+    pub pointer_active: bool,
+    pub pointer_pos: Vec2,
+    pub time_frozen: bool,
+    pub rewind_active: bool,
+    pub clock_angle_min: f32,
+    pub clock_angle_hour: f32,
+    pub overlay_tint: Color,
+    pub screen_shake: f32,
+    pub sfx_mask: u32,
+    pub rng: Rng64,
+    pub spell_phase_age: u32,
+    pub cycle_idx: u32,
+    pub boss_target: Vec2,
+    pub needs_reset: bool,
+}
+
+impl Default for PracticeState {
+    fn default() -> Self {
+        Self {
+            spell_id: 1,
+            difficulty: Difficulty::Hard,
+            status: RunStatus::Playing,
+            paused: false,
+            autofire: true,
+            frame: 0,
+            timer: 50.0,
+            max_time: 50.0,
+            boss_hp: 4200.0,
+            boss_max_hp: 4200.0,
+            graze: 0,
+            score: 0,
+            bonus: 1_000_000,
+            bonus_failed: false,
+            lives: 0, // Pure single spell card practice (1 life, 1 bomb for practice recovery, no-miss no-bomb = CAPTURE!)
+            bombs: 1,
+            invuln: 45,
+            deathbomb_timer: 0,
+            shot_cd: 0,
+            focus: false,
+            pointer_active: false,
+            pointer_pos: Vec2::new(0.0, -220.0),
+            time_frozen: false,
+            rewind_active: false,
+            clock_angle_min: 0.0,
+            clock_angle_hour: 0.4,
+            overlay_tint: Color::srgba(0.0, 0.0, 0.0, 0.0),
+            screen_shake: 0.0,
+            sfx_mask: 0,
+            rng: Rng64(0x2026_1217_CAFE_BABE),
+            spell_phase_age: 0,
+            cycle_idx: 0,
+            boss_target: Vec2::new(0.0, 165.0),
+            needs_reset: true,
+        }
+    }
+}
+
+#[derive(Component)]
+pub struct Player;
+
+#[derive(Component)]
+pub struct PlayerHitbox;
+
+#[derive(Component)]
+pub struct FocusRing;
+
+#[derive(Component)]
+pub struct Boss;
+
+#[derive(Component)]
+pub struct BossHexagram;
+
+#[derive(Component)]
+pub struct ClockDial;
+
+#[derive(Component)]
+pub struct ClockHandHour;
+
+#[derive(Component)]
+pub struct ClockHandMin;
+
+#[derive(Component)]
+pub struct ScreenOverlay;
+
+#[derive(Component)]
+pub struct PlayerBullet {
+    pub vel: Vec2,
+    pub dmg: f32,
+    pub homing: bool,
+}
+
+#[derive(Component)]
+pub struct EnemyBullet {
+    pub kind: BulletKind,
+    pub vel: Vec2,
+    pub stored_vel: Vec2,
+    pub angle: f32,
+    pub target_angle: f32,
+    pub hitbox_r: f32,
+    pub grazed: bool,
+    pub age: u32,
+    pub tag: u8, // Spell-specific behavior tag (e.g., 1 = fireball -> green knife, 2 = blue stream, 3 = red aimed)
+    pub frozen: bool,
+    pub rewound: bool,
+    pub rewind_vel: Vec2,
+}
+
+#[derive(Component)]
+pub struct BombOrb {
+    pub angle: f32,
+    pub dist: f32,
+    pub age: u32,
+    pub max_age: u32,
+}
+
+#[derive(Component)]
+pub struct Shockwave {
+    pub age: u32,
+    pub dur: u32,
+    pub max_r: f32,
+}
+
+#[derive(Component)]
+pub struct Particle {
+    pub vel: Vec2,
+    pub age: u32,
+    pub dur: u32,
+}
+
+#[derive(Component)]
+pub struct MainCamera;
+
+pub fn spawn_scene_entities(mut commands: Commands, assets: Res<DanmakuAssets>) {
+    // Background clockface & sweeping hands (EoSD Stage 5 homage)
+    commands.spawn((
+        ClockDial,
+        Mesh2d(assets.clockface.clone()),
+        MeshMaterial2d(assets.mat_tint_clock.clone()),
+        Transform::from_xyz(0.0, 40.0, -20.0),
+    ));
+    commands.spawn((
+        ClockHandHour,
+        Mesh2d(assets.clock_hand_hour.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, 40.0, -18.0),
+    ));
+    commands.spawn((
+        ClockHandMin,
+        Mesh2d(assets.clock_hand_min.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, 40.0, -17.0),
+    ));
+
+    // Fullscreen time-stop / flash tint overlay
+    commands.spawn((
+        ScreenOverlay,
+        Mesh2d(assets.fullscreen_quad.clone()),
+        MeshMaterial2d(assets.mat_tint_freeze.clone()),
+        Transform::from_xyz(0.0, 0.0, 35.0),
+    ));
+
+    // Boss & Hexagram magic circle
+    commands.spawn((
+        Boss,
+        Mesh2d(assets.boss_sakuya.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, 165.0, 6.0),
+    ));
+    commands.spawn((
+        BossHexagram,
+        Mesh2d(assets.boss_hexagram.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, 165.0, 4.0),
+    ));
+
+    // Player, Focus ring, and glowing true hitbox
+    commands.spawn((
+        Player,
+        Mesh2d(assets.player_body.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, -220.0, 10.0),
+    ));
+    commands.spawn((
+        FocusRing,
+        Mesh2d(assets.player_focus_ring.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, -220.0, 9.0).with_scale(Vec3::ZERO),
+    ));
+    commands.spawn((
+        PlayerHitbox,
+        Mesh2d(assets.player_hitbox.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(0.0, -220.0, 22.0),
+    ));
+}
+
+pub fn spawn_shockwave(commands: &mut Commands, assets: &DanmakuAssets, pos: Vec2, max_r: f32, dur: u32) {
+    commands.spawn((
+        Shockwave { age: 0, dur, max_r },
+        Mesh2d(assets.shockwave_ring.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(pos.x, pos.y, 18.0).with_scale(Vec3::splat(2.0)),
+    ));
+}
+
+pub fn spawn_particles(
+    commands: &mut Commands,
+    assets: &DanmakuAssets,
+    rng: &mut Rng64,
+    pos: Vec2,
+    count: usize,
+    speed: f32,
+    dur: u32,
+) {
+    for _ in 0..count {
+        let a = rng.range(0.0, TAU);
+        let spd = rng.range(speed * 0.3, speed);
+        commands.spawn((
+            Particle {
+                vel: Vec2::new(a.cos() * spd, a.sin() * spd),
+                age: 0,
+                dur,
+            },
+            Mesh2d(assets.particle_dot.clone()),
+            MeshMaterial2d(assets.mat_white.clone()),
+            Transform::from_xyz(pos.x, pos.y, 19.0),
+        ));
+    }
+}
+
+pub fn spawn_enemy_bullet(
+    commands: &mut Commands,
+    assets: &DanmakuAssets,
+    kind: BulletKind,
+    pos: Vec2,
+    vel: Vec2,
+    tag: u8,
+) {
+    let angle = vel.y.atan2(vel.x);
+    let rot = if kind.directional() {
+        Quat::from_rotation_z(angle)
+    } else {
+        Quat::IDENTITY
+    };
+    commands.spawn((
+        EnemyBullet {
+            kind,
+            vel,
+            stored_vel: vel,
+            angle,
+            target_angle: angle,
+            hitbox_r: kind.hitbox_radius(),
+            grazed: false,
+            age: 0,
+            tag,
+            frozen: false,
+            rewound: false,
+            rewind_vel: Vec2::ZERO,
+        },
+        Mesh2d(kind.mesh(assets)),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(pos.x, pos.y, 15.0).with_rotation(rot),
+    ));
+}
+
+pub fn handle_commands_and_hotkeys(
+    mut state: ResMut<PracticeState>,
+    keys: Res<ButtonInput<KeyCode>>,
+) {
+    for cmd in bridge::drain_cmds() {
+        match cmd {
+            UiCommand::SelectSpell {
+                spell_id,
+                difficulty,
+            } => {
+                state.spell_id = spell_id;
+                state.difficulty = Difficulty::from_u32(difficulty);
+                state.needs_reset = true;
+            }
+            UiCommand::Restart => {
+                state.needs_reset = true;
+            }
+            UiCommand::SetAutoFire(on) => {
+                state.autofire = on;
+            }
+            UiCommand::TogglePause => {
+                if state.status == RunStatus::Playing {
+                    state.paused = !state.paused;
+                }
+            }
+            UiCommand::TriggerBomb => {
+                // Handled via dedicated bomb flag in keyboard/command trigger below
+                state.sfx_mask |= 1 << 30; // internal request bit
+            }
+            UiCommand::SetPointer { active, x, y } => {
+                state.pointer_active = active;
+                state.pointer_pos = Vec2::new(x, y);
+            }
+        }
+    }
+
+    if keys.just_pressed(KeyCode::KeyR) {
+        state.needs_reset = true;
+    }
+    if keys.just_pressed(KeyCode::KeyP) || keys.just_pressed(KeyCode::Escape) {
+        if state.status == RunStatus::Playing {
+            state.paused = !state.paused;
+        }
+    }
+    if keys.just_pressed(KeyCode::KeyC) {
+        state.autofire = !state.autofire;
+    }
+    if keys.just_pressed(KeyCode::KeyX) || keys.just_pressed(KeyCode::KeyK) {
+        state.sfx_mask |= 1 << 30;
+    }
+}
+
+pub fn reset_spell_if_needed(
+    mut commands: Commands,
+    mut state: ResMut<PracticeState>,
+    assets: Res<DanmakuAssets>,
+    mut player_q: Query<&mut Transform, (With<Player>, Without<Boss>)>,
+    mut boss_q: Query<&mut Transform, (With<Boss>, Without<Player>)>,
+    e_bullets: Query<Entity, With<EnemyBullet>>,
+    p_bullets: Query<Entity, With<PlayerBullet>>,
+    bombs: Query<Entity, With<BombOrb>>,
+    waves: Query<Entity, With<Shockwave>>,
+    parts: Query<Entity, With<Particle>>,
+) {
+    if !state.needs_reset {
+        return;
+    }
+    state.needs_reset = false;
+
+    for e in e_bullets.iter()
+        .chain(p_bullets.iter())
+        .chain(bombs.iter())
+        .chain(waves.iter())
+        .chain(parts.iter())
+    {
+        commands.entity(e).despawn();
+    }
+
+    let meta = spells::spell_meta(state.spell_id);
+    let hp = (meta.base_hp * state.difficulty.hp_scale()).round();
+
+    state.status = RunStatus::Playing;
+    state.paused = false;
+    state.frame = 0;
+    state.timer = meta.time_limit;
+    state.max_time = meta.time_limit;
+    state.boss_hp = hp;
+    state.boss_max_hp = hp;
+    state.graze = 0;
+    state.score = 0;
+    state.bonus = meta.base_bonus;
+    state.bonus_failed = false;
+    state.lives = 0;
+    state.bombs = 1;
+    state.invuln = 40;
+    state.deathbomb_timer = 0;
+    state.shot_cd = 0;
+    state.time_frozen = false;
+    state.rewind_active = false;
+    state.clock_angle_min = 0.0;
+    state.clock_angle_hour = 0.4;
+    state.overlay_tint = Color::srgba(0.75, 0.25, 0.45, 0.35);
+    state.screen_shake = 5.0;
+    state.rng = Rng64(0x2026_1217_0000_0001 ^ ((state.spell_id as u64) << 16) ^ (state.difficulty as u64));
+    state.spell_phase_age = 0;
+    state.cycle_idx = 0;
+    state.boss_target = Vec2::new(0.0, 165.0);
+    state.sfx_mask = SFX_SPELL_START;
+
+    if let Ok(mut pt) = player_q.single_mut() {
+        pt.translation = Vec3::new(0.0, -220.0, 10.0);
+    }
+    if let Ok(mut bt) = boss_q.single_mut() {
+        bt.translation = Vec3::new(0.0, 165.0, 6.0);
+    }
+    spawn_shockwave(&mut commands, &assets, Vec2::new(0.0, 165.0), 300.0, 32);
+}
+
+pub fn fixed_simulation_step(
+    mut commands: Commands,
+    mut state: ResMut<PracticeState>,
+    assets: Res<DanmakuAssets>,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut player_q: Query<&mut Transform, (With<Player>, Without<Boss>, Without<EnemyBullet>, Without<PlayerBullet>, Without<BombOrb>)>,
+    mut boss_q: Query<&mut Transform, (With<Boss>, Without<Player>, Without<EnemyBullet>, Without<PlayerBullet>, Without<BombOrb>)>,
+    mut p_bullets: Query<(Entity, &mut Transform, &mut PlayerBullet), (Without<Player>, Without<Boss>, Without<EnemyBullet>, Without<BombOrb>)>,
+    mut e_bullets: Query<(Entity, &mut Transform, &mut EnemyBullet, &mut Mesh2d), (Without<Player>, Without<Boss>, Without<PlayerBullet>, Without<BombOrb>)>,
+    mut bomb_orbs: Query<(Entity, &mut Transform, &mut BombOrb), (Without<Player>, Without<Boss>, Without<PlayerBullet>, Without<EnemyBullet>)>,
+) {
+    let bomb_requested = (state.sfx_mask & (1 << 30)) != 0;
+    state.sfx_mask &= !(1 << 30);
+
+    if state.paused || state.status != RunStatus::Playing {
+        return;
+    }
+
+    state.frame += 1;
+    state.spell_phase_age += 1;
+    if state.invuln > 0 {
+        state.invuln -= 1;
+    }
+    if state.screen_shake > 0.0 {
+        state.screen_shake = (state.screen_shake - 0.55).max(0.0);
+    }
+
+    // Fade fullscreen tint gently
+    let srgba = state.overlay_tint.to_srgba();
+    let target_a = if state.time_frozen {
+        0.22
+    } else if state.rewind_active {
+        0.16
+    } else {
+        0.0
+    };
+    let next_a = srgba.alpha + (target_a - srgba.alpha) * 0.14;
+    state.overlay_tint = Color::srgba(srgba.red, srgba.green, srgba.blue, next_a);
+
+    let Ok(mut player_tf) = player_q.single_mut() else { return };
+    let Ok(mut boss_tf) = boss_q.single_mut() else { return };
+
+    // 1. Trigger Bomb (supports deathbomb grace!)
+    if bomb_requested && state.bombs > 0 {
+        let was_deathbomb = state.deathbomb_timer > 0;
+        state.bombs -= 1;
+        state.deathbomb_timer = 0;
+        state.invuln = state.invuln.max(175);
+        state.bonus_failed = true;
+        state.screen_shake = 13.0;
+        state.overlay_tint = if was_deathbomb {
+            Color::srgba(0.45, 1.0, 0.65, 0.55)
+        } else {
+            Color::srgba(1.0, 0.85, 0.45, 0.55)
+        };
+        state.sfx_mask |= SFX_BOMB;
+
+        let ppos = player_tf.translation.truncate();
+        spawn_shockwave(&mut commands, &assets, ppos, 360.0, 36);
+        for k in 0..6 {
+            let ang = (k as f32 / 6.0) * TAU;
+            commands.spawn((
+                BombOrb {
+                    angle: ang,
+                    dist: 18.0,
+                    age: 0,
+                    max_age: 130,
+                },
+                Mesh2d(assets.star_gold.clone()),
+                MeshMaterial2d(assets.mat_white.clone()),
+                Transform::from_xyz(ppos.x, ppos.y, 17.0).with_scale(Vec3::splat(2.4)),
+            ));
+        }
+        // Clear all enemy bullets on bomb
+        for (ent, tf, _, _) in e_bullets.iter() {
+            spawn_particles(&mut commands, &assets, &mut state.rng, tf.translation.truncate(), 2, 75.0, 14);
+            commands.entity(ent).despawn();
+        }
+    }
+
+    // 2. Deathbomb countdown
+    if state.deathbomb_timer > 0 {
+        state.deathbomb_timer -= 1;
+        if state.deathbomb_timer == 0 {
+            state.bonus_failed = true;
+            let ppos = player_tf.translation.truncate();
+            spawn_particles(&mut commands, &assets, &mut state.rng, ppos, 32, 210.0, 36);
+            spawn_shockwave(&mut commands, &assets, ppos, 180.0, 26);
+            if state.lives <= 0 {
+                state.status = RunStatus::Failed;
+                return;
+            } else {
+                state.lives -= 1;
+                state.invuln = 160;
+                player_tf.translation = Vec3::new(0.0, -220.0, 10.0);
+            }
+        }
+    }
+
+    // 3. Player Movement & Focus
+    state.focus = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+    let mut dir = Vec2::ZERO;
+    if keys.pressed(KeyCode::ArrowLeft) || keys.pressed(KeyCode::KeyA) {
+        dir.x -= 1.0;
+    }
+    if keys.pressed(KeyCode::ArrowRight) || keys.pressed(KeyCode::KeyD) {
+        dir.x += 1.0;
+    }
+    if keys.pressed(KeyCode::ArrowUp) || keys.pressed(KeyCode::KeyW) {
+        dir.y += 1.0;
+    }
+    if keys.pressed(KeyCode::ArrowDown) || keys.pressed(KeyCode::KeyS) {
+        dir.y -= 1.0;
+    }
+
+    if dir != Vec2::ZERO {
+        let spd = if state.focus { 108.0 } else { 246.0 };
+        let step = dir.normalize() * spd * DT;
+        player_tf.translation.x += step.x;
+        player_tf.translation.y += step.y;
+    } else if state.pointer_active {
+        let cur = player_tf.translation.truncate();
+        let diff = state.pointer_pos - cur;
+        let dist = diff.length();
+        if dist > 1.0 {
+            let max_step = (if state.focus { 150.0 } else { 360.0 }) * DT;
+            let mv = diff / dist * dist.min(max_step);
+            player_tf.translation.x += mv.x;
+            player_tf.translation.y += mv.y;
+        }
+    }
+
+    player_tf.translation.x = player_tf.translation.x.clamp(-HALF_W + 14.0, HALF_W - 14.0);
+    player_tf.translation.y = player_tf.translation.y.clamp(-HALF_H + 18.0, HALF_H - 22.0);
+    let ppos = player_tf.translation.truncate();
+
+    // 4. Player Shot
+    if state.shot_cd > 0 {
+        state.shot_cd -= 1;
+    }
+    let want_shoot = state.autofire
+        || keys.pressed(KeyCode::KeyZ)
+        || keys.pressed(KeyCode::KeyJ)
+        || keys.pressed(KeyCode::Space)
+        || state.pointer_active;
+
+    if want_shoot && state.shot_cd == 0 && state.deathbomb_timer == 0 {
+        state.shot_cd = 5;
+        state.sfx_mask |= SFX_SHOT;
+        if state.focus {
+            // Focused high-DPS needles
+            for (ox, oy, vx, dmg) in [
+                (-8.0, 14.0, 0.0, 8.8),
+                (8.0, 14.0, 0.0, 8.8),
+                (-17.0, 8.0, 16.0, 4.6),
+                (17.0, 8.0, -16.0, 4.6),
+            ] {
+                commands.spawn((
+                    PlayerBullet {
+                        vel: Vec2::new(vx, 860.0),
+                        dmg,
+                        homing: false,
+                    },
+                    Mesh2d(assets.player_needle.clone()),
+                    MeshMaterial2d(assets.mat_white.clone()),
+                    Transform::from_xyz(ppos.x + ox, ppos.y + oy, 11.0),
+                ));
+            }
+        } else {
+            // Unfocused wide + homing amulets
+            for (ox, oy, vx, dmg, homing) in [
+                (-9.0, 14.0, -24.0, 6.2, false),
+                (9.0, 14.0, 24.0, 6.2, false),
+                (-19.0, 6.0, -120.0, 4.8, true),
+                (19.0, 6.0, 120.0, 4.8, true),
+            ] {
+                commands.spawn((
+                    PlayerBullet {
+                        vel: Vec2::new(vx, 760.0),
+                        dmg,
+                        homing,
+                    },
+                    Mesh2d(assets.player_amulet.clone()),
+                    MeshMaterial2d(assets.mat_white.clone()),
+                    Transform::from_xyz(ppos.x + ox, ppos.y + oy, 11.0),
+                ));
+            }
+        }
+    }
+
+    // 5. Boss movement interpolation & Spell Card Timer
+    let btarget = state.boss_target;
+    boss_tf.translation.x += (btarget.x - boss_tf.translation.x) * 0.08;
+    boss_tf.translation.y += (btarget.y - boss_tf.translation.y) * 0.08;
+    let bpos = boss_tf.translation.truncate();
+
+    if state.frame > 30 {
+        state.timer -= DT;
+        if !state.bonus_failed {
+            let decay = (1_000_000.0 * 0.65 / state.max_time) * DT;
+            state.bonus = ((state.bonus as f32) - decay).max(250_000.0) as u64;
+        }
+        if state.timer <= 0.0 {
+            state.timer = 0.0;
+            state.status = RunStatus::Failed;
+            state.bonus_failed = true;
+            return;
+        }
+    }
+
+    // 6. Active Spell Card Logic (dispatched via spells registry!)
+    spells::update_active_spell(
+        &mut commands,
+        &mut state,
+        &assets,
+        ppos,
+        bpos,
+        &mut e_bullets,
+    );
+
+    // 7. Update Bomb Orbs
+    for (ent, mut tf, mut orb) in bomb_orbs.iter_mut() {
+        orb.age += 1;
+        orb.angle += 0.1;
+        orb.dist += 3.2;
+        let opos = ppos + Vec2::new(orb.angle.cos() * orb.dist, orb.angle.sin() * orb.dist);
+        tf.translation.x = opos.x;
+        tf.translation.y = opos.y;
+        tf.rotation = Quat::from_rotation_z(orb.age as f32 * 0.2);
+
+        if opos.distance(bpos) < 115.0 {
+            state.boss_hp -= 2.4;
+            state.score += 30;
+        }
+        for (be, btf, _, _) in e_bullets.iter() {
+            if btf.translation.truncate().distance(opos) < 95.0 {
+                commands.entity(be).despawn();
+            }
+        }
+        if orb.age >= orb.max_age {
+            commands.entity(ent).despawn();
+        }
+    }
+
+    // 8. Update Player Bullets & Boss Damage
+    for (ent, mut tf, mut pb) in p_bullets.iter_mut() {
+        if pb.homing {
+            let cur_pos = tf.translation.truncate();
+            let desired = (bpos - cur_pos).normalize_or_zero();
+            let spd = pb.vel.length();
+            let cur_dir = pb.vel.normalize_or_zero();
+            let next_dir = (cur_dir + desired * 0.14).normalize_or_zero();
+            pb.vel = next_dir * spd;
+        }
+        tf.translation.x += pb.vel.x * DT;
+        tf.translation.y += pb.vel.y * DT;
+
+        let pos = tf.translation.truncate();
+        if pos.x.abs() > HALF_W + 24.0 || pos.y.abs() > HALF_H + 24.0 {
+            commands.entity(ent).despawn();
+            continue;
+        }
+        if pos.distance(bpos) < 28.0 {
+            state.boss_hp -= pb.dmg;
+            state.score += 45;
+            state.sfx_mask |= SFX_HIT;
+            spawn_particles(&mut commands, &assets, &mut state.rng, pos, 1, 70.0, 10);
+            commands.entity(ent).despawn();
+        }
+    }
+
+    // 9. Check Spell Card Capture!
+    if state.boss_hp <= 0.0 {
+        state.boss_hp = 0.0;
+        if !state.bonus_failed {
+            state.score += state.bonus;
+        }
+        state.status = if state.bonus_failed {
+            RunStatus::Failed
+        } else {
+            RunStatus::Captured
+        };
+        state.time_frozen = false;
+        state.rewind_active = false;
+        state.sfx_mask |= SFX_CAPTURE;
+        state.screen_shake = 14.0;
+        state.overlay_tint = Color::srgba(1.0, 0.92, 0.65, 0.65);
+        spawn_shockwave(&mut commands, &assets, bpos, 380.0, 42);
+        spawn_particles(&mut commands, &assets, &mut state.rng, bpos, 42, 230.0, 44);
+        for (be, btf, _, _) in e_bullets.iter() {
+            spawn_particles(&mut commands, &assets, &mut state.rng, btf.translation.truncate(), 2, 95.0, 18);
+            commands.entity(be).despawn();
+        }
+        return;
+    }
+
+    // 10. Update Enemy Bullets, Collision & Graze
+    let player_hit_r = 2.5_f32;
+    let player_graze_r = 22.0_f32;
+
+    for (ent, mut tf, mut eb, _) in e_bullets.iter_mut() {
+        eb.age += 1;
+        if !eb.frozen {
+            tf.translation.x += eb.vel.x * DT;
+            tf.translation.y += eb.vel.y * DT;
+            if eb.kind.directional() {
+                eb.angle = eb.vel.y.atan2(eb.vel.x);
+                tf.rotation = Quat::from_rotation_z(eb.angle);
+            } else {
+                tf.rotation = Quat::from_rotation_z(eb.age as f32 * 0.08);
+            }
+        } else if eb.kind.directional() {
+            // Smooth visual rotation telegraph during Time-Stop!
+            let mut diff = eb.target_angle - eb.angle;
+            while diff > std::f32::consts::PI {
+                diff -= TAU;
+            }
+            while diff < -std::f32::consts::PI {
+                diff += TAU;
+            }
+            eb.angle += diff * 0.22;
+            tf.rotation = Quat::from_rotation_z(eb.angle);
+        }
+
+        let pos = tf.translation.truncate();
+        if pos.x.abs() > HALF_W + 40.0 || pos.y.abs() > HALF_H + 40.0 {
+            commands.entity(ent).despawn();
+            continue;
+        }
+
+        let dist_sq = pos.distance_squared(ppos);
+        let hit_r = eb.hitbox_r + player_hit_r;
+        if dist_sq < hit_r * hit_r && state.invuln == 0 && state.deathbomb_timer == 0 {
+            state.deathbomb_timer = DEATHBOMB_FRAMES;
+            state.screen_shake = 9.0;
+            state.overlay_tint = Color::srgba(1.0, 0.22, 0.35, 0.45);
+            state.sfx_mask |= SFX_MISS;
+            spawn_shockwave(&mut commands, &assets, ppos, 110.0, 18);
+            commands.entity(ent).despawn();
+            continue;
+        }
+
+        if !eb.grazed && state.deathbomb_timer == 0 {
+            let gr = eb.hitbox_r + player_graze_r;
+            if dist_sq < gr * gr {
+                eb.grazed = true;
+                state.graze += 1;
+                state.score += 600;
+                state.sfx_mask |= SFX_GRAZE;
+                spawn_particles(&mut commands, &assets, &mut state.rng, (ppos + pos) * 0.5, 3, 115.0, 14);
+            }
+        }
+    }
+}
+
+pub fn sync_visuals_and_bridge(
+    mut commands: Commands,
+    mut state: ResMut<PracticeState>,
+    assets: Res<DanmakuAssets>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+    player_q: Query<&Transform, (With<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hitbox_q: Query<&mut Transform, (With<PlayerHitbox>, Without<Player>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut focus_q: Query<&mut Transform, (With<FocusRing>, Without<Player>, Without<PlayerHitbox>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    boss_q: Query<&Transform, (With<Boss>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hex_q: Query<&mut Transform, (With<BossHexagram>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<ClockHandHour>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hand_h_q: Query<&mut Transform, (With<ClockHandHour>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandMin>, Without<MainCamera>)>,
+    mut hand_m_q: Query<&mut Transform, (With<ClockHandMin>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<MainCamera>)>,
+    mut cam_q: Query<&mut Transform, (With<MainCamera>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    mut waves: Query<(Entity, &mut Transform, &mut Shockwave), (Without<MainCamera>, Without<Particle>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    mut parts: Query<(Entity, &mut Transform, &mut Particle), (Without<MainCamera>, Without<Shockwave>, Without<Player>, Without<PlayerHitbox>, Without<FocusRing>, Without<Boss>, Without<BossHexagram>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    e_bullets: Query<Entity, With<EnemyBullet>>,
+) {
+    if let Ok(pt) = player_q.single() {
+        if let Ok(mut ht) = hitbox_q.single_mut() {
+            ht.translation.x = pt.translation.x;
+            ht.translation.y = pt.translation.y;
+            let s = if state.focus { 1.0 } else { 0.58 };
+            ht.scale = Vec3::splat(s);
+        }
+        if let Ok(mut ft) = focus_q.single_mut() {
+            ft.translation.x = pt.translation.x;
+            ft.translation.y = pt.translation.y;
+            let target_s = if state.focus { 1.0 } else { 0.0 };
+            let cur = ft.scale.x;
+            ft.scale = Vec3::splat(cur + (target_s - cur) * 0.24);
+            ft.rotation = Quat::from_rotation_z(state.frame as f32 * 0.045);
+        }
+    }
+
+    if let Ok(bt) = boss_q.single() {
+        if let Ok(mut hxt) = hex_q.single_mut() {
+            hxt.translation.x = bt.translation.x;
+            hxt.translation.y = bt.translation.y;
+            let spin = if state.time_frozen { 0.0 } else { state.frame as f32 * 0.02 };
+            hxt.rotation = Quat::from_rotation_z(spin);
+            let pulse = 1.0 + (state.frame as f32 * 0.06).sin() * 0.04;
+            hxt.scale = Vec3::splat(pulse);
+        }
+    }
+
+    if let Ok(mut hh) = hand_h_q.single_mut() {
+        hh.rotation = Quat::from_rotation_z(-state.clock_angle_hour);
+    }
+    if let Ok(mut hm) = hand_m_q.single_mut() {
+        hm.rotation = Quat::from_rotation_z(-state.clock_angle_min);
+    }
+
+    // Update overlay & clock tint materials
+    if let Some(m) = materials.get_mut(&assets.mat_tint_freeze) {
+        m.color = state.overlay_tint;
+    }
+    if let Some(m) = materials.get_mut(&assets.mat_tint_clock) {
+        m.color = if state.time_frozen {
+            Color::srgba(0.62, 0.72, 1.05, 1.0)
+        } else if state.rewind_active {
+            Color::srgba(1.45, 0.92, 0.52, 1.0)
+        } else {
+            Color::srgba(1.0, 0.92, 0.88, 1.0)
+        };
+    }
+
+    // Camera screen shake
+    if let Ok(mut ct) = cam_q.single_mut() {
+        if state.screen_shake > 0.05 {
+            let sx = (state.frame as f32 * 1.9).sin() * state.screen_shake;
+            let sy = (state.frame as f32 * 2.7).cos() * state.screen_shake;
+            ct.translation.x = sx;
+            ct.translation.y = sy;
+        } else {
+            ct.translation.x = 0.0;
+            ct.translation.y = 0.0;
+        }
+    }
+
+    // Animate shockwaves & particles
+    for (ent, mut tf, mut sw) in waves.iter_mut() {
+        sw.age += 1;
+        let t = (sw.age as f32 / sw.dur as f32).clamp(0.0, 1.0);
+        let ease = 1.0 - (1.0 - t).powi(3);
+        tf.scale = Vec3::splat((sw.max_r * ease).max(2.0));
+        if sw.age >= sw.dur {
+            commands.entity(ent).despawn();
+        }
+    }
+    for (ent, mut tf, mut pt) in parts.iter_mut() {
+        pt.age += 1;
+        tf.translation.x += pt.vel.x * DT;
+        tf.translation.y += pt.vel.y * DT;
+        pt.vel *= 0.93;
+        let s = (1.0 - pt.age as f32 / pt.dur as f32).max(0.0);
+        tf.scale = Vec3::splat(s);
+        if pt.age >= pt.dur {
+            commands.entity(ent).despawn();
+        }
+    }
+
+    // Emit HUD snapshot + one-shot SFX mask to JS shell
+    let snap = HudSnapshot {
+        spell_id: state.spell_id,
+        difficulty: state.difficulty as u32,
+        hp_ratio: if state.boss_max_hp > 0.0 {
+            state.boss_hp / state.boss_max_hp
+        } else {
+            0.0
+        },
+        timer: state.timer,
+        max_time: state.max_time,
+        graze: state.graze,
+        score: state.score,
+        bonus: state.bonus,
+        bonus_failed: state.bonus_failed,
+        lives: state.lives,
+        bombs: state.bombs,
+        paused: state.paused,
+        status: state.status as u32,
+        autofire: state.autofire,
+        time_frozen: state.time_frozen,
+        rewind_active: state.rewind_active,
+        bullet_count: e_bullets.iter().count() as u32,
+        sfx_mask: state.sfx_mask,
+    };
+    bridge::emit_hud_snapshot(&snap);
+    state.sfx_mask = 0;
+}
