@@ -934,10 +934,10 @@ pub fn sync_visuals_and_bridge(
     }
 
     // Update overlay & clock tint materials
-    if let Some(m) = materials.get_mut(&assets.mat_tint_freeze) {
+    if let Some(mut m) = materials.get_mut(&assets.mat_tint_freeze) {
         m.color = state.overlay_tint;
     }
-    if let Some(m) = materials.get_mut(&assets.mat_tint_clock) {
+    if let Some(mut m) = materials.get_mut(&assets.mat_tint_clock) {
         m.color = if state.time_frozen {
             Color::srgba(0.62, 0.72, 1.05, 1.0)
         } else if state.rewind_active {
