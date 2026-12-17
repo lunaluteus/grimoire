@@ -4,6 +4,8 @@ pub mod s03_hangonchou;
 pub mod s04_pentagram;
 pub mod s05_invisible_moon;
 pub mod s06_subterranean_sun;
+pub mod s07_devils_recitation;
+pub mod s08_purely_bullet_hell;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -18,6 +20,18 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        8 => SpellMeta {
+            base_hp: 6000.0,
+            time_limit: 62.0,
+            base_bonus: 4_500_000,
+            is_survival: false,
+        },
+        7 => SpellMeta {
+            base_hp: 5200.0,
+            time_limit: 54.0,
+            base_bonus: 3_800_000,
+            is_survival: false,
+        },
         6 => SpellMeta {
             base_hp: 5600.0,
             time_limit: 58.0,
@@ -69,6 +83,8 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        8 => s08_purely_bullet_hell::step(commands, state, assets, player_pos, boss_pos, e_bullets),
+        7 => s07_devils_recitation::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         6 => s06_subterranean_sun::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         5 => s05_invisible_moon::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         4 => s04_pentagram::step(commands, state, assets, player_pos, boss_pos, e_bullets),

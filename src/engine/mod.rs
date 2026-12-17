@@ -83,6 +83,7 @@ pub enum BulletKind {
     PelletCyan,
     PillRed,
     PillBlue,
+    ScaleBlue,
 }
 
 impl BulletKind {
@@ -107,6 +108,7 @@ impl BulletKind {
             Self::PelletCyan => assets.pellet_cyan.clone(),
             Self::PillRed => assets.pill_red.clone(),
             Self::PillBlue => assets.pill_blue.clone(),
+            Self::ScaleBlue => assets.scale_blue.clone(),
         }
     }
 
@@ -123,6 +125,7 @@ impl BulletKind {
                 | Self::RiceWhite
                 | Self::PillRed
                 | Self::PillBlue
+                | Self::ScaleBlue
         )
     }
 
@@ -136,7 +139,7 @@ impl BulletKind {
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed => 10.5,
             Self::RiceBlue | Self::RiceWhite | Self::PelletRed | Self::PelletCyan => 2.8,
-            Self::PillRed | Self::PillBlue => 3.0,
+            Self::PillRed | Self::PillBlue | Self::ScaleBlue => 3.0,
         }
     }
 }
@@ -209,16 +212,16 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 6,
+            spell_id: 8,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
             autofire: true,
             frame: 0,
-            timer: 58.0,
-            max_time: 58.0,
-            boss_hp: 5600.0,
-            boss_max_hp: 5600.0,
+            timer: 62.0,
+            max_time: 62.0,
+            boss_hp: 6000.0,
+            boss_max_hp: 6000.0,
             is_survival: false,
             graze: 0,
             score: 0,
@@ -743,6 +746,8 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            8 => assets.boss_junko.clone(),
+            7 => assets.boss_byakuren.clone(),
             6 => assets.boss_utsuho.clone(),
             5 => assets.boss_reisen.clone(),
             4 => assets.boss_sanae.clone(),

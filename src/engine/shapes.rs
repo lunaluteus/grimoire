@@ -35,6 +35,7 @@ pub struct DanmakuAssets {
     pub pellet_cyan: Handle<Mesh>,
     pub pill_red: Handle<Mesh>,
     pub pill_blue: Handle<Mesh>,
+    pub scale_blue: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
@@ -50,6 +51,8 @@ pub struct DanmakuAssets {
     pub boss_sanae: Handle<Mesh>,
     pub boss_reisen: Handle<Mesh>,
     pub boss_utsuho: Handle<Mesh>,
+    pub boss_byakuren: Handle<Mesh>,
+    pub boss_junko: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -496,6 +499,50 @@ fn make_radiation_trefoil_mesh() -> Mesh {
     b.build()
 }
 
+/// Classic UFO arrowhead / lotus-scale bullet pointing along +X (蓝鳞弹, Devil's Recitation).
+fn make_scale_blue_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let rim = [0.24, 0.48, 3.0, 1.0];
+    let core = [3.1, 3.1, 3.2, 1.0];
+    // Curved lotus-petal arrowhead outer rim
+    b.push_quad([-6.8, -5.2], [1.5, -5.6], [9.5, 0.0], [-4.5, 0.0], rim);
+    b.push_quad([-6.8, 5.2], [1.5, 5.6], [9.5, 0.0], [-4.5, 0.0], rim);
+    // Crisp blazing white inner leaf
+    b.push_quad([-4.0, -3.0], [1.2, -3.2], [6.6, 0.0], [-2.8, 0.0], core);
+    b.push_quad([-4.0, 3.0], [1.2, 3.2], [6.6, 0.0], [-2.8, 0.0], core);
+    b.build()
+}
+
+/// Byakuren Hijiri silhouette: violet-gold hair, dark robe with white apron, crimson cape & mandala aura.
+fn make_boss_byakuren_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Radiant golden-crimson Buddhist mandala backdrop aura
+    b.push_disc(0.0, 0.0, 36.0, 32, [1.85, 0.55, 0.95, 0.52], [0.95, 0.15, 0.42, 0.0]);
+    b.push_ring(24.0, 26.5, 32, [2.2, 1.65, 0.45, 0.72]);
+    // Crimson cape & dark habit + white apron
+    b.push_tri([0.0, 10.0], [-22.0, -20.0], [22.0, -20.0], [1.15, 0.14, 0.24, 0.95]);
+    b.push_tri([0.0, 14.0], [-14.0, -18.0], [14.0, -18.0], [0.14, 0.12, 0.22, 1.0]);
+    b.push_tri([0.0, 6.0], [-9.0, -17.0], [9.0, -17.0], [1.8, 1.8, 1.9, 1.0]);
+    // Flowing violet-to-gold hair
+    b.push_disc(0.0, 13.5, 8.2, 18, [1.25, 0.55, 1.85, 1.0], [2.1, 1.55, 0.65, 1.0]);
+    b.build()
+}
+
+/// Junko silhouette: golden crown, black & amber robe, blazing crimson-pink pure fox-tail flames.
+fn make_boss_junko_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Pure crimson-rose spirit flame halo (matching pbh_1..4.png!)
+    b.push_disc(0.0, 2.0, 38.0, 32, [2.1, 0.35, 0.85, 0.55], [1.2, 0.08, 0.35, 0.0]);
+    b.push_ring(26.0, 28.5, 36, [2.8, 0.35, 0.52, 0.88]);
+    // Black & molten-amber robe silhouette
+    b.push_tri([0.0, 12.0], [-19.0, -21.0], [19.0, -21.0], [0.10, 0.06, 0.10, 1.0]);
+    b.push_tri([0.0, 11.0], [-11.0, -12.0], [11.0, -12.0], [2.35, 1.15, 0.22, 1.0]);
+    // Blonde hair & golden crown glint
+    b.push_disc(0.0, 14.0, 8.0, 18, [2.7, 2.15, 0.72, 1.0], [2.2, 1.45, 0.35, 1.0]);
+    b.push_tri([0.0, 25.0], [-6.5, 18.0], [6.5, 18.0], [3.0, 2.4, 0.85, 1.0]);
+    b.build()
+}
+
 /// Unit-length laser mesh along +X ([0..1] in X, [-0.5..0.5] in Y).
 /// Scale X = beam length, Scale Y = beam thickness (2.0 for telegraph, 16.0 for active beam).
 fn make_laser_mesh(edge_col: [f32; 4]) -> Mesh {
@@ -605,6 +652,7 @@ pub fn init_assets(
         pellet_cyan: meshes.add(make_pellet_mesh([0.55, 2.15, 3.0, 1.0])),
         pill_red: meshes.add(make_pill_mesh([3.0, 0.26, 0.38, 1.0])),
         pill_blue: meshes.add(make_pill_mesh([0.28, 0.55, 3.0, 1.0])),
+        scale_blue: meshes.add(make_scale_blue_mesh()),
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
@@ -619,6 +667,8 @@ pub fn init_assets(
         boss_sanae: meshes.add(make_boss_sanae_mesh()),
         boss_reisen: meshes.add(make_boss_reisen_mesh()),
         boss_utsuho: meshes.add(make_boss_utsuho_mesh()),
+        boss_byakuren: meshes.add(make_boss_byakuren_mesh()),
+        boss_junko: meshes.add(make_boss_junko_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
