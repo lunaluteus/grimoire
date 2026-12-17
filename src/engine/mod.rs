@@ -82,6 +82,9 @@ pub enum BulletKind {
     BigOrbRed,
     RiceBlue,
     RiceWhite,
+    RiceRed,
+    BeanRed,
+    PhoenixCore,
     PelletRed,
     PelletCyan,
     PillRed,
@@ -112,6 +115,9 @@ impl BulletKind {
             Self::BigOrbRed => assets.big_orb_red.clone(),
             Self::RiceBlue => assets.rice_blue.clone(),
             Self::RiceWhite => assets.rice_white.clone(),
+            Self::RiceRed => assets.rice_red.clone(),
+            Self::BeanRed => assets.bean_red.clone(),
+            Self::PhoenixCore => assets.phoenix_core.clone(),
             Self::PelletRed => assets.pellet_red.clone(),
             Self::PelletCyan => assets.pellet_cyan.clone(),
             Self::PillRed => assets.pill_red.clone(),
@@ -133,6 +139,8 @@ impl BulletKind {
                 | Self::ButterflyRed
                 | Self::RiceBlue
                 | Self::RiceWhite
+                | Self::RiceRed
+                | Self::BeanRed
                 | Self::PillRed
                 | Self::PillBlue
                 | Self::ScaleBlue
@@ -154,7 +162,13 @@ impl BulletKind {
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed => 10.5,
             Self::RoseBlue | Self::RoseRed => 11.5,
-            Self::RiceBlue | Self::RiceWhite | Self::PelletRed | Self::PelletCyan => 2.8,
+            Self::PhoenixCore => 5.4,
+            Self::BeanRed => 3.4,
+            Self::RiceBlue
+            | Self::RiceWhite
+            | Self::RiceRed
+            | Self::PelletRed
+            | Self::PelletCyan => 2.8,
             Self::PillRed | Self::PillBlue | Self::ScaleBlue => 3.0,
         }
     }
@@ -228,7 +242,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 10,
+            spell_id: 11,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -762,6 +776,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            11 => assets.boss_mokou.clone(),
             10 => assets.boss_koishi.clone(),
             9 => assets.boss_flandre.clone(),
             8 => assets.boss_junko.clone(),
@@ -1180,6 +1195,8 @@ pub fn fixed_simulation_step(
             72.0
         } else if (110..=127).contains(&eb.tag) {
             54.0
+        } else if (130..=134).contains(&eb.tag) {
+            52.0
         } else {
             40.0
         };

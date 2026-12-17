@@ -34,6 +34,9 @@ pub struct DanmakuAssets {
     pub big_orb_red: Handle<Mesh>,
     pub rice_blue: Handle<Mesh>,
     pub rice_white: Handle<Mesh>,
+    pub rice_red: Handle<Mesh>,
+    pub bean_red: Handle<Mesh>,
+    pub phoenix_core: Handle<Mesh>,
     pub pellet_red: Handle<Mesh>,
     pub pellet_cyan: Handle<Mesh>,
     pub pill_red: Handle<Mesh>,
@@ -60,6 +63,7 @@ pub struct DanmakuAssets {
     pub boss_junko: Handle<Mesh>,
     pub boss_flandre: Handle<Mesh>,
     pub boss_koishi: Handle<Mesh>,
+    pub boss_mokou: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -603,6 +607,99 @@ fn make_rose_mesh(outer: [f32; 4], mid: [f32; 4], core: [f32; 4]) -> Mesh {
     b.build()
 }
 
+/// Classic Imperishable Night plump oval bean bullet pointing along +X (赤ビーンズ弾, Mokou 32-way ring).
+fn make_bean_mesh(rim: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    let segs = 18;
+    // Outer dark-crimson halo ellipse (a=10.6, b=5.4)
+    let dark_rim = [rim[0] * 0.65, rim[1] * 0.4, rim[2] * 0.45, 0.96];
+    let center_outer = b.positions.len() as u32;
+    b.positions.push([0.0, 0.0, 0.0]);
+    b.colors.push(rim);
+    for i in 0..segs {
+        let a = (i as f32 / segs as f32) * TAU;
+        b.positions.push([a.cos() * 10.6, a.sin() * 5.4, 0.0]);
+        b.colors.push(dark_rim);
+    }
+    for i in 0..segs {
+        let next = (i + 1) % segs;
+        b.indices.extend_from_slice(&[center_outer, center_outer + 1 + i as u32, center_outer + 1 + next as u32]);
+    }
+    // Mid bright scarlet shell (a=9.2, b=4.5)
+    let center_mid = b.positions.len() as u32;
+    b.positions.push([0.0, 0.0, 0.0]);
+    b.colors.push(rim);
+    for i in 0..segs {
+        let a = (i as f32 / segs as f32) * TAU;
+        b.positions.push([a.cos() * 9.2, a.sin() * 4.5, 0.0]);
+        b.colors.push(rim);
+    }
+    for i in 0..segs {
+        let next = (i + 1) % segs;
+        b.indices.extend_from_slice(&[center_mid, center_mid + 1 + i as u32, center_mid + 1 + next as u32]);
+    }
+    // Crisp HDR white oval core (a=6.8, b=3.1)
+    let center_core = b.positions.len() as u32;
+    b.positions.push([0.0, 0.0, 0.0]);
+    b.colors.push([3.15, 3.10, 3.15, 1.0]);
+    for i in 0..segs {
+        let a = (i as f32 / segs as f32) * TAU;
+        b.positions.push([a.cos() * 6.8, a.sin() * 3.1, 0.0]);
+        b.colors.push([2.55, 2.35, 2.45, 0.98]);
+    }
+    for i in 0..segs {
+        let next = (i + 1) % segs;
+        b.indices.extend_from_slice(&[center_core, center_core + 1 + i as u32, center_core + 1 + next as u32]);
+    }
+    b.build()
+}
+
+/// Blazing medium crimson-white chest orb at the heart of Mokou's Fire Bird (赤中弾, b1.jpg).
+fn make_phoenix_core_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft outer fiery magenta-crimson flare
+    b.push_disc(0.0, 0.0, 16.5, 24, [2.4, 0.24, 0.32, 0.85], [1.4, 0.06, 0.14, 0.0]);
+    // Crisp bright scarlet rim
+    b.push_disc(0.0, 0.0, 12.2, 22, [3.0, 0.28, 0.34, 1.0], [2.4, 0.14, 0.22, 0.96]);
+    // Incandescent pure white heart
+    b.push_disc(0.0, 0.0, 8.8, 20, [3.2, 3.15, 3.15, 1.0], [2.8, 2.45, 2.55, 0.98]);
+    b.build()
+}
+
+/// Fujiwara no Mokou silhouette with outstretched blazing Phoenix Wings & 3 fiery tail plumes (IN Extra 01.jpg).
+fn make_boss_mokou_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Warm crimson-amber fire aura behind Mokou
+    b.push_disc(0.0, 2.0, 42.0, 32, [2.1, 0.28, 0.16, 0.56], [1.1, 0.06, 0.06, 0.0]);
+    // Iconic outstretched Twin Phoenix Wings (left & right layered crimson-orange-gold plumage)
+    for s in [-1.0_f32, 1.0_f32] {
+        // Upper primary wing sweep
+        b.push_tri([s * 5.0, 6.0], [s * 48.0, 28.0], [s * 34.0, 2.0], [2.45, 0.32, 0.14, 0.88]);
+        b.push_tri([s * 7.0, 5.0], [s * 41.0, 22.0], [s * 28.0, 4.0], [2.95, 1.15, 0.22, 0.92]);
+        // Lower secondary wing feathers
+        b.push_tri([s * 6.0, 2.0], [s * 36.0, 3.0], [s * 22.0, -14.0], [2.15, 0.24, 0.16, 0.82]);
+        // Bright fiery wing veins
+        b.push_line([s * 8.0, 6.0], [s * 43.0, 24.0], 1.3, [3.0, 1.95, 0.55, 0.88]);
+        b.push_line([s * 8.0, 3.0], [s * 32.0, 6.0], 1.1, [2.9, 1.25, 0.28, 0.82]);
+    }
+    // 3 blazing Phoenix tail plumes descending behind her (matching 01.jpg!)
+    b.push_tri([-5.0, -12.0], [-14.0, -34.0], [-1.0, -24.0], [2.25, 0.28, 0.14, 0.85]);
+    b.push_tri([0.0, -12.0], [-5.0, -36.0], [5.0, -36.0], [2.65, 0.65, 0.18, 0.90]);
+    b.push_tri([5.0, -12.0], [14.0, -34.0], [1.0, -24.0], [2.25, 0.28, 0.14, 0.85]);
+    // Crimson hakama pants & talisman-trimmed silhouette
+    b.push_tri([0.0, 4.0], [-14.5, -18.5], [14.5, -18.5], [1.95, 0.16, 0.22, 1.0]);
+    // Crisp white shirt with red suspenders
+    b.push_quad([-8.5, 12.0], [8.5, 12.0], [9.5, -2.0], [-9.5, -2.0], [2.25, 2.20, 2.30, 1.0]);
+    b.push_line([-4.5, 11.5], [-4.5, -2.0], 1.2, [2.2, 0.18, 0.24, 1.0]);
+    b.push_line([4.5, 11.5], [4.5, -2.0], 1.2, [2.2, 0.18, 0.24, 1.0]);
+    // Long flowing silver-white hair & iconic large crimson bow on top
+    b.push_quad([-9.5, 15.0], [9.5, 15.0], [11.5, -5.0], [-11.5, -5.0], [1.95, 2.00, 2.15, 0.95]);
+    b.push_disc(0.0, 14.5, 7.2, 16, [2.45, 2.40, 2.50, 1.0], [1.85, 1.90, 2.05, 1.0]);
+    b.push_tri([0.0, 20.5], [-10.5, 25.0], [-8.5, 17.5], [2.65, 0.20, 0.26, 1.0]);
+    b.push_tri([0.0, 20.5], [10.5, 25.0], [8.5, 17.5], [2.65, 0.20, 0.26, 1.0]);
+    b.build()
+}
+
 /// Koishi Komeiji silhouette: bowler hat with golden ribbon, yellow blouse, emerald skirt & closed third eye cord.
 fn make_boss_koishi_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -737,6 +834,9 @@ pub fn init_assets(
         big_orb_red: meshes.add(make_big_orb_red_mesh()),
         rice_blue: meshes.add(make_rice_mesh([0.28, 0.56, 3.0, 1.0])),
         rice_white: meshes.add(make_rice_mesh([2.8, 2.35, 1.35, 1.0])),
+        rice_red: meshes.add(make_rice_mesh([3.0, 0.22, 0.28, 1.0])),
+        bean_red: meshes.add(make_bean_mesh([2.95, 0.22, 0.26, 1.0])),
+        phoenix_core: meshes.add(make_phoenix_core_mesh()),
         pellet_red: meshes.add(make_pellet_mesh([2.9, 0.42, 0.62, 1.0])),
         pellet_cyan: meshes.add(make_pellet_mesh([0.55, 2.15, 3.0, 1.0])),
         pill_red: meshes.add(make_pill_mesh([3.0, 0.26, 0.38, 1.0])),
@@ -770,6 +870,7 @@ pub fn init_assets(
         boss_junko: meshes.add(make_boss_junko_mesh()),
         boss_flandre: meshes.add(make_boss_flandre_mesh()),
         boss_koishi: meshes.add(make_boss_koishi_mesh()),
+        boss_mokou: meshes.add(make_boss_mokou_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
