@@ -26,7 +26,7 @@ use crate::engine::{
 use bevy::prelude::*;
 use std::f32::consts::TAU;
 
-const CYCLE_LEN: u32 = 220; // ~3.67s per storm-eye breath
+const CYCLE_LEN: u32 = 196; // ~3.27s snappy storm-eye breath
 
 pub fn step(
     commands: &mut Commands,
@@ -57,13 +57,13 @@ pub fn step(
     let dens = state.difficulty.density();
 
     // Clock spins faster as the storm surges
-    let surge = if cf < 168 {
-        0.55 + 0.45 * (cf as f32 / 168.0)
+    let surge = if cf < 152 {
+        0.60 + 0.45 * (cf as f32 / 152.0)
     } else {
-        0.35
+        0.38
     };
-    state.clock_angle_min += 0.022 * surge;
-    state.clock_angle_hour += 0.0035 * surge;
+    state.clock_angle_min += 0.026 * surge;
+    state.clock_angle_hour += 0.004 * surge;
 
     // -------------------------------------------------------------------------
     // 1. Core Eternal Meek Barrage: frantic multi-speed royal-blue small orbs
@@ -71,32 +71,32 @@ pub fn step(
     // -------------------------------------------------------------------------
     let fire_iv: u32 = match state.difficulty {
         Difficulty::Normal => 4,
-        Difficulty::Hard => 3,
+        Difficulty::Hard => 2,
         Difficulty::Lunatic => 2,
     };
 
-    if cf < 178 && t % fire_iv == 0 {
+    if cf < 160 && t % fire_iv == 0 {
         let base_burst: usize = match state.difficulty {
             Difficulty::Normal => 3,
-            Difficulty::Hard => 4,
-            Difficulty::Lunatic => 5,
+            Difficulty::Hard => 5,
+            Difficulty::Lunatic => 7,
         };
         // Gentle ramp during each cycle ("Meek" breath -> full storm)
-        let burst = if cf < 26 { (base_burst - 1).max(2) } else { base_burst };
+        let burst = if cf < 22 { (base_burst - 1).max(2) } else { base_burst };
         let ring_r = 38.0;
 
         for _ in 0..burst {
             let ang = state.rng.range(0.0, TAU);
-            // Multi-tier speed distribution (classic EoSD Eternal Meek unpredictable speed layers)
+            // Multi-tier speed distribution (classic EoSD Eternal Meek unpredictable fast layers)
             let tier = state.rng.next_f32();
-            let raw_spd = if tier < 0.30 {
-                state.rng.range(92.0, 138.0)
-            } else if tier < 0.78 {
-                state.rng.range(148.0, 218.0)
+            let raw_spd = if tier < 0.25 {
+                state.rng.range(115.0, 165.0)
+            } else if tier < 0.72 {
+                state.rng.range(185.0, 260.0)
             } else {
-                state.rng.range(228.0, 276.0)
+                state.rng.range(275.0, 340.0)
             };
-            let spd = raw_spd * sp * (0.90 + 0.14 * surge);
+            let spd = raw_spd * sp * (0.94 + 0.14 * surge);
             let spawn_pos = boss_pos + Vec2::new(ang.cos() * ring_r, ang.sin() * ring_r);
             spawn_enemy_bullet(
                 commands,
@@ -114,15 +114,15 @@ pub fn step(
     //    Rotating pairs of bright cyan orbs flung tangentially from the vortex
     // -------------------------------------------------------------------------
     let whip_iv = match state.difficulty {
-        Difficulty::Normal => 14,
-        Difficulty::Hard => 10,
-        Difficulty::Lunatic => 8,
+        Difficulty::Normal => 12,
+        Difficulty::Hard => 8,
+        Difficulty::Lunatic => 6,
     };
-    if (68..168).contains(&cf) && cf % whip_iv == 0 {
+    if (58..154).contains(&cf) && cf % whip_iv == 0 {
         let dir = if cycle % 2 == 0 { 1.0 } else { -1.0 };
-        let arms = if state.difficulty == Difficulty::Lunatic { 4 } else { 3 };
-        let spin = (cf as f32) * 0.095 * dir + (cycle as f32) * 1.1;
-        let spd = 158.0 * sp;
+        let arms = if state.difficulty == Difficulty::Lunatic { 5 } else { 3 };
+        let spin = (cf as f32) * 0.11 * dir + (cycle as f32) * 1.1;
+        let spd = 205.0 * sp;
         for k in 0..arms {
             let a = spin + (k as f32 / arms as f32) * TAU;
             let spawn_pos = boss_pos + Vec2::new(a.cos() * 38.0, a.sin() * 38.0);
@@ -143,27 +143,27 @@ pub fn step(
     //    Violet vortex pulses (telegraph), releases a clean violet crystal ring
     //    at the old anchor, and glides smoothly along the upper clock arc!
     // -------------------------------------------------------------------------
-    if cf == 178 {
+    if cf == 160 {
         state.rewind_active = true; // Reuses amber/violet visual pulse state cleanly
         state.sfx_mask |= SFX_REWIND;
         state.overlay_tint = Color::srgba(0.75, 0.35, 1.15, 0.32);
-        spawn_shockwave(commands, assets, boss_pos, 220.0, 26);
+        spawn_shockwave(commands, assets, boss_pos, 220.0, 24);
 
         // Give nearby mid-field blue orbs a slight rhythmic deceleration pulse ("Meek" breath)
         for (_ent, _tf, mut eb, _) in e_bullets.iter_mut() {
             if eb.tag == 10 && eb.age < 75 {
-                eb.vel *= 0.86;
+                eb.vel *= 0.88;
             }
         }
-    } else if cf == 202 {
+    } else if cf == 180 {
         state.rewind_active = false;
         state.sfx_mask |= SFX_TIME_RESUME;
         state.screen_shake = 4.5;
 
-        // Crystalline slow violet ring marking the old eye position
-        let ring_n = ((14.0 * dens).round() as u32).max(10);
+        // Crystalline violet ring marking the old eye position
+        let ring_n = ((16.0 * dens).round() as u32).max(12);
         let base = (cycle as f32) * 0.35;
-        let v_spd = 104.0 * sp;
+        let v_spd = 132.0 * sp;
         for k in 0..ring_n {
             let a = base + (k as f32 / ring_n as f32) * TAU;
             spawn_enemy_bullet(

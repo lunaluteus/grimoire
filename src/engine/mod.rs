@@ -32,17 +32,17 @@ impl Difficulty {
 
     pub fn bullet_speed(self) -> f32 {
         match self {
-            Self::Normal => 0.84,
-            Self::Hard => 1.0,
-            Self::Lunatic => 1.16,
+            Self::Normal => 0.96,
+            Self::Hard => 1.24,
+            Self::Lunatic => 1.48,
         }
     }
 
     pub fn density(self) -> f32 {
         match self {
-            Self::Normal => 0.78,
-            Self::Hard => 1.0,
-            Self::Lunatic => 1.28,
+            Self::Normal => 0.82,
+            Self::Hard => 1.08,
+            Self::Lunatic => 1.42,
         }
     }
 

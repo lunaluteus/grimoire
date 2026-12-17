@@ -29,7 +29,7 @@ use crate::engine::{
 use bevy::prelude::*;
 use std::f32::consts::{PI, TAU};
 
-const CYCLE_LEN: u32 = 256; // ~4.27s per full rhythm cycle at 60Hz
+const CYCLE_LEN: u32 = 228; // ~3.80s brisk Sakuya rhythm at 60Hz
 
 pub fn step(
     commands: &mut Commands,
@@ -67,10 +67,10 @@ pub fn step(
         state.clock_angle_hour += 0.0022;
 
         // 3 concentric crimson fireball rings (tag = 1, will transmute into green knives!)
-        if cf == 8 || cf == 34 || cf == 60 {
-            let count = ((16.0 * dens).round() as u32).max(12);
+        if cf == 8 || cf == 32 || cf == 56 {
+            let count = ((18.0 * dens).round() as u32).max(14);
             let offset = (cycle as f32) * 0.41 + (cf as f32) * 0.03;
-            let spd = (108.0 + (cf as f32) * 0.65) * sp;
+            let spd = (125.0 + (cf as f32) * 0.8) * sp;
             for k in 0..count {
                 let ang = offset + (k as f32 / count as f32) * TAU;
                 spawn_enemy_bullet(
@@ -85,15 +85,15 @@ pub fn step(
         }
 
         // Crisp Blue-hilted knife streams (tag = 2, keep heading after freeze!)
-        if cf == 20 || cf == 48 || cf == 76 {
+        if cf == 18 || cf == 44 || cf == 70 {
             let aim = (player_pos - boss_pos).y.atan2((player_pos - boss_pos).x);
             let ways: i32 = match state.difficulty {
                 crate::engine::Difficulty::Normal => 5,
                 crate::engine::Difficulty::Hard => 7,
-                crate::engine::Difficulty::Lunatic => 9,
+                crate::engine::Difficulty::Lunatic => 11,
             };
-            let spread = 0.19;
-            let spd = 165.0 * sp;
+            let spread = 0.17;
+            let spd = 195.0 * sp;
             for i in 0..ways {
                 let off = (i as f32 - (ways - 1) as f32 * 0.5) * spread;
                 let ang = aim + off + ((cf as f32) * 0.002).sin() * 0.06;
@@ -123,7 +123,7 @@ pub fn step(
 
         let clock_center = Vec2::new(0.0, 40.0);
         let dir_sign = if cycle % 2 == 0 { 1.0 } else { -1.0 };
-        let green_spd = 136.0 * sp;
+        let green_spd = 165.0 * sp;
 
         // Freeze all bullets & transmute Fireballs (tag=1) -> Green Knives!
         for (_ent, tf, mut eb, mut mesh) in e_bullets.iter_mut() {
@@ -163,12 +163,12 @@ pub fn step(
         // Guaranteed minimum clearance radius >= 92px so player is never telefragged!
         let count = match state.difficulty {
             crate::engine::Difficulty::Normal => 6,
-            crate::engine::Difficulty::Hard => 8,
-            crate::engine::Difficulty::Lunatic => 10,
+            crate::engine::Difficulty::Hard => 9,
+            crate::engine::Difficulty::Lunatic => 12,
         };
-        let ring_r = 112.0;
+        let ring_r = 108.0;
         let base_ang = (boss_pos - player_pos).y.atan2((boss_pos - player_pos).x);
-        let red_spd = 148.0 * sp;
+        let red_spd = 182.0 * sp;
 
         for k in 0..count {
             let frac = (k as f32 / (count - 1).max(1) as f32) - 0.5;
@@ -206,7 +206,7 @@ pub fn step(
     // =========================================================================
     // Phase C (cf 148..256): TIME RESUMES! (+ Micro-Rewind Pulse on odd cycles!)
     // =========================================================================
-    else if cf == 148 {
+    else if cf == 140 {
         state.time_frozen = false;
         state.sfx_mask |= SFX_TIME_RESUME;
         state.screen_shake = 5.0;
@@ -220,10 +220,10 @@ pub fn step(
                 eb.vel = eb.stored_vel;
             }
         }
-    } else if cf > 148 {
+    } else if cf > 140 {
         // Odd cycles feature the signature Chrono-Shear Micro-Rewind Pulse!
         let do_rewind = cycle % 2 == 1;
-        if do_rewind && cf == 192 {
+        if do_rewind && cf == 176 {
             state.rewind_active = true;
             state.sfx_mask |= SFX_REWIND;
             state.overlay_tint = Color::srgba(1.2, 0.88, 0.35, 0.34);
@@ -235,7 +235,7 @@ pub fn step(
                     eb.vel = eb.rewind_vel;
                 }
             }
-        } else if do_rewind && cf == 214 {
+        } else if do_rewind && cf == 196 {
             state.rewind_active = false;
             state.sfx_mask |= SFX_TIME_RESUME;
             for (_ent, _tf, mut eb, _) in e_bullets.iter_mut() {
