@@ -687,19 +687,19 @@ pub fn fixed_simulation_step(
         || state.pointer_active;
 
     if want_shoot && state.shot_cd == 0 && state.deathbomb_timer == 0 {
-        state.shot_cd = 5;
+        state.shot_cd = 4;
         state.sfx_mask |= SFX_SHOT;
         if state.focus {
-            // Focused high-DPS needles
+            // Focused high-DPS needles (~660 DPS -> ~2x faster spell clear)
             for (ox, oy, vx, dmg) in [
-                (-8.0, 14.0, 0.0, 8.8),
-                (8.0, 14.0, 0.0, 8.8),
-                (-17.0, 8.0, 16.0, 4.6),
-                (17.0, 8.0, -16.0, 4.6),
+                (-8.0, 14.0, 0.0, 14.5),
+                (8.0, 14.0, 0.0, 14.5),
+                (-17.0, 8.0, 16.0, 7.5),
+                (17.0, 8.0, -16.0, 7.5),
             ] {
                 commands.spawn((
                     PlayerBullet {
-                        vel: Vec2::new(vx, 860.0),
+                        vel: Vec2::new(vx, 900.0),
                         dmg,
                         homing: false,
                     },
@@ -709,12 +709,12 @@ pub fn fixed_simulation_step(
                 ));
             }
         } else {
-            // Unfocused wide + homing amulets
+            // Unfocused wide + homing amulets (~540 DPS)
             for (ox, oy, vx, dmg, homing) in [
-                (-9.0, 14.0, -24.0, 6.2, false),
-                (9.0, 14.0, 24.0, 6.2, false),
-                (-19.0, 6.0, -120.0, 4.8, true),
-                (19.0, 6.0, 120.0, 4.8, true),
+                (-9.0, 14.0, -24.0, 10.2, false),
+                (9.0, 14.0, 24.0, 10.2, false),
+                (-19.0, 6.0, -120.0, 7.8, true),
+                (19.0, 6.0, 120.0, 7.8, true),
             ] {
                 commands.spawn((
                     PlayerBullet {
