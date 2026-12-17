@@ -226,33 +226,6 @@
     color: var(--mint);
   }
   #hud-bonus.failed { color: #a58da8; }
-  #phase-pill {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 3px 12px;
-    border-radius: 999px;
-    font-family: ui-monospace, monospace;
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-    z-index: 5;
-  }
-  #phase-pill.freeze {
-    opacity: 1;
-    background: rgba(88, 122, 230, 0.72);
-    border: 1px solid #a8c7ff;
-    color: #eef5ff;
-  }
-  #phase-pill.rewind {
-    opacity: 1;
-    background: rgba(224, 146, 38, 0.78);
-    border: 1px solid #ffe08a;
-    color: #fff8e2;
-  }
   /* Overlays */
   .stage-overlay {
     position: absolute;
@@ -429,8 +402,6 @@
         <span id="hud-bonus">BONUS 1,000,000</span>
       </div>
     </div>
-
-    <div id="phase-pill">TIME STOP</div>
 
     <div id="loading-overlay" class="stage-overlay">
       <div class="ov-kicker">BEVY 0.20 · WEBGPU / WEBGL2 WASM</div>
@@ -653,7 +624,6 @@
   const spellListEl = document.getElementById('spell-list');
   const remixNotesEl = document.getElementById('remix-notes');
   const resultOverlay = document.getElementById('result-overlay');
-  const phasePill = document.getElementById('phase-pill');
 
   function statKey(spellId, diff) {
     return `s${spellId}_d${diff}`;
@@ -715,22 +685,6 @@
     const afBtn = document.getElementById('btn-autofire');
     afBtn.textContent = `[C] 自动射击: ${s.autofire ? '开' : '关'}`;
     afBtn.classList.toggle('on', s.autofire);
-
-    if (s.timeFrozen) {
-      phasePill.textContent = '✦ THE WORLD · TIME STOP ✦';
-      phasePill.className = 'freeze';
-    } else if (s.rewindActive) {
-      phasePill.textContent = s.spellId === 4
-        ? '★ PENTAGRAM TRANSIT · 五芒星仪 ★'
-        : s.spellId === 3
-          ? '✿ WITHER & REFLOWER · 双华轮回 ✿'
-          : s.spellId === 2
-            ? '◎ EYE OF THE STORM · SHIFTING ◎'
-            : '⟲ CHRONO-SHEAR · REWIND ⟲';
-      phasePill.className = 'rewind';
-    } else {
-      phasePill.className = '';
-    }
 
     // Detect transition into Captured (1) or Failed (2)
     if (s.status !== 0 && lastStatus === 0) {
