@@ -88,6 +88,8 @@
     gap: 8px;
     overflow-y: auto;
     max-height: 460px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(242, 201, 125, 0.4) transparent;
   }
   .spell-item {
     text-align: left;
@@ -438,8 +440,9 @@
       <div class="mini-grid">
         <button class="mini-btn on" id="btn-autofire">[C] 自动射击: 开</button>
         <button class="mini-btn on" id="btn-sound">[M] 音效: 开</button>
+        <button class="mini-btn" id="btn-bgm">[B] BGM: 关</button>
         <button class="mini-btn" id="btn-restart">[R] 瞬间重开</button>
-        <button class="mini-btn" id="btn-pause">[P] 暂停</button>
+        <button class="mini-btn" id="btn-pause" style="grid-column: 1 / -1;">[P] 暂停</button>
       </div>
     </div>
 
@@ -450,7 +453,7 @@
         <div><span>射击 / 自动</span><kbd>Z / C</kbd></div>
         <div><span>灵击 Bomb (0.2s 决死)</span><kbd>X / K</kbd></div>
         <div><span>零延迟重开本卡</span><kbd>R</kbd></div>
-        <div><span>暂停 / 静音</span><kbd>P / M</kbd></div>
+        <div><span>暂停 / 音效 / BGM</span><kbd>P / M / B</kbd></div>
       </div>
       <div style="height:8px;"></div>
       <div class="engine-foot">BEVY 0.20.1 · 60Hz FIXED · HDR BLOOM</div>
@@ -577,17 +580,23 @@
   let currentSpellId = SPELLS[0].id;
   let currentDiff = 1; // Hard default (classic EoSD The World difficulty!)
   let soundOn = true;
+  let bgmOn = false;
   let wasmReady = false;
   let lastStatus = 0;
 
   // =========================================================================
-  // Crisp Web Audio SFX Engine driven by Bevy WASM sfx bitmask
+  // Crisp Web Audio SFX + Optional Original Touhou BGM Synth (164 BPM F#m)
+  // "刻桜の魔導書 ~ Grimoire of the Clockwork Cherry"
   // =========================================================================
   let audioCtx = null;
+  let bgmMaster = null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let bgmNextTime = 0;
+  let noiseBuf = null;
   let lastShotAt = 0, lastHitAt = 0, lastGrazeAt = 0;
 
-  function ensureAudio() {
-    if (!soundOn) return null;
+  function ensureAudioCtx() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -595,6 +604,181 @@
     }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
+  }
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    return ensureAudioCtx();
+  }
+
+  function midiHz(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function getNoiseBuf(ctx) {
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.14), ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+
+  const BGM_STEP_SEC = 60 / 164 / 4; // 16th-note at 164 BPM
+  // 16-bar progression: 8 bars Section A + 8 bars Climax Sabi (F# minor)
+  const BGM_CHORDS = [
+    [42, [66, 69, 73, 78]], [38, [62, 66, 69, 74]], [40, [64, 68, 71, 76]], [45, [69, 73, 76, 81]],
+    [47, [71, 74, 78, 83]], [42, [66, 69, 73, 78]], [44, [68, 71, 74, 78]], [37, [61, 65, 68, 71]],
+    [38, [62, 66, 69, 74]], [40, [64, 68, 71, 76]], [37, [61, 64, 68, 73]], [42, [66, 69, 73, 78]],
+    [47, [71, 74, 78, 83]], [40, [64, 68, 71, 76]], [37, [61, 65, 68, 71]], [42, [66, 69, 73, 78]],
+  ];
+  const BGM_ARP_PAT = [0, 1, 2, 3, 2, 1, 2, 3, 0, 2, 1, 3, 2, 1, 3, 2];
+  // Sparse step-indexed ZUNpet melody: step -> [midi, durSteps, harmMidi?]
+  const BGM_MEL = {
+    0:[81,3], 3:[80,3], 6:[78,2], 8:[73,2], 10:[78,2], 12:[80,2], 14:[81,2],
+    16:[83,4], 20:[81,2], 22:[78,2], 24:[81,6], 30:[78,2],
+    32:[80,3], 35:[78,3], 38:[76,2], 40:[71,2], 42:[76,2], 44:[78,2], 46:[80,2],
+    48:[81,6], 54:[83,2], 56:[85,4], 60:[81,4],
+    64:[83,3], 67:[81,3], 70:[78,2], 72:[74,2], 74:[78,2], 76:[83,4],
+    80:[81,4], 84:[80,2], 86:[78,2], 88:[73,6], 94:[78,2],
+    96:[80,3], 99:[81,3], 102:[83,2], 104:[74,4], 108:[83,4],
+    112:[80,6], 118:[77,2], 120:[73,4], 124:[77,2], 126:[80,2],
+    // Climax Sabi (bars 8..15) with warm 3rd/6th brass harmony
+    128:[85,3,81], 131:[86,3,81], 134:[81,2,78], 136:[78,4,74], 140:[81,2], 142:[86,2],
+    144:[88,6,83], 150:[86,2,81], 152:[85,4,80], 156:[83,4,80],
+    160:[85,3,80], 163:[83,3,80], 166:[80,2,76], 168:[76,4,73], 172:[80,2], 174:[85,2],
+    176:[81,6,78], 182:[80,2,76], 184:[78,4,73], 188:[81,2], 190:[85,2],
+    192:[86,3,83], 195:[85,3,83], 198:[83,2,78], 200:[78,4,74], 204:[83,2], 206:[86,2],
+    208:[88,4,83], 212:[90,2,85], 214:[88,2,83], 216:[86,4,80], 220:[83,4,80],
+    224:[85,4,80], 228:[83,2], 230:[81,2], 232:[80,4,77], 236:[77,4,73],
+    240:[78,12,73], 252:[80,2], 254:[81,2],
+  };
+
+  function scheduleBgmStep(ctx, step, t) {
+    const bar = Math.floor(step / 16) % 16;
+    const sub = step % 16;
+    const [bassM, arp] = BGM_CHORDS[bar];
+
+    // 1. Clockwork Harpsichord 16th arp
+    const hOsc = ctx.createOscillator();
+    const hG = ctx.createGain();
+    hOsc.type = 'triangle';
+    hOsc.frequency.setValueAtTime(midiHz(arp[BGM_ARP_PAT[sub]]), t);
+    hG.gain.setValueAtTime(0.0001, t);
+    hG.gain.linearRampToValueAtTime(sub % 4 === 0 ? 0.11 : 0.065, t + 0.006);
+    hG.gain.exponentialRampToValueAtTime(0.0001, t + BGM_STEP_SEC * 1.15);
+    hOsc.connect(hG);
+    hG.connect(bgmMaster);
+    hOsc.start(t);
+    hOsc.stop(t + BGM_STEP_SEC * 1.25);
+
+    // 2. Galloping octave bass on 8ths
+    if (sub % 2 === 0) {
+      const bOsc = ctx.createOscillator();
+      const bG = ctx.createGain();
+      bOsc.type = 'sawtooth';
+      const bp = sub % 4 === 0 ? bassM : bassM + 12;
+      bOsc.frequency.setValueAtTime(midiHz(bp), t);
+      const bF = ctx.createBiquadFilter();
+      bF.type = 'lowpass';
+      bF.frequency.setValueAtTime(420, t);
+      bG.gain.setValueAtTime(0.0001, t);
+      bG.gain.linearRampToValueAtTime(sub % 4 === 0 ? 0.22 : 0.14, t + 0.008);
+      bG.gain.exponentialRampToValueAtTime(0.0001, t + BGM_STEP_SEC * 1.85);
+      bOsc.connect(bF);
+      bF.connect(bG);
+      bG.connect(bgmMaster);
+      bOsc.start(t);
+      bOsc.stop(t + BGM_STEP_SEC * 1.95);
+    }
+
+    // 3. ZUNpet Lead + Harmony (filtered detuned sawtooth)
+    const mel = BGM_MEL[step % 256];
+    if (mel) {
+      const dur = mel[1] * BGM_STEP_SEC * 0.94;
+      const playBrass = (midi, vol) => {
+        const o = ctx.createOscillator();
+        const f = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(midiHz(midi) * 0.992, t);
+        o.frequency.linearRampToValueAtTime(midiHz(midi), t + 0.028);
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(2800, t);
+        f.frequency.exponentialRampToValueAtTime(1450, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.022);
+        g.gain.setValueAtTime(vol * 0.82, t + Math.max(0.03, dur * 0.78));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.02);
+        o.connect(f);
+        f.connect(g);
+        g.connect(bgmMaster);
+        o.start(t);
+        o.stop(t + dur + 0.04);
+      };
+      playBrass(mel[0], 0.16);
+      if (mel[2]) playBrass(mel[2], 0.09);
+    }
+
+    // 4. Crisp Kick (beats 0, 1, 2, 2.5, 3) & Snare (beats 1, 3)
+    if (sub === 0 || sub === 4 || sub === 8 || sub === 10 || sub === 12) {
+      const kO = ctx.createOscillator();
+      const kG = ctx.createGain();
+      kO.type = 'sine';
+      kO.frequency.setValueAtTime(138, t);
+      kO.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+      kG.gain.setValueAtTime(0.28, t);
+      kG.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      kO.connect(kG);
+      kG.connect(bgmMaster);
+      kO.start(t);
+      kO.stop(t + 0.12);
+    }
+    if (sub === 4 || sub === 12) {
+      const sSrc = ctx.createBufferSource();
+      sSrc.buffer = getNoiseBuf(ctx);
+      const sF = ctx.createBiquadFilter();
+      sF.type = 'highpass';
+      sF.frequency.setValueAtTime(1350, t);
+      const sG = ctx.createGain();
+      sG.gain.setValueAtTime(0.14, t);
+      sG.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+      sSrc.connect(sF);
+      sF.connect(sG);
+      sG.connect(bgmMaster);
+      sSrc.start(t);
+    }
+  }
+
+  function toggleBgm() {
+    bgmOn = !bgmOn;
+    const b = document.getElementById('btn-bgm');
+    b.textContent = `[B] BGM: ${bgmOn ? '开' : '关'}`;
+    b.classList.toggle('on', bgmOn);
+    if (bgmOn) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (!bgmMaster) {
+        bgmMaster = ctx.createGain();
+        bgmMaster.connect(ctx.destination);
+      }
+      bgmMaster.gain.cancelScheduledValues(ctx.currentTime);
+      bgmMaster.gain.setValueAtTime(0.22, ctx.currentTime);
+      bgmNextTime = ctx.currentTime + 0.05;
+      if (!bgmTimer) {
+        bgmTimer = setInterval(() => {
+          if (!bgmOn || !audioCtx || document.hidden) return;
+          while (bgmNextTime < audioCtx.currentTime + 0.16) {
+            scheduleBgmStep(audioCtx, bgmStep, bgmNextTime);
+            bgmNextTime += BGM_STEP_SEC;
+            bgmStep = (bgmStep + 1) % 256;
+          }
+        }, 45);
+      }
+    } else if (bgmMaster && audioCtx) {
+      bgmMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+      bgmMaster.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+    }
   }
 
   function tone(freq, endFreq, type, dur, vol, delay = 0) {
@@ -791,6 +975,7 @@
     b.textContent = `[M] 音效: ${soundOn ? '开' : '关'}`;
     b.classList.toggle('on', soundOn);
   });
+  document.getElementById('btn-bgm').addEventListener('click', toggleBgm);
 
   window.addEventListener('keydown', (e) => {
     ensureAudio();
@@ -802,6 +987,9 @@
       const b = document.getElementById('btn-sound');
       b.textContent = `[M] 音效: ${soundOn ? '开' : '关'}`;
       b.classList.toggle('on', soundOn);
+    }
+    if (e.code === 'KeyB' && !e.repeat) {
+      toggleBgm();
     }
   });
 

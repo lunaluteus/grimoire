@@ -7,13 +7,18 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 ## Design Principles
 
 - **Single Spell Card Practice Only**: Focused, clean, zero-latency retry (`R`), per-difficulty capture tracking, and deterministic 60Hz ECS simulation with WebGL2 HDR Bloom.
-- **LuaSTG Weekly Style Remixes**: Each entry takes a specific, named original Touhou Spell Card (from 红妖永风地星绀 — EoSD / PCB / IN / MoF / SA / UFO / LoLK), verifies its real in-game visual & mechanical DNA first, and builds a creative remix around it.
-- **Chronological Archive**: Entries are ordered by release date.
+- **LuaSTG Weekly Style Remixes**: Each entry adapts a specific named original Touhou Spell Card across **红·妖·永·风·地·星·绀** (EoSD / PCB / IN / MoF / SA / UFO / LoLK), verifying real sequential in-game screenshots and exact mechanics before designing its creative twist.
+- **Chronological Archive**: Entries are ordered by release date (newest first).
 
 ## Spell Card Index
 
 | # | Release Date | Remix Title | Original Reference |
 |---|--------------|-------------|--------------------|
+| `#08` | `2026-12-17` | 纯符「纯粹弹幕地狱·棱镜 ~ Purely Bullet Hell · Prism」 | 《东方绀珠传》Stage 6 终符 · 纯狐 · 純符「ピュアリーバレットヘル」 |
+| `#07` | `2026-12-17` | 大魔法「魔神复诵·圣堂回响 ~ Cathedral Recitation」 | 《东方星莲船》Stage 6 · 圣白莲 · 大魔法「魔神復誦」 |
+| `#06` | `2026-12-17` | 核热「地底潮汐太阳 ~ Tidal Subterranean Sun」 | 《东方地灵殿》Stage 6 终符 · 灵乌路空 · 「サブタレイニアンサン」 |
+| `#05` | `2026-12-17` | 散符「月蚀双瞳 ~ Eclipse of the Invisible Moon」 | 《东方永夜抄》Stage 5 · 铃仙 · 散符「真実の月(インビジブルフルムーン)」 |
+| `#04` | `2026-12-17` | 秘术「一子相传之星仪 ~ Pentagram Transit」 | 《东方风神录》Stage 5 · 东风谷早苗 · 秘術「一子相伝の弾幕」 |
 | `#03` | `2026-12-17` | 幽蝶「反魂蝶 -双华轮回- ~ Reflowering Cycle」 | 《东方妖妖梦》Stage 6 终符 · 西行寺幽幽子 · 「反魂蝶 -八分咲-」 |
 | `#02` | `2026-12-17` | 奇术「无尽温顺的时钟眼 ~ Eternal Meek · Eye of the Storm」 | 《东方红魔乡》Stage 6 道中 · 十六夜咲夜 · 奇术「エターナルミーク」 |
 | `#01` | `2026-12-17` | 时镜「双刻之界 ~ The Dual World」 | 《东方红魔乡》Stage 5 · 十六夜咲夜 · 幻世「ザ・ワールド」 |
@@ -23,7 +28,8 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 - `↑↓←→` / `WASD` (or pointer/touch drag): Move
 - `Shift`: Focus (slow movement, hitbox & concentrated needles)
 - `Z` / `J` / `Space` (`C` toggles Auto-Fire): Shoot
-- `X` / `K`: Spell Bomb (`0.2s` deathbomb grace window)
+- `X` / `K`: Spell Bomb (`0.22s` / 13-frame deathbomb grace window)
 - `R`: Instant Retry
 - `P` / `Esc`: Pause
-- `M`: Mute SFX
+- `M`: Toggle SFX
+- `B`: Toggle original Web Audio BGM (*刻桜の魔導書 ~ Grimoire of the Clockwork Cherry*)
