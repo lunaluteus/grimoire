@@ -31,6 +31,8 @@ pub struct DanmakuAssets {
     pub rice_blue: Handle<Mesh>,
     pub pellet_red: Handle<Mesh>,
     pub pellet_cyan: Handle<Mesh>,
+    pub pill_red: Handle<Mesh>,
+    pub pill_blue: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
@@ -44,6 +46,7 @@ pub struct DanmakuAssets {
     pub boss_sakuya: Handle<Mesh>,
     pub boss_yuyuko: Handle<Mesh>,
     pub boss_sanae: Handle<Mesh>,
+    pub boss_reisen: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     #[allow(dead_code)]
@@ -51,6 +54,7 @@ pub struct DanmakuAssets {
 
     // Effects & Stage Backdrop
     pub clockface: Handle<Mesh>,
+    pub lunatic_moon: Handle<Mesh>,
     pub clock_hand_hour: Handle<Mesh>,
     pub clock_hand_min: Handle<Mesh>,
     pub shockwave_ring: Handle<Mesh>,
@@ -375,6 +379,64 @@ fn make_boss_sanae_mesh() -> Mesh {
     b.build()
 }
 
+/// Classic Imperishable Night elongated bullet-pill pointing along +X (赤弾丸弾 / 青弾丸弾).
+fn make_pill_mesh(rim: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Colored outer casing + rounded nose
+    b.push_quad([-7.2, -3.9], [3.5, -3.9], [3.5, 3.9], [-7.2, 3.9], rim);
+    b.push_tri([3.5, -3.9], [9.4, 0.0], [3.5, 3.9], rim);
+    // Blazing white bullet core
+    let core = [3.1, 3.1, 3.2, 1.0];
+    b.push_quad([-5.4, -2.2], [3.0, -2.2], [3.0, 2.2], [-5.4, 2.2], core);
+    b.push_tri([3.0, -2.2], [7.2, 0.0], [3.0, 2.2], core);
+    b.build()
+}
+
+/// Reisen Udongein Inaba silhouette: lavender-silver hair, tall rabbit ears, blazer & crimson skirt glow.
+fn make_boss_reisen_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Lunar violet-crimson mist aura
+    b.push_disc(0.0, 0.0, 34.0, 28, [1.55, 0.45, 1.85, 0.58], [0.85, 0.14, 0.65, 0.0]);
+    // Dark blazer & crimson skirt
+    b.push_tri([0.0, 10.0], [-16.0, -19.0], [16.0, -19.0], [1.25, 0.18, 0.34, 1.0]);
+    b.push_tri([0.0, 14.0], [-11.0, -4.0], [11.0, -4.0], [0.16, 0.14, 0.24, 1.0]);
+    // Lavender-silver hair
+    b.push_disc(0.0, 13.0, 8.0, 18, [1.55, 1.35, 1.95, 1.0], [1.1, 0.85, 1.55, 1.0]);
+    // Tall iconic rabbit ears!
+    for s in [-1.0_f32, 1.0_f32] {
+        b.push_tri([s * 2.5, 18.0], [s * 9.5, 34.0], [s * 6.5, 18.0], [2.2, 2.1, 2.3, 1.0]);
+        b.push_tri([s * 3.8, 19.5], [s * 8.4, 31.0], [s * 5.8, 19.5], [2.4, 0.38, 0.55, 1.0]);
+    }
+    b.build()
+}
+
+/// Giant eerie Full Moon + twin blazing crimson Lunatic Red Eyes backdrop (IN Stage 5 homage).
+fn make_lunatic_moon_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Outer blood-moon ring & hazy full moon disc
+    b.push_disc(0.0, -24.0, 225.0, 64, [0.42, 0.16, 0.32, 0.58], [0.16, 0.04, 0.12, 0.05]);
+    b.push_ring(196.0, 206.0, 64, [1.15, 0.22, 0.38, 0.55]);
+    b.push_disc(0.0, -24.0, 155.0, 56, [0.58, 0.32, 0.52, 0.48], [0.35, 0.12, 0.28, 0.28]);
+    // Twin blazing crimson Lunatic Red Eyes (left & right!)
+    for s in [-1.0_f32, 1.0_f32] {
+        let cx = s * 78.0;
+        let cy = -28.0;
+        // Soft red glow around each eye
+        b.push_disc(cx, cy, 46.0, 28, [1.85, 0.12, 0.22, 0.65], [1.1, 0.04, 0.12, 0.0]);
+        // Iconic slanted cat/rabbit-iris almond silhouette
+        b.push_quad(
+            [cx - 32.0, cy - 12.0],
+            [cx + 32.0, cy - 12.0],
+            [cx + 22.0, cy + 16.0],
+            [cx - 22.0, cy + 16.0],
+            [2.4, 0.16, 0.24, 0.92],
+        );
+        // Specular glint inside each crimson eye
+        b.push_disc(cx - 8.0, cy + 6.0, 5.5, 12, [3.0, 2.6, 2.7, 0.92], [2.4, 0.8, 1.0, 0.0]);
+    }
+    b.build()
+}
+
 /// Unit-length laser mesh along +X ([0..1] in X, [-0.5..0.5] in Y).
 /// Scale X = beam length, Scale Y = beam thickness (2.0 for telegraph, 16.0 for active beam).
 fn make_laser_mesh(edge_col: [f32; 4]) -> Mesh {
@@ -480,6 +542,8 @@ pub fn init_assets(
         rice_blue: meshes.add(make_rice_mesh([0.28, 0.56, 3.0, 1.0])),
         pellet_red: meshes.add(make_pellet_mesh([2.9, 0.42, 0.62, 1.0])),
         pellet_cyan: meshes.add(make_pellet_mesh([0.55, 2.15, 3.0, 1.0])),
+        pill_red: meshes.add(make_pill_mesh([3.0, 0.26, 0.38, 1.0])),
+        pill_blue: meshes.add(make_pill_mesh([0.28, 0.55, 3.0, 1.0])),
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
@@ -492,11 +556,13 @@ pub fn init_assets(
         boss_sakuya: meshes.add(make_boss_sakuya_mesh()),
         boss_yuyuko: meshes.add(make_boss_yuyuko_mesh()),
         boss_sanae: meshes.add(make_boss_sanae_mesh()),
+        boss_reisen: meshes.add(make_boss_reisen_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         boss_hp_ring_unit: meshes.add(Annulus::new(38.0, 41.5)),
 
         clockface: meshes.add(make_clockface_mesh()),
+        lunatic_moon: meshes.add(make_lunatic_moon_mesh()),
         clock_hand_hour: meshes.add(make_clock_hand(122.0, 5.2, [0.06, 0.03, 0.05, 0.88])),
         clock_hand_min: meshes.add(make_clock_hand(185.0, 3.4, [0.09, 0.04, 0.06, 0.90])),
         shockwave_ring: meshes.add({

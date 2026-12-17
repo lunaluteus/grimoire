@@ -193,6 +193,7 @@ pub fn step(
                     age: 0,
                     tag: 3,
                     frozen: true,
+                    intangible: false,
                     rewound: false,
                     rewind_vel: Vec2::ZERO,
                 },

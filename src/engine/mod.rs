@@ -79,6 +79,8 @@ pub enum BulletKind {
     RiceBlue,
     PelletRed,
     PelletCyan,
+    PillRed,
+    PillBlue,
 }
 
 impl BulletKind {
@@ -99,6 +101,8 @@ impl BulletKind {
             Self::RiceBlue => assets.rice_blue.clone(),
             Self::PelletRed => assets.pellet_red.clone(),
             Self::PelletCyan => assets.pellet_cyan.clone(),
+            Self::PillRed => assets.pill_red.clone(),
+            Self::PillBlue => assets.pill_blue.clone(),
         }
     }
 
@@ -112,6 +116,8 @@ impl BulletKind {
                 | Self::ButterflyPurple
                 | Self::ButterflyRed
                 | Self::RiceBlue
+                | Self::PillRed
+                | Self::PillBlue
         )
     }
 
@@ -125,6 +131,7 @@ impl BulletKind {
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed => 10.5,
             Self::RiceBlue | Self::PelletRed | Self::PelletCyan => 2.8,
+            Self::PillRed | Self::PillBlue => 3.0,
         }
     }
 }
@@ -195,16 +202,16 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 4,
+            spell_id: 5,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
             autofire: true,
             frame: 0,
-            timer: 46.0,
-            max_time: 46.0,
-            boss_hp: 4200.0,
-            boss_max_hp: 4200.0,
+            timer: 48.0,
+            max_time: 48.0,
+            boss_hp: 4400.0,
+            boss_max_hp: 4400.0,
             is_survival: false,
             graze: 0,
             score: 0,
@@ -284,6 +291,7 @@ pub struct EnemyBullet {
     pub age: u32,
     pub tag: u8, // Spell-specific behavior tag (e.g., 1 = fireball -> green knife, 2 = blue stream, 3 = red aimed)
     pub frozen: bool,
+    pub intangible: bool,
     pub rewound: bool,
     pub rewind_vel: Vec2,
 }
@@ -509,6 +517,7 @@ pub fn spawn_split_bullet(
             age: 0,
             tag,
             frozen: false,
+            intangible: false,
             rewound: false,
             rewind_vel: final_vel,
         },
@@ -545,6 +554,7 @@ pub fn spawn_staged_bullet(
             age: 0,
             tag,
             frozen: false,
+            intangible: false,
             rewound: false,
             rewind_vel: final_vel,
         },
@@ -580,6 +590,7 @@ pub fn spawn_enemy_bullet(
             age: 0,
             tag,
             frozen: false,
+            intangible: false,
             rewound: false,
             rewind_vel: Vec2::ZERO,
         },
@@ -646,7 +657,8 @@ pub fn reset_spell_if_needed(
     assets: Res<DanmakuAssets>,
     mut player_q: Query<&mut Transform, (With<Player>, Without<Boss>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>)>,
     mut boss_q: Query<(&mut Transform, &mut Mesh2d), (With<Boss>, Without<Player>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>)>,
-    mut clock_q: Query<&mut Transform, (Or<(With<ClockDial>, With<ClockHandHour>, With<ClockHandMin>)>, Without<Player>, Without<Boss>)>,
+    mut dial_q: Query<(&mut Transform, &mut Mesh2d), (With<ClockDial>, Without<Player>, Without<Boss>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    mut hands_q: Query<&mut Transform, (Or<(With<ClockHandHour>, With<ClockHandMin>)>, Without<Player>, Without<Boss>, Without<ClockDial>)>,
     e_bullets: Query<Entity, With<EnemyBullet>>,
     p_bullets: Query<Entity, With<PlayerBullet>>,
     bombs: Query<Entity, With<BombOrb>>,
@@ -714,15 +726,27 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(0.0, 165.0, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            5 => assets.boss_reisen.clone(),
             4 => assets.boss_sanae.clone(),
             3 => assets.boss_yuyuko.clone(),
             _ => assets.boss_sakuya.clone(),
         });
     }
-    // Show giant crimson clockface for Sakuya cards (#01/#02), hide for Yuyuko (#03) & Sanae (#04)
-    let clock_scale = if state.spell_id >= 3 { 0.0 } else { 1.0 };
-    for mut ctf in clock_q.iter_mut() {
-        ctf.scale = Vec3::splat(clock_scale);
+    // Backdrop swap: Sakuya (#01/#02) uses crimson clockface + hands; Reisen (#05) uses Lunatic Full Moon!
+    if let Ok((mut dtf, mut dmesh)) = dial_q.single_mut() {
+        if state.spell_id == 5 {
+            *dmesh = Mesh2d(assets.lunatic_moon.clone());
+            dtf.scale = Vec3::ONE;
+        } else if state.spell_id <= 2 {
+            *dmesh = Mesh2d(assets.clockface.clone());
+            dtf.scale = Vec3::ONE;
+        } else {
+            dtf.scale = Vec3::ZERO;
+        }
+    }
+    let hand_scale = if state.spell_id <= 2 { 1.0 } else { 0.0 };
+    for mut htf in hands_q.iter_mut() {
+        htf.scale = Vec3::splat(hand_scale);
     }
     spawn_shockwave(&mut commands, &assets, Vec2::new(0.0, 165.0), 300.0, 32);
 }
@@ -1084,6 +1108,10 @@ pub fn fixed_simulation_step(
             continue;
         }
 
+        if eb.intangible {
+            continue;
+        }
+
         let dist_sq = pos.distance_squared(ppos);
         let hit_r = eb.hitbox_r + player_hit_r;
         if dist_sq < hit_r * hit_r && state.invuln == 0 && state.deathbomb_timer == 0 {
@@ -1187,7 +1215,15 @@ pub fn sync_visuals_and_bridge(
         m.color = state.overlay_tint;
     }
     if let Some(mut m) = materials.get_mut(&assets.mat_tint_clock) {
-        m.color = if state.time_frozen {
+        m.color = if state.spell_id == 5 {
+            if state.time_frozen {
+                Color::srgba(1.75, 0.32, 0.44, 1.0)
+            } else if state.rewind_active {
+                Color::srgba(1.35, 0.55, 1.48, 0.96)
+            } else {
+                Color::srgba(0.62, 0.44, 0.72, 0.55)
+            }
+        } else if state.time_frozen {
             Color::srgba(0.62, 0.72, 1.05, 1.0)
         } else if state.rewind_active {
             Color::srgba(1.45, 0.92, 0.52, 1.0)
