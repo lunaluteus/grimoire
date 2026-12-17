@@ -949,7 +949,7 @@ pub fn sync_visuals_and_bridge(
                 0.0
             };
             vt.scale = Vec3::splat(vt.scale.x + (target_s - vt.scale.x) * 0.18);
-            vt.rotation = Quat::from_rotation_z(-state.frame as f32 * 0.12);
+            vt.rotation = Quat::from_rotation_z(-(state.frame as f32) * 0.12);
         }
     }
 
