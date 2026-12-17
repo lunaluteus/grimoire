@@ -24,6 +24,12 @@ pub struct DanmakuAssets {
     pub orb_violet: Handle<Mesh>,
     pub orb_cyan: Handle<Mesh>,
     pub star_gold: Handle<Mesh>,
+    pub butterfly_blue: Handle<Mesh>,
+    pub butterfly_purple: Handle<Mesh>,
+    pub butterfly_red: Handle<Mesh>,
+    pub laser_magenta: Handle<Mesh>,
+    pub laser_cyan: Handle<Mesh>,
+    pub familiar_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -32,6 +38,7 @@ pub struct DanmakuAssets {
     pub player_needle: Handle<Mesh>,
     pub player_amulet: Handle<Mesh>,
     pub boss_sakuya: Handle<Mesh>,
+    pub boss_yuyuko: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     #[allow(dead_code)]
@@ -286,6 +293,68 @@ fn make_hexagram_mesh() -> Mesh {
     b.build()
 }
 
+/// PCB-style winged butterfly bullet pointing along +X:
+/// translucent glowing wings + vivid saturated ring + blazing HDR white core.
+fn make_butterfly_mesh(rim: [f32; 4], wing: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Upper & lower forewings + hindwings (symmetric across X axis)
+    for s in [-1.0_f32, 1.0_f32] {
+        // Forewing
+        b.push_quad(
+            [1.0, 0.0],
+            [7.5, s * 8.8],
+            [-1.5, s * 10.5],
+            [-3.5, s * 1.5],
+            wing,
+        );
+        // Hindwing
+        b.push_tri(
+            [-1.5, s * 1.2],
+            [-4.0, s * 7.8],
+            [-8.8, s * 3.8],
+            wing,
+        );
+    }
+    // Colored central body ring
+    b.push_disc(0.0, 0.0, 6.2, 16, rim, rim);
+    // Blazing HDR white core
+    b.push_disc(0.0, 0.0, 3.6, 14, [3.1, 3.1, 3.2, 1.0], [2.4, 2.4, 2.7, 0.95]);
+    b.build()
+}
+
+/// Unit-length laser mesh along +X ([0..1] in X, [-0.5..0.5] in Y).
+/// Scale X = beam length, Scale Y = beam thickness (2.0 for telegraph, 16.0 for active beam).
+fn make_laser_mesh(edge_col: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    let core = [3.2, 3.2, 3.2, 1.0];
+    b.push_quad([0.0, -0.5], [1.0, -0.5], [1.0, 0.5], [0.0, 0.5], edge_col);
+    b.push_quad([0.0, -0.22], [1.0, -0.22], [1.0, 0.22], [0.0, 0.22], core);
+    b.build()
+}
+
+/// Glowing sakura-spirit familiar orb (PCB Hangonchou).
+fn make_familiar_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 18.0, 20, [2.1, 0.72, 1.45, 0.85], [1.2, 0.25, 0.85, 0.0]);
+    b.push_disc(0.0, 0.0, 8.5, 16, [3.0, 2.7, 3.0, 1.0], [2.2, 1.4, 2.0, 0.85]);
+    b.build()
+}
+
+/// Yuyuko silhouette suspended in pale sakura spirit glow (matching PCB Hangonchou screenshot).
+fn make_boss_yuyuko_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft luminous ghostly backdrop aura
+    b.push_disc(0.0, 0.0, 34.0, 28, [1.55, 1.25, 1.65, 0.65], [0.85, 0.22, 0.58, 0.0]);
+    // Dark silhouette kimono & sleeves
+    let sil = [0.12, 0.06, 0.16, 0.95];
+    b.push_tri([0.0, 16.0], [-19.0, -20.0], [19.0, -20.0], sil);
+    b.push_disc(0.0, 14.0, 7.5, 16, sil, sil);
+    // Iconic central pale cherry-blossom core halo in front of her
+    b.push_disc(0.0, 0.0, 14.0, 24, [2.6, 2.2, 2.4, 0.92], [1.9, 0.68, 0.95, 0.55]);
+    b.push_ring(4.5, 7.2, 20, [2.4, 0.32, 0.45, 0.95]);
+    b.build()
+}
+
 fn make_boss_sakuya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
     // Blue maid dress & white apron silhouette
@@ -351,6 +420,12 @@ pub fn init_assets(
         orb_violet: meshes.add(make_small_orb_mesh([1.75, 0.52, 2.9, 1.0])),
         orb_cyan: meshes.add(make_orb_mesh([0.4, 2.3, 2.9, 1.0])),
         star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
+        butterfly_blue: meshes.add(make_butterfly_mesh([0.32, 0.55, 3.0, 1.0], [0.55, 0.72, 1.65, 0.46])),
+        butterfly_purple: meshes.add(make_butterfly_mesh([1.85, 0.42, 2.9, 1.0], [1.15, 0.58, 1.75, 0.46])),
+        butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
+        laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
+        laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
+        familiar_orb: meshes.add(make_familiar_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -358,6 +433,7 @@ pub fn init_assets(
         player_needle: meshes.add(make_player_shot_mesh(2.6, 12.0, [2.1, 0.45, 0.72, 0.82])),
         player_amulet: meshes.add(make_player_shot_mesh(4.2, 9.0, [0.55, 1.9, 2.4, 0.76])),
         boss_sakuya: meshes.add(make_boss_sakuya_mesh()),
+        boss_yuyuko: meshes.add(make_boss_yuyuko_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         boss_hp_ring_unit: meshes.add(Annulus::new(38.0, 41.5)),

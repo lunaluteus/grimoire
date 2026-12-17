@@ -1,5 +1,6 @@
 pub mod s01_dual_world;
 pub mod s02_eternal_meek;
+pub mod s03_hangonchou;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -9,19 +10,28 @@ pub struct SpellMeta {
     pub base_hp: f32,
     pub time_limit: f32,
     pub base_bonus: u64,
+    pub is_survival: bool,
 }
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        3 => SpellMeta {
+            base_hp: 1.0, // Timeout survival card (invulnerable Boss)
+            time_limit: 36.0,
+            base_bonus: 3_000_000,
+            is_survival: true,
+        },
         2 => SpellMeta {
             base_hp: 3600.0,
             time_limit: 38.0,
             base_bonus: 1_200_000,
+            is_survival: false,
         },
         _ => SpellMeta {
             base_hp: 4600.0,
             time_limit: 52.0,
             base_bonus: 1_000_000,
+            is_survival: false,
         },
     }
 }
@@ -38,6 +48,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        3 => s03_hangonchou::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         2 => s02_eternal_meek::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         _ => s01_dual_world::step(commands, state, assets, player_pos, boss_pos, e_bullets),
     }

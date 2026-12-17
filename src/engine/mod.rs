@@ -72,6 +72,9 @@ pub enum BulletKind {
     OrbViolet,
     OrbCyan,
     StarGold,
+    ButterflyBlue,
+    ButterflyPurple,
+    ButterflyRed,
 }
 
 impl BulletKind {
@@ -85,11 +88,22 @@ impl BulletKind {
             Self::OrbViolet => assets.orb_violet.clone(),
             Self::OrbCyan => assets.orb_cyan.clone(),
             Self::StarGold => assets.star_gold.clone(),
+            Self::ButterflyBlue => assets.butterfly_blue.clone(),
+            Self::ButterflyPurple => assets.butterfly_purple.clone(),
+            Self::ButterflyRed => assets.butterfly_red.clone(),
         }
     }
 
     pub fn directional(self) -> bool {
-        matches!(self, Self::KnifeBlue | Self::KnifeGreen | Self::KnifeRed)
+        matches!(
+            self,
+            Self::KnifeBlue
+                | Self::KnifeGreen
+                | Self::KnifeRed
+                | Self::ButterflyBlue
+                | Self::ButterflyPurple
+                | Self::ButterflyRed
+        )
     }
 
     pub fn hitbox_radius(self) -> f32 {
@@ -99,6 +113,7 @@ impl BulletKind {
             Self::OrbBlue | Self::OrbViolet => 3.3,
             Self::OrbCyan => 3.8,
             Self::StarGold => 3.5,
+            Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
         }
     }
 }
@@ -138,6 +153,7 @@ pub struct PracticeState {
     pub max_time: f32,
     pub boss_hp: f32,
     pub boss_max_hp: f32,
+    pub is_survival: bool,
     pub graze: u32,
     pub score: u64,
     pub bonus: u64,
@@ -167,16 +183,17 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 2,
+            spell_id: 3,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
             autofire: true,
             frame: 0,
-            timer: 50.0,
-            max_time: 50.0,
-            boss_hp: 4200.0,
-            boss_max_hp: 4200.0,
+            timer: 36.0,
+            max_time: 36.0,
+            boss_hp: 1.0,
+            boss_max_hp: 1.0,
+            is_survival: true,
             graze: 0,
             score: 0,
             bonus: 1_000_000,
@@ -278,6 +295,27 @@ pub struct Particle {
     pub vel: Vec2,
     pub age: u32,
     pub dur: u32,
+}
+
+#[derive(Component)]
+pub struct Familiar {
+    pub base_angle: f32,
+    pub radius: f32,
+    #[allow(dead_code)]
+    pub is_cyan: bool,
+}
+
+#[derive(Component)]
+pub struct LaserBeam {
+    pub origin: Vec2,
+    pub angle: f32,
+    pub length: f32,
+    pub half_width: f32,
+    pub age: u32,
+    pub telegraph_dur: u32,
+    pub active_dur: u32,
+    pub fade_dur: u32,
+    pub graze_cd: u32,
 }
 
 #[derive(Component)]
@@ -387,6 +425,43 @@ pub fn spawn_particles(
     }
 }
 
+pub fn spawn_laser(
+    commands: &mut Commands,
+    assets: &DanmakuAssets,
+    origin: Vec2,
+    angle: f32,
+    length: f32,
+    half_width: f32,
+    telegraph_dur: u32,
+    active_dur: u32,
+    fade_dur: u32,
+    is_cyan: bool,
+) {
+    let mesh = if is_cyan {
+        assets.laser_cyan.clone()
+    } else {
+        assets.laser_magenta.clone()
+    };
+    commands.spawn((
+        LaserBeam {
+            origin,
+            angle,
+            length,
+            half_width,
+            age: 0,
+            telegraph_dur,
+            active_dur,
+            fade_dur,
+            graze_cd: 0,
+        },
+        Mesh2d(mesh),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(origin.x, origin.y, 13.0)
+            .with_rotation(Quat::from_rotation_z(angle))
+            .with_scale(Vec3::new(length, 1.8, 1.0)),
+    ));
+}
+
 pub fn spawn_enemy_bullet(
     commands: &mut Commands,
     assets: &DanmakuAssets,
@@ -478,13 +553,16 @@ pub fn reset_spell_if_needed(
     mut commands: Commands,
     mut state: ResMut<PracticeState>,
     assets: Res<DanmakuAssets>,
-    mut player_q: Query<&mut Transform, (With<Player>, Without<Boss>)>,
-    mut boss_q: Query<&mut Transform, (With<Boss>, Without<Player>)>,
+    mut player_q: Query<&mut Transform, (With<Player>, Without<Boss>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    mut boss_q: Query<(&mut Transform, &mut Mesh2d), (With<Boss>, Without<Player>, Without<ClockDial>, Without<ClockHandHour>, Without<ClockHandMin>)>,
+    mut clock_q: Query<&mut Transform, (Or<(With<ClockDial>, With<ClockHandHour>, With<ClockHandMin>)>, Without<Player>, Without<Boss>)>,
     e_bullets: Query<Entity, With<EnemyBullet>>,
     p_bullets: Query<Entity, With<PlayerBullet>>,
     bombs: Query<Entity, With<BombOrb>>,
     waves: Query<Entity, With<Shockwave>>,
     parts: Query<Entity, With<Particle>>,
+    lasers: Query<Entity, With<LaserBeam>>,
+    familiars: Query<Entity, With<Familiar>>,
 ) {
     if !state.needs_reset {
         return;
@@ -496,12 +574,18 @@ pub fn reset_spell_if_needed(
         .chain(bombs.iter())
         .chain(waves.iter())
         .chain(parts.iter())
+        .chain(lasers.iter())
+        .chain(familiars.iter())
     {
         commands.entity(e).despawn();
     }
 
     let meta = spells::spell_meta(state.spell_id);
-    let hp = (meta.base_hp * state.difficulty.hp_scale()).round();
+    let hp = if meta.is_survival {
+        1.0
+    } else {
+        (meta.base_hp * state.difficulty.hp_scale()).round()
+    };
 
     state.status = RunStatus::Playing;
     state.paused = false;
@@ -510,6 +594,7 @@ pub fn reset_spell_if_needed(
     state.max_time = meta.time_limit;
     state.boss_hp = hp;
     state.boss_max_hp = hp;
+    state.is_survival = meta.is_survival;
     state.graze = 0;
     state.score = 0;
     state.bonus = meta.base_bonus;
@@ -534,8 +619,18 @@ pub fn reset_spell_if_needed(
     if let Ok(mut pt) = player_q.single_mut() {
         pt.translation = Vec3::new(0.0, -220.0, 10.0);
     }
-    if let Ok(mut bt) = boss_q.single_mut() {
+    if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(0.0, 165.0, 6.0);
+        *bmesh = Mesh2d(if state.spell_id == 3 {
+            assets.boss_yuyuko.clone()
+        } else {
+            assets.boss_sakuya.clone()
+        });
+    }
+    // Show giant crimson clockface for Sakuya cards (#01/#02), hide for Yuyuko (#03)
+    let clock_scale = if state.spell_id == 3 { 0.0 } else { 1.0 };
+    for mut ctf in clock_q.iter_mut() {
+        ctf.scale = Vec3::splat(clock_scale);
     }
     spawn_shockwave(&mut commands, &assets, Vec2::new(0.0, 165.0), 300.0, 32);
 }
@@ -738,14 +833,35 @@ pub fn fixed_simulation_step(
 
     if state.frame > 30 {
         state.timer -= DT;
-        if !state.bonus_failed {
+        if !state.bonus_failed && !state.is_survival {
             let decay = (1_000_000.0 * 0.65 / state.max_time) * DT;
             state.bonus = ((state.bonus as f32) - decay).max(250_000.0) as u64;
         }
         if state.timer <= 0.0 {
             state.timer = 0.0;
-            state.status = RunStatus::Failed;
-            state.bonus_failed = true;
+            if state.is_survival {
+                // Timeout survival card CAPTURED!
+                if !state.bonus_failed {
+                    state.score += state.bonus;
+                }
+                state.status = if state.bonus_failed {
+                    RunStatus::Failed
+                } else {
+                    RunStatus::Captured
+                };
+                state.sfx_mask |= SFX_CAPTURE;
+                state.screen_shake = 14.0;
+                state.overlay_tint = Color::srgba(1.0, 0.85, 0.95, 0.65);
+                spawn_shockwave(&mut commands, &assets, bpos, 380.0, 42);
+                spawn_particles(&mut commands, &assets, &mut state.rng, bpos, 42, 230.0, 44);
+                for (be, btf, _, _) in e_bullets.iter() {
+                    spawn_particles(&mut commands, &assets, &mut state.rng, btf.translation.truncate(), 2, 95.0, 18);
+                    commands.entity(be).despawn();
+                }
+            } else {
+                state.status = RunStatus::Failed;
+                state.bonus_failed = true;
+            }
             return;
         }
     }
@@ -771,7 +887,9 @@ pub fn fixed_simulation_step(
         tf.rotation = Quat::from_rotation_z(orb.age as f32 * 0.2);
 
         if opos.distance(bpos) < 115.0 {
-            state.boss_hp -= 2.4;
+            if !state.is_survival {
+                state.boss_hp -= 2.4;
+            }
             state.score += 30;
         }
         for (be, btf, _, _) in e_bullets.iter() {
@@ -803,7 +921,9 @@ pub fn fixed_simulation_step(
             continue;
         }
         if pos.distance(bpos) < 28.0 {
-            state.boss_hp -= pb.dmg;
+            if !state.is_survival {
+                state.boss_hp -= pb.dmg;
+            }
             state.score += 45;
             state.sfx_mask |= SFX_HIT;
             spawn_particles(&mut commands, &assets, &mut state.rng, pos, 1, 70.0, 10);
@@ -811,8 +931,8 @@ pub fn fixed_simulation_step(
         }
     }
 
-    // 9. Check Spell Card Capture!
-    if state.boss_hp <= 0.0 {
+    // 9. Check Spell Card Capture! (non-survival cards)
+    if !state.is_survival && state.boss_hp <= 0.0 {
         state.boss_hp = 0.0;
         if !state.bonus_failed {
             state.score += state.bonus;
@@ -1010,14 +1130,17 @@ pub fn sync_visuals_and_bridge(
     }
 
     // Emit HUD snapshot + one-shot SFX mask to JS shell
+    let hp_ratio = if state.is_survival {
+        (state.timer / state.max_time.max(1.0)).clamp(0.0, 1.0)
+    } else if state.boss_max_hp > 0.0 {
+        state.boss_hp / state.boss_max_hp
+    } else {
+        0.0
+    };
     let snap = HudSnapshot {
         spell_id: state.spell_id,
         difficulty: state.difficulty as u32,
-        hp_ratio: if state.boss_max_hp > 0.0 {
-            state.boss_hp / state.boss_max_hp
-        } else {
-            0.0
-        },
+        hp_ratio,
         timer: state.timer,
         max_time: state.max_time,
         graze: state.graze,
@@ -1036,4 +1159,89 @@ pub fn sync_visuals_and_bridge(
     };
     bridge::emit_hud_snapshot(&snap);
     state.sfx_mask = 0;
+}
+
+pub fn update_lasers_and_familiars(
+    mut commands: Commands,
+    mut state: ResMut<PracticeState>,
+    assets: Res<DanmakuAssets>,
+    player_q: Query<&Transform, (With<Player>, Without<Boss>, Without<LaserBeam>, Without<Familiar>)>,
+    boss_q: Query<&Transform, (With<Boss>, Without<Player>, Without<LaserBeam>, Without<Familiar>)>,
+    mut familiars: Query<(&mut Transform, &Familiar), (Without<Player>, Without<Boss>, Without<LaserBeam>)>,
+    mut lasers: Query<(Entity, &mut Transform, &mut LaserBeam), (Without<Player>, Without<Boss>, Without<Familiar>)>,
+) {
+    if state.paused {
+        return;
+    }
+
+    if state.status != RunStatus::Playing {
+        for (ent, _, _) in lasers.iter() {
+            commands.entity(ent).despawn();
+        }
+        return;
+    }
+
+    if let Ok(bt) = boss_q.single() {
+        let bpos = bt.translation.truncate();
+        for (mut ftf, fam) in familiars.iter_mut() {
+            let a = fam.base_angle + state.clock_angle_min;
+            ftf.translation.x = bpos.x + a.cos() * fam.radius;
+            ftf.translation.y = bpos.y + a.sin() * fam.radius;
+            ftf.rotation = Quat::from_rotation_z((state.frame as f32) * 0.08);
+        }
+    }
+
+    let Ok(pt) = player_q.single() else { return };
+    let ppos = pt.translation.truncate();
+
+    for (ent, mut tf, mut laser) in lasers.iter_mut() {
+        laser.age += 1;
+        if laser.graze_cd > 0 {
+            laser.graze_cd -= 1;
+        }
+        let total = laser.telegraph_dur + laser.active_dur + laser.fade_dur;
+        if laser.age >= total {
+            commands.entity(ent).despawn();
+            continue;
+        }
+
+        let width_scale = if laser.age < laser.telegraph_dur {
+            // Crisp thin warning line
+            1.6 + 0.6 * ((laser.age as f32) * 0.35).sin()
+        } else if laser.age < laser.telegraph_dur + laser.active_dur {
+            // Snaps open smoothly over first 6 frames
+            let open_f = ((laser.age - laser.telegraph_dur) as f32 / 6.0).min(1.0);
+            (laser.half_width * 2.0) * (0.25 + 0.75 * open_f)
+        } else {
+            let fade_t = (laser.age - laser.telegraph_dur - laser.active_dur) as f32
+                / (laser.fade_dur.max(1) as f32);
+            (laser.half_width * 2.0) * (1.0 - fade_t).max(0.0)
+        };
+        tf.scale = Vec3::new(laser.length, width_scale.max(0.2), 1.0);
+
+        // Collision & graze only while beam is fully active
+        let is_active =
+            laser.age >= laser.telegraph_dur + 4 && laser.age < laser.telegraph_dur + laser.active_dur;
+        if is_active {
+            let dir = Vec2::new(laser.angle.cos(), laser.angle.sin());
+            let proj = (ppos - laser.origin).dot(dir).clamp(0.0, laser.length);
+            let closest = laser.origin + dir * proj;
+            let dist = ppos.distance(closest);
+
+            let lethal_r = laser.half_width * 0.62 + 2.5;
+            if dist < lethal_r && state.invuln == 0 && state.deathbomb_timer == 0 {
+                state.deathbomb_timer = DEATHBOMB_FRAMES;
+                state.screen_shake = 9.0;
+                state.overlay_tint = Color::srgba(1.0, 0.22, 0.35, 0.45);
+                state.sfx_mask |= SFX_MISS;
+                spawn_shockwave(&mut commands, &assets, ppos, 110.0, 18);
+            } else if dist < laser.half_width + 20.0 && laser.graze_cd == 0 && state.deathbomb_timer == 0 {
+                laser.graze_cd = 6;
+                state.graze += 1;
+                state.score += 450;
+                state.sfx_mask |= SFX_GRAZE;
+                spawn_particles(&mut commands, &assets, &mut state.rng, closest, 2, 95.0, 12);
+            }
+        }
+    }
 }

@@ -502,6 +502,17 @@
   // =========================================================================
   const SPELLS = [
     {
+      id: 3,
+      issue: '#03',
+      date: '2026-12-17',
+      title: '幽蝶「反魂蝶 -双华轮回- ~ Reflowering Cycle」',
+      boss: '西行寺幽幽子 · Yuyuko Saigyouji',
+      originGame: '东方妖妖梦 (PCB) Stage 6 终符',
+      originSpell: '「反魂蝶 -八分咲-」（耐久符）',
+      notes:
+        '还原妖妖梦实机特征（幽幽子剪影与樱白光晕 + 环绕式神光球 + 细线预告转品红/青色直线激光 + 蓝紫径向蝶带与赤红斜交蝶网交替的 36s 耐久符）。周活改编「枯荣双息」：每轮花期推进时式神环平滑旋移 30° 重布激光晶格，赤蝶满开瞬间残留蓝紫蝶群“枯萎”减速弯飘，从一分咲层层叠至满开。',
+    },
+    {
       id: 2,
       issue: '#02',
       date: '2026-12-17',
@@ -698,9 +709,11 @@
       phasePill.textContent = '✦ THE WORLD · TIME STOP ✦';
       phasePill.className = 'freeze';
     } else if (s.rewindActive) {
-      phasePill.textContent = s.spellId === 2
-        ? '◎ EYE OF THE STORM · SHIFTING ◎'
-        : '⟲ CHRONO-SHEAR · REWIND ⟲';
+      phasePill.textContent = s.spellId === 3
+        ? '✿ WITHER & REFLOWER · 双华轮回 ✿'
+        : s.spellId === 2
+          ? '◎ EYE OF THE STORM · SHIFTING ◎'
+          : '⟲ CHRONO-SHEAR · REWIND ⟲';
       phasePill.className = 'rewind';
     } else {
       phasePill.className = '';

@@ -14,6 +14,7 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 
 | # | Release Date | Remix Title | Original Reference |
 |---|--------------|-------------|--------------------|
+| `#03` | `2026-12-17` | 幽蝶「反魂蝶 -双华轮回- ~ Reflowering Cycle」 | 《东方妖妖梦》Stage 6 终符 · 西行寺幽幽子 · 「反魂蝶 -八分咲-」 |
 | `#02` | `2026-12-17` | 奇术「无尽温顺的时钟眼 ~ Eternal Meek · Eye of the Storm」 | 《东方红魔乡》Stage 6 道中 · 十六夜咲夜 · 奇术「エターナルミーク」 |
 | `#01` | `2026-12-17` | 时镜「双刻之界 ~ The Dual World」 | 《东方红魔乡》Stage 5 · 十六夜咲夜 · 幻世「ザ・ワールド」 |
 

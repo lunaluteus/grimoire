@@ -57,6 +57,13 @@ fn main() {
             )
                 .chain(),
         )
-        .add_systems(FixedUpdate, engine::fixed_simulation_step)
+        .add_systems(
+            FixedUpdate,
+            (
+                engine::fixed_simulation_step,
+                engine::update_lasers_and_familiars,
+            )
+                .chain(),
+        )
         .run();
 }
