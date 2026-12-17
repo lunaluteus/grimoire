@@ -10,6 +10,7 @@ pub mod s09_starbow_break;
 pub mod s10_subterranean_rose;
 pub mod s11_fire_bird;
 pub mod s12_mishaguji;
+pub mod s13_heian_nightmare;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -24,6 +25,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        13 => SpellMeta {
+            base_hp: 1.0, // Pure 60s Survival Spell Card (invulnerable Boss)
+            time_limit: 60.0,
+            base_bonus: 6_200_000,
+            is_survival: true,
+        },
         12 => SpellMeta {
             base_hp: 7200.0,
             time_limit: 76.0,
@@ -111,6 +118,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        13 => s13_heian_nightmare::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         12 => s12_mishaguji::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         11 => s11_fire_bird::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         10 => s10_subterranean_rose::step(commands, state, assets, player_pos, boss_pos, e_bullets),

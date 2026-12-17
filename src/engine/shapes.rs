@@ -46,6 +46,7 @@ pub struct DanmakuAssets {
     pub scale_gold: Handle<Mesh>,
     pub rose_blue: Handle<Mesh>,
     pub rose_red: Handle<Mesh>,
+    pub white_capsule: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
@@ -67,6 +68,7 @@ pub struct DanmakuAssets {
     pub boss_koishi: Handle<Mesh>,
     pub boss_mokou: Handle<Mesh>,
     pub boss_suwako: Handle<Mesh>,
+    pub boss_nue: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -526,6 +528,40 @@ fn make_scale_mesh(rim: [f32; 4]) -> Mesh {
     b.build()
 }
 
+/// Pure incandescent white rounded capsule segment (UFO Extra Heiankyou giant white pillars, heian_1..4.jpg).
+fn make_white_capsule_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Subtle eerie crimson-violet outer sheen + pure blinding HDR white core (r = 25.0)
+    b.push_disc(0.0, 0.0, 27.5, 28, [3.1, 2.85, 3.05, 0.72], [2.2, 0.35, 0.75, 0.0]);
+    b.push_disc(0.0, 0.0, 24.5, 28, [3.3, 3.3, 3.3, 1.0], [3.1, 3.1, 3.15, 1.0]);
+    b.build()
+}
+
+/// Nue Houjuu silhouette: asymmetric 3 crimson-spear + 3 sapphire-clawed wings, gothic black dress & chimera aura.
+fn make_boss_nue_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Mysterious crimson-violet undefined chimera aura
+    b.push_disc(0.0, 0.0, 36.0, 32, [1.65, 0.18, 0.65, 0.50], [0.45, 0.04, 0.25, 0.0]);
+    // Left 3 iconic crimson spear-wings
+    let red_wing = [2.85, 0.18, 0.26, 0.96];
+    b.push_tri([-5.0, 8.0], [-42.0, 22.0], [-30.0, 8.0], red_wing);
+    b.push_tri([-6.0, 3.0], [-44.0, 4.0], [-30.0, -5.0], red_wing);
+    b.push_tri([-5.0, -2.0], [-38.0, -16.0], [-24.0, -14.0], red_wing);
+    // Right 3 iconic sapphire clawed wings
+    let blue_wing = [0.25, 0.62, 3.0, 0.96];
+    b.push_tri([5.0, 8.0], [42.0, 22.0], [30.0, 8.0], blue_wing);
+    b.push_tri([6.0, 3.0], [44.0, 4.0], [30.0, -5.0], blue_wing);
+    b.push_tri([5.0, -2.0], [38.0, -16.0], [24.0, -14.0], blue_wing);
+    // Gothic black dress with crimson ribbon sash
+    b.push_tri([0.0, 12.0], [-15.0, -19.0], [15.0, -19.0], [0.10, 0.08, 0.15, 1.0]);
+    b.push_quad([-10.5, -1.0], [10.5, -1.0], [12.0, -4.5], [-12.0, -4.5], [2.4, 0.22, 0.34, 1.0]);
+    // Dark bob hair & glowing scarlet eyes glint
+    b.push_disc(0.0, 14.0, 7.6, 16, [0.18, 0.14, 0.24, 1.0], [0.08, 0.06, 0.12, 1.0]);
+    b.push_disc(-2.6, 13.5, 1.4, 8, [3.0, 0.25, 0.32, 1.0], [2.4, 0.15, 0.22, 0.8]);
+    b.push_disc(2.6, 13.5, 1.4, 8, [3.0, 0.25, 0.32, 1.0], [2.4, 0.15, 0.22, 0.8]);
+    b.build()
+}
+
 /// Suwako Moriya silhouette: iconic frog-eye hat, golden curls, white blouse, crimson skirt & Moriya halo (MoF Extra).
 fn make_boss_suwako_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -880,6 +916,7 @@ pub fn init_assets(
             [3.0, 1.45, 0.18, 1.0],
             [3.1, 2.85, 0.85, 1.0],
         )),
+        white_capsule: meshes.add(make_white_capsule_mesh()),
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
@@ -900,6 +937,7 @@ pub fn init_assets(
         boss_koishi: meshes.add(make_boss_koishi_mesh()),
         boss_mokou: meshes.add(make_boss_mokou_mesh()),
         boss_suwako: meshes.add(make_boss_suwako_mesh()),
+        boss_nue: meshes.add(make_boss_nue_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
