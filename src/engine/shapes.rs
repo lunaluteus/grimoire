@@ -28,6 +28,8 @@ pub struct DanmakuAssets {
     pub orb_violet: Handle<Mesh>,
     pub orb_cyan: Handle<Mesh>,
     pub star_gold: Handle<Mesh>,
+    pub star_blue: Handle<Mesh>,
+    pub star_green: Handle<Mesh>,
     pub butterfly_blue: Handle<Mesh>,
     pub butterfly_purple: Handle<Mesh>,
     pub butterfly_red: Handle<Mesh>,
@@ -69,6 +71,7 @@ pub struct DanmakuAssets {
     pub boss_mokou: Handle<Mesh>,
     pub boss_suwako: Handle<Mesh>,
     pub boss_nue: Handle<Mesh>,
+    pub boss_hecatia: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -537,6 +540,31 @@ fn make_white_capsule_mesh() -> Mesh {
     b.build()
 }
 
+/// Hecatia Lapislazuli silhouette: 3 floating planets (Earth/Moon/Otherworld), tricolor Blue-Green-Red skirt & crimson aura.
+fn make_boss_hecatia_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Deep crimson-gold underworld goddess halo
+    b.push_disc(0.0, 2.0, 38.0, 32, [1.85, 0.24, 0.38, 0.46], [0.55, 0.06, 0.16, 0.0]);
+    // Tricolor Blue-Green-Red pleated skirt (representing her 3 bodies, matching tri_1..3.png!)
+    b.push_tri([-2.0, 3.0], [-17.0, -18.5], [-5.0, -18.5], [0.28, 0.62, 3.0, 1.0]);
+    b.push_tri([0.0, 3.0], [-6.5, -18.5], [6.5, -18.5], [0.22, 2.85, 0.62, 1.0]);
+    b.push_tri([2.0, 3.0], [5.0, -18.5], [17.0, -18.5], [3.0, 0.22, 0.28, 1.0]);
+    // Dark gothic top with subtle white collar
+    b.push_quad([-8.5, 11.5], [8.5, 11.5], [9.5, -2.5], [-9.5, -2.5], [0.12, 0.10, 0.18, 1.0]);
+    b.push_tri([0.0, 9.0], [-5.5, 11.5], [5.5, 11.5], [2.4, 2.35, 2.45, 1.0]);
+    // Crimson-rose hair & head
+    b.push_disc(0.0, 14.5, 7.2, 16, [2.45, 0.32, 0.44, 1.0], [1.65, 0.16, 0.28, 1.0]);
+    // Iconic 3 planetary spheres: Earth (blue, crown), Moon (gold, left), Otherworld (crimson, right)!
+    b.push_disc(0.0, 27.5, 6.4, 18, [0.35, 0.95, 3.0, 1.0], [0.18, 0.35, 1.85, 0.98]);
+    b.push_disc(-2.0, 29.0, 2.4, 10, [0.45, 2.4, 1.15, 0.95], [0.25, 1.6, 0.8, 0.6]);
+    b.push_disc(-23.0, 6.0, 5.2, 16, [3.0, 2.55, 0.55, 1.0], [2.2, 1.45, 0.22, 0.96]);
+    b.push_disc(23.0, 6.0, 5.2, 16, [3.0, 0.24, 0.28, 1.0], [1.75, 0.08, 0.14, 0.96]);
+    // Golden chain arc linking her three worlds
+    b.push_line([-18.5, 9.5], [-4.5, 23.5], 0.9, [2.6, 2.0, 0.55, 0.85]);
+    b.push_line([18.5, 9.5], [4.5, 23.5], 0.9, [2.6, 2.0, 0.55, 0.85]);
+    b.build()
+}
+
 /// Nue Houjuu silhouette: asymmetric 3 crimson-spear + 3 sapphire-clawed wings, gothic black dress & chimera aura.
 fn make_boss_nue_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -890,6 +918,8 @@ pub fn init_assets(
         orb_violet: meshes.add(make_small_orb_mesh([1.75, 0.52, 2.9, 1.0])),
         orb_cyan: meshes.add(make_orb_mesh([0.4, 2.3, 2.9, 1.0])),
         star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
+        star_blue: meshes.add(make_star_mesh([0.32, 0.62, 3.0, 1.0])),
+        star_green: meshes.add(make_star_mesh([0.22, 3.0, 0.65, 1.0])),
         butterfly_blue: meshes.add(make_butterfly_mesh([0.32, 0.55, 3.0, 1.0], [0.55, 0.72, 1.65, 0.46])),
         butterfly_purple: meshes.add(make_butterfly_mesh([1.85, 0.42, 2.9, 1.0], [1.15, 0.58, 1.75, 0.46])),
         butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
@@ -938,6 +968,7 @@ pub fn init_assets(
         boss_mokou: meshes.add(make_boss_mokou_mesh()),
         boss_suwako: meshes.add(make_boss_suwako_mesh()),
         boss_nue: meshes.add(make_boss_nue_mesh()),
+        boss_hecatia: meshes.add(make_boss_hecatia_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

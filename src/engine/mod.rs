@@ -76,6 +76,8 @@ pub enum BulletKind {
     OrbViolet,
     OrbCyan,
     StarGold,
+    StarBlue,
+    StarGreen,
     ButterflyBlue,
     ButterflyPurple,
     ButterflyRed,
@@ -112,6 +114,8 @@ impl BulletKind {
             Self::OrbViolet => assets.orb_violet.clone(),
             Self::OrbCyan => assets.orb_cyan.clone(),
             Self::StarGold => assets.star_gold.clone(),
+            Self::StarBlue => assets.star_blue.clone(),
+            Self::StarGreen => assets.star_green.clone(),
             Self::ButterflyBlue => assets.butterfly_blue.clone(),
             Self::ButterflyPurple => assets.butterfly_purple.clone(),
             Self::ButterflyRed => assets.butterfly_red.clone(),
@@ -166,7 +170,7 @@ impl BulletKind {
             | Self::OrbGreen
             | Self::OrbViolet => 3.3,
             Self::OrbCyan => 3.8,
-            Self::StarGold => 3.5,
+            Self::StarGold | Self::StarBlue | Self::StarGreen => 3.4,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed => 10.5,
             Self::RoseBlue | Self::RoseRed => 11.5,
@@ -251,7 +255,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 13,
+            spell_id: 14,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -785,6 +789,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            14 => assets.boss_hecatia.clone(),
             13 => assets.boss_nue.clone(),
             12 => assets.boss_suwako.clone(),
             11 => assets.boss_mokou.clone(),
@@ -1212,6 +1217,8 @@ pub fn fixed_simulation_step(
             56.0
         } else if eb.tag == 150 {
             165.0
+        } else if eb.tag == 160 {
+            68.0
         } else {
             40.0
         };
