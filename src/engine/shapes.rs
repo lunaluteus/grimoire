@@ -46,6 +46,7 @@ pub struct DanmakuAssets {
     pub scale_blue: Handle<Mesh>,
     pub scale_green: Handle<Mesh>,
     pub scale_gold: Handle<Mesh>,
+    pub scale_magenta: Handle<Mesh>,
     pub rose_blue: Handle<Mesh>,
     pub rose_red: Handle<Mesh>,
     pub white_capsule: Handle<Mesh>,
@@ -72,6 +73,7 @@ pub struct DanmakuAssets {
     pub boss_suwako: Handle<Mesh>,
     pub boss_nue: Handle<Mesh>,
     pub boss_hecatia: Handle<Mesh>,
+    pub boss_yukari: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -540,6 +542,54 @@ fn make_white_capsule_mesh() -> Mesh {
     b.build()
 }
 
+/// Yukari Yakumo silhouette: golden hair, white mob cap with crimson ribbon, violet-white Phantasm gown & flanking Gap eyes (PCB Phantasm).
+fn make_boss_yukari_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Luminous royal-violet & magenta boundary halo (matching pcb.jpg & in_lw.jpg!)
+    b.push_disc(0.0, 0.0, 42.0, 36, [1.65, 0.28, 2.35, 0.56], [0.52, 0.06, 0.95, 0.0]);
+    b.push_ring(28.0, 31.0, 36, [2.75, 0.32, 2.15, 0.82]);
+    // Flanking Gap Rifts (隙间) left & right behind Yukari with glowing crimson eyes & red ribbons
+    for s in [-1.0_f32, 1.0_f32] {
+        let gx = s * 28.0;
+        let gy = 4.0;
+        // Dark indigo gap cleft + glowing magenta rim
+        b.push_quad(
+            [gx - 6.5, gy - 14.0],
+            [gx + 6.5, gy - 14.0],
+            [gx + 8.5, gy + 14.0],
+            [gx - 8.5, gy + 14.0],
+            [2.4, 0.22, 1.85, 0.85],
+        );
+        b.push_quad(
+            [gx - 4.5, gy - 11.5],
+            [gx + 4.5, gy - 11.5],
+            [gx + 6.2, gy + 11.5],
+            [gx - 6.2, gy + 11.5],
+            [0.06, 0.02, 0.12, 0.98],
+        );
+        // Glowing peering Gap eye
+        b.push_disc(gx, gy + 1.0, 3.2, 12, [3.0, 0.24, 0.42, 1.0], [2.2, 0.10, 0.28, 0.85]);
+        b.push_disc(gx, gy + 1.0, 1.3, 8, [3.2, 2.85, 2.95, 1.0], [2.6, 0.8, 1.1, 0.9]);
+        // Red ribbon bow on outer gap lip
+        b.push_tri([gx + s * 6.0, gy + 10.0], [gx + s * 13.0, gy + 15.0], [gx + s * 12.0, gy + 6.0], [2.85, 0.22, 0.34, 1.0]);
+    }
+    // Flowing white & violet Phantasm gown + deep purple tabard with golden trim
+    b.push_tri([0.0, 13.0], [-17.5, -20.0], [17.5, -20.0], [2.25, 2.15, 2.40, 1.0]);
+    b.push_quad([-6.5, 9.0], [6.5, 9.0], [8.5, -18.5], [-8.5, -18.5], [1.15, 0.24, 1.85, 1.0]);
+    b.push_line([-6.5, 8.5], [-8.2, -18.0], 1.1, [2.85, 2.25, 0.55, 0.95]);
+    b.push_line([6.5, 8.5], [8.2, -18.0], 1.1, [2.85, 2.25, 0.55, 0.95]);
+    // Crimson sash bow
+    b.push_quad([-8.0, 1.5], [8.0, 1.5], [7.5, -1.8], [-7.5, -1.8], [2.75, 0.20, 0.36, 1.0]);
+    // Flowing golden blonde hair & head
+    b.push_quad([-10.5, 15.0], [10.5, 15.0], [12.5, -4.0], [-12.5, -4.0], [2.45, 2.05, 0.72, 0.95]);
+    b.push_disc(0.0, 14.5, 7.6, 16, [2.75, 2.35, 0.95, 1.0], [2.25, 1.75, 0.52, 1.0]);
+    // White lacy mob cap + crimson ribbon
+    b.push_disc(0.0, 21.5, 8.2, 18, [2.85, 2.80, 2.95, 1.0], [2.25, 2.10, 2.45, 1.0]);
+    b.push_tri([0.0, 19.5], [-9.5, 23.0], [-7.5, 16.5], [2.85, 0.20, 0.34, 1.0]);
+    b.push_tri([0.0, 19.5], [9.5, 23.0], [7.5, 16.5], [2.85, 0.20, 0.34, 1.0]);
+    b.build()
+}
+
 /// Hecatia Lapislazuli silhouette: 3 floating planets (Earth/Moon/Otherworld), tricolor Blue-Green-Red skirt & crimson aura.
 fn make_boss_hecatia_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -936,6 +986,7 @@ pub fn init_assets(
         scale_blue: meshes.add(make_scale_mesh([0.24, 0.48, 3.0, 1.0])),
         scale_green: meshes.add(make_scale_mesh([0.22, 2.95, 0.58, 1.0])),
         scale_gold: meshes.add(make_scale_mesh([2.95, 2.25, 0.26, 1.0])),
+        scale_magenta: meshes.add(make_scale_mesh([2.95, 0.24, 2.35, 1.0])),
         rose_blue: meshes.add(make_rose_mesh(
             [0.24, 0.62, 3.0, 0.96],
             [0.42, 1.35, 3.0, 1.0],
@@ -969,6 +1020,7 @@ pub fn init_assets(
         boss_suwako: meshes.add(make_boss_suwako_mesh()),
         boss_nue: meshes.add(make_boss_nue_mesh()),
         boss_hecatia: meshes.add(make_boss_hecatia_mesh()),
+        boss_yukari: meshes.add(make_boss_yukari_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

@@ -94,6 +94,7 @@ pub enum BulletKind {
     ScaleBlue,
     ScaleGreen,
     ScaleGold,
+    ScaleMagenta,
     RoseBlue,
     RoseRed,
     WhiteCapsule,
@@ -132,6 +133,7 @@ impl BulletKind {
             Self::ScaleBlue => assets.scale_blue.clone(),
             Self::ScaleGreen => assets.scale_green.clone(),
             Self::ScaleGold => assets.scale_gold.clone(),
+            Self::ScaleMagenta => assets.scale_magenta.clone(),
             Self::RoseBlue => assets.rose_blue.clone(),
             Self::RoseRed => assets.rose_red.clone(),
             Self::WhiteCapsule => assets.white_capsule.clone(),
@@ -156,6 +158,7 @@ impl BulletKind {
                 | Self::ScaleBlue
                 | Self::ScaleGreen
                 | Self::ScaleGold
+                | Self::ScaleMagenta
         )
     }
 
@@ -182,7 +185,12 @@ impl BulletKind {
             | Self::RiceRed
             | Self::PelletRed
             | Self::PelletCyan => 2.8,
-            Self::PillRed | Self::PillBlue | Self::ScaleBlue | Self::ScaleGreen | Self::ScaleGold => 3.0,
+            Self::PillRed
+            | Self::PillBlue
+            | Self::ScaleBlue
+            | Self::ScaleGreen
+            | Self::ScaleGold
+            | Self::ScaleMagenta => 3.0,
         }
     }
 }
@@ -255,7 +263,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 14,
+            spell_id: 15,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -775,6 +783,8 @@ pub fn reset_spell_if_needed(
     state.cycle_idx = 0;
     state.boss_target = if state.spell_id == 6 {
         Vec2::new(0.0, 44.0)
+    } else if state.spell_id == 15 {
+        Vec2::new(0.0, 28.0)
     } else {
         Vec2::new(0.0, 165.0)
     };
@@ -789,6 +799,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            15 => assets.boss_yukari.clone(),
             14 => assets.boss_hecatia.clone(),
             13 => assets.boss_nue.clone(),
             12 => assets.boss_suwako.clone(),
@@ -1219,6 +1230,8 @@ pub fn fixed_simulation_step(
             165.0
         } else if eb.tag == 160 {
             68.0
+        } else if (170..=177).contains(&eb.tag) {
+            125.0
         } else {
             40.0
         };
@@ -1309,7 +1322,7 @@ pub fn sync_visuals_and_bridge(
             hxt.translation.y = bt.translation.y;
             let spin = if state.time_frozen { 0.0 } else { state.frame as f32 * 0.02 };
             hxt.rotation = Quat::from_rotation_z(spin);
-            let base = if state.spell_id == 3 {
+            let base = if state.spell_id == 3 || state.spell_id == 15 {
                 1.48
             } else if state.spell_id == 4 {
                 1.18
@@ -1329,6 +1342,8 @@ pub fn sync_visuals_and_bridge(
                 s * (1.0 + (state.frame as f32 * 0.16).sin() * 0.03)
             } else if state.spell_id == 2 {
                 if state.rewind_active { 1.24 } else { 1.0 + (state.frame as f32 * 0.14).sin() * 0.06 }
+            } else if state.spell_id == 15 {
+                if state.rewind_active { 1.18 } else { 0.72 + (state.frame as f32 * 0.10).sin() * 0.06 }
             } else {
                 0.0
             };

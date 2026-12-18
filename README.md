@@ -14,6 +14,11 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 
 | # | Release Date | Remix Title | Original Reference |
 |---|--------------|-------------|--------------------|
+| `#15` | `2026-12-18` | 紫奥义「弹幕结界 · 境界万华镜 ~ Danmaku Barrier · Boundary Kaleidoscope」 | 《东方妖妖梦》Phantasm 终时符 · 八云紫 · 紫奥義「弾幕結界」 |
+| `#14` | `2026-12-17` | 「三位一体狂想曲 · 三界交响 ~ Trinitarian Rhapsody · Tri-World Symphony」 | 《东方绀珠传》Stage Extra 终符 · 赫卡提亚 · 「トリニタリアンラプソディ」 |
+| `#13` | `2026-12-17` | 「平安京的恶梦 · 碁盘幻境 ~ Nightmare of Heiankyou · Grid Phantasm」 | 《东方星莲船》Stage Extra 终时符 · 封兽鵺 · 「平安京の悪夢」 |
+| `#12` | `2026-12-17` | 祟符「御社宫司大人 · 蛇神双螺旋 ~ Mishaguji-sama · Serpent Helix」 | 《东方风神录》Stage Extra 终符 · 洩矢诹访子 · 祟符「ミシャグジさま」 |
+| `#11` | `2026-12-17` | 不死「火之鸟 -凤翼天翔·涅槃双翼- ~ Fire Bird · Phoenix Ascendant」 | 《东方永夜抄》Stage Extra · 藤原妹红 · 不死「火の鳥　-鳳翼天翔-」 |
 | `#10` | `2026-12-17` | 「地底蔷薇 · 无意识绽放 ~ Subterranean Rose · Unconscious Bloom」 | 《东方地灵殿》Stage Extra 终符 · 古明地恋 · 「サブタレイニアンローズ」 |
 | `#09` | `2026-12-17` | 禁弹「碎裂星虹 ~ Starbow Break · Prism Rupture」 | 《东方红魔乡》Stage Extra · 芙兰朵露 · 禁弾「スターボウブレイク」 |
 | `#08` | `2026-12-17` | 纯符「纯粹弹幕地狱·棱镜 ~ Purely Bullet Hell · Prism」 | 《东方绀珠传》Stage 6 终符 · 纯狐 · 純符「ピュアリーバレットヘル」 |
