@@ -806,6 +806,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            17 => assets.boss_kaguya.clone(),
             16 => assets.boss_remilia.clone(),
             15 => assets.boss_yukari.clone(),
             14 => assets.boss_hecatia.clone(),
@@ -830,9 +831,9 @@ pub fn reset_spell_if_needed(
             assets.boss_vortex_violet.clone()
         });
     }
-    // Backdrop swap: Sakuya (#01/#02) clockface; Reisen (#05) Lunatic Moon; Utsuho (#06) rotating Radiation Trefoil!
+    // Backdrop swap: Sakuya (#01/#02) clockface; Reisen (#05) & Kaguya (#17) Full Moon!
     if let Ok((mut dtf, mut dmesh)) = dial_q.single_mut() {
-        if state.spell_id == 5 {
+        if state.spell_id == 5 || state.spell_id == 17 {
             *dmesh = Mesh2d(assets.lunatic_moon.clone());
             dtf.scale = Vec3::ONE;
         } else if state.spell_id <= 2 {
@@ -1242,6 +1243,8 @@ pub fn fixed_simulation_step(
             125.0
         } else if (180..=185).contains(&eb.tag) {
             85.0
+        } else if (190..=195).contains(&eb.tag) {
+            90.0
         } else {
             40.0
         };
@@ -1334,7 +1337,7 @@ pub fn sync_visuals_and_bridge(
             hxt.rotation = Quat::from_rotation_z(spin);
             let base = if state.spell_id == 3 || state.spell_id == 15 {
                 1.48
-            } else if state.spell_id == 16 {
+            } else if state.spell_id == 16 || state.spell_id == 17 {
                 1.36
             } else if state.spell_id == 4 {
                 1.18
@@ -1384,6 +1387,8 @@ pub fn sync_visuals_and_bridge(
             } else {
                 Color::srgba(0.62, 0.44, 0.72, 0.55)
             }
+        } else if state.spell_id == 17 {
+            Color::srgba(0.56, 0.92, 0.86, 0.42)
         } else if state.time_frozen {
             Color::srgba(0.62, 0.72, 1.05, 1.0)
         } else if state.rewind_active {

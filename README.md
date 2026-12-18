@@ -14,6 +14,7 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 
 | # | Release Date | Remix Title | Original Reference |
 |---|--------------|-------------|--------------------|
+| `#17` | `2026-12-18` | 神宝「蓬莱玉枝 · 梦色七彩乡 ~ Jeweled Branch · Seven-Colored Paradise」 | 《东方永夜抄》Stage 6B 终符 · 蓬莱山辉夜 · 神宝「蓬莱の玉の枝 -夢色の郷-」 |
 | `#16` | `2026-12-18` | 「红色幻想乡 · 绯红夜想 ~ Scarlet Gensokyo · Crimson Nocturne」 | 《东方红魔乡》Stage 6 终符 · 蕾米莉亚 · 「紅色の幻想郷」 |
 | `#15` | `2026-12-18` | 紫奥义「弹幕结界 · 境界万华镜 ~ Danmaku Barrier · Boundary Kaleidoscope」 | 《东方妖妖梦》Phantasm 终时符 · 八云紫 · 紫奥義「弾幕結界」 |
 | `#14` | `2026-12-17` | 「三位一体狂想曲 · 三界交响 ~ Trinitarian Rhapsody · Tri-World Symphony」 | 《东方绀珠传》Stage Extra 终符 · 赫卡提亚 · 「トリニタリアンラプソディ」 |

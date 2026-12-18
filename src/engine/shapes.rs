@@ -76,6 +76,7 @@ pub struct DanmakuAssets {
     pub boss_hecatia: Handle<Mesh>,
     pub boss_yukari: Handle<Mesh>,
     pub boss_remilia: Handle<Mesh>,
+    pub boss_kaguya: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -557,6 +558,46 @@ fn make_white_capsule_mesh() -> Mesh {
     // Subtle eerie crimson-violet outer sheen + pure blinding HDR white core (r = 25.0)
     b.push_disc(0.0, 0.0, 27.5, 28, [3.1, 2.85, 3.05, 0.72], [2.2, 0.35, 0.75, 0.0]);
     b.push_disc(0.0, 0.0, 24.5, 28, [3.3, 3.3, 3.3, 1.0], [3.1, 3.1, 3.15, 1.0]);
+    b.build()
+}
+
+/// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
+fn make_boss_kaguya_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Serene lunar-jade & pearl full-moon aura behind Kaguya
+    b.push_disc(0.0, 2.0, 44.0, 36, [0.42, 1.55, 1.32, 0.48], [0.10, 0.35, 0.42, 0.0]);
+    b.push_ring(29.0, 31.8, 36, [2.35, 1.95, 0.92, 0.78]);
+    // Long flowing jet-black Hime-cut hair cape behind silhouette
+    let hair_dark = [0.06, 0.07, 0.13, 1.0];
+    let hair_sheen = [0.16, 0.20, 0.34, 0.95];
+    b.push_quad([-13.0, 18.0], [13.0, 18.0], [17.5, -20.0], [-17.5, -20.0], hair_dark);
+    b.push_quad([-10.5, 16.0], [10.5, 16.0], [13.5, -18.0], [-13.5, -18.0], hair_sheen);
+    // Deep crimson-burgundy kimono skirt with golden blossom hem
+    b.push_tri([0.0, 8.0], [-16.5, -21.0], [16.5, -21.0], [1.75, 0.16, 0.28, 1.0]);
+    b.push_quad([-16.2, -21.0], [16.2, -21.0], [14.8, -17.6], [-14.8, -17.6], [2.55, 1.95, 0.45, 0.95]);
+    // Pale blush-pink silk blouse with wide kimono sleeves & white collar/bow
+    b.push_quad([-13.5, 9.5], [13.5, 9.5], [10.0, -3.5], [-10.0, -3.5], [2.25, 1.55, 1.78, 1.0]);
+    b.push_tri([0.0, 9.5], [-6.0, 3.0], [6.0, 3.0], [2.65, 2.60, 2.70, 1.0]);
+    // Head & sleek Hime-cut bangs
+    b.push_disc(0.0, 15.2, 7.6, 16, [2.45, 2.15, 2.02, 1.0], [2.15, 1.82, 1.72, 1.0]);
+    b.push_disc(0.0, 17.8, 7.8, 16, hair_dark, hair_dark);
+    b.push_quad([-8.2, 17.0], [-5.2, 17.0], [-5.6, 6.0], [-8.8, 6.0], hair_dark);
+    b.push_quad([5.2, 17.0], [8.2, 17.0], [8.8, 6.0], [5.6, 6.0], hair_dark);
+    // Iconic floating 5-Colored Hourai Jeweled Branch (蓬莱の玉の枝) to her right!
+    let stem = [2.45, 1.95, 0.55, 0.96];
+    b.push_line([15.0, -4.0], [27.0, 14.0], 1.6, stem);
+    b.push_line([20.5, 4.0], [31.0, 4.0], 1.2, stem);
+    b.push_line([23.0, 8.0], [19.5, 16.5], 1.2, stem);
+    let jewels: [(f32, f32, [f32; 4]); 5] = [
+        (27.5, 15.0, [3.0, 0.25, 0.30, 1.0]),  // Ruby Red
+        (31.8, 4.0, [2.95, 2.45, 0.25, 1.0]),  // Golden Topaz
+        (19.2, 17.2, [0.28, 2.90, 0.85, 1.0]), // Hourai Emerald
+        (24.5, 1.0, [0.25, 2.45, 3.0, 1.0]),   // Lunar Cyan
+        (18.0, 8.8, [2.15, 0.45, 3.0, 1.0]),   // Amethyst Violet
+    ];
+    for &(jx, jy, jcol) in &jewels {
+        b.push_disc(jx, jy, 2.6, 10, [3.0, 3.0, 3.0, 1.0], jcol);
+    }
     b.build()
 }
 
@@ -1071,6 +1112,7 @@ pub fn init_assets(
         boss_hecatia: meshes.add(make_boss_hecatia_mesh()),
         boss_yukari: meshes.add(make_boss_yukari_mesh()),
         boss_remilia: meshes.add(make_boss_remilia_mesh()),
+        boss_kaguya: meshes.add(make_boss_kaguya_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
