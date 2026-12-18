@@ -34,6 +34,7 @@ pub struct DanmakuAssets {
     pub butterfly_purple: Handle<Mesh>,
     pub butterfly_red: Handle<Mesh>,
     pub big_orb_red: Handle<Mesh>,
+    pub big_orb_violet: Handle<Mesh>,
     pub rice_blue: Handle<Mesh>,
     pub rice_white: Handle<Mesh>,
     pub rice_red: Handle<Mesh>,
@@ -74,6 +75,7 @@ pub struct DanmakuAssets {
     pub boss_nue: Handle<Mesh>,
     pub boss_hecatia: Handle<Mesh>,
     pub boss_yukari: Handle<Mesh>,
+    pub boss_remilia: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -360,6 +362,22 @@ fn make_butterfly_mesh(rim: [f32; 4], wing: [f32; 4]) -> Mesh {
     b.build()
 }
 
+/// Classic EoSD giant crimson-violet bubble orb (紫紅大弾, Scarlet Gensokyo scarlet_gensokyo.jpg):
+/// blazing HDR white outer shell + luminous amethyst-violet halo + deep plum core.
+fn make_big_orb_violet_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft outer violet-magenta mist aura
+    b.push_disc(0.0, 0.0, 23.0, 28, [1.95, 0.32, 2.35, 0.76], [1.1, 0.12, 1.55, 0.0]);
+    // Iconic crisp HDR white outer bubble shell (exact match to scarlet_gensokyo.jpg!)
+    b.push_disc(0.0, 0.0, 19.5, 28, [3.0, 2.85, 3.05, 0.96], [2.5, 1.85, 2.75, 0.92]);
+    // Luminous amethyst-violet inner ring
+    b.push_disc(0.0, 0.0, 13.8, 24, [1.75, 0.24, 2.35, 0.98], [2.45, 0.52, 2.85, 0.95]);
+    // Deep velvet-indigo core eye + specular glint
+    b.push_disc(0.0, 0.0, 7.2, 20, [0.42, 0.06, 0.65, 0.96], [1.35, 0.18, 1.85, 0.95]);
+    b.push_disc(-4.2, 4.2, 3.2, 12, [3.0, 2.8, 3.1, 0.86], [2.1, 1.2, 2.5, 0.0]);
+    b.build()
+}
+
 /// Classic PCB giant crimson bubble orb (赤大弾): blazing white outer ring + rich crimson halo + ruby core.
 fn make_big_orb_red_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -539,6 +557,36 @@ fn make_white_capsule_mesh() -> Mesh {
     // Subtle eerie crimson-violet outer sheen + pure blinding HDR white core (r = 25.0)
     b.push_disc(0.0, 0.0, 27.5, 28, [3.1, 2.85, 3.05, 0.72], [2.2, 0.35, 0.75, 0.0]);
     b.push_disc(0.0, 0.0, 24.5, 28, [3.3, 3.3, 3.3, 1.0], [3.1, 3.1, 3.15, 1.0]);
+    b.build()
+}
+
+/// Remilia Scarlet silhouette: twin jagged black bat wings, pink-white vampire gown, ice-blue hair & mobcap with scarlet ribbon (EoSD Stage 6).
+fn make_boss_remilia_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Crimson blood-moon vampire aura (matching scarlet_gensokyo.jpg & scarlet_meister.jpg!)
+    b.push_disc(0.0, 2.0, 42.0, 36, [2.15, 0.18, 0.30, 0.56], [0.95, 0.04, 0.12, 0.0]);
+    b.push_ring(28.0, 31.0, 36, [2.85, 0.24, 0.36, 0.80]);
+    // Iconic twin jagged black-crimson vampire bat wings!
+    let wing_dark = [0.09, 0.04, 0.08, 0.98];
+    let wing_edge = [1.85, 0.14, 0.24, 0.90];
+    for s in [-1.0_f32, 1.0_f32] {
+        b.push_tri([s * 5.0, 8.0], [s * 44.0, 24.0], [s * 28.0, -2.0], wing_dark);
+        b.push_tri([s * 6.0, 4.0], [s * 34.0, 2.0], [s * 18.0, -14.0], wing_dark);
+        b.push_line([s * 5.0, 8.0], [s * 44.0, 24.0], 1.4, wing_edge);
+        b.push_line([s * 44.0, 24.0], [s * 28.0, -2.0], 1.1, wing_edge);
+    }
+    // Frilly pale pink-white aristocratic vampire gown with scarlet ribbons
+    b.push_tri([0.0, 12.5], [-17.0, -19.5], [17.0, -19.5], [2.45, 2.05, 2.25, 1.0]);
+    b.push_quad([-16.5, -19.5], [16.5, -19.5], [15.0, -16.0], [-15.0, -16.0], [2.85, 0.22, 0.34, 1.0]);
+    b.push_quad([-7.5, 2.0], [7.5, 2.0], [7.0, -1.5], [-7.0, -1.5], [2.85, 0.20, 0.32, 1.0]);
+    // Pale icy-blue bob hair & glowing crimson vampire eyes
+    b.push_disc(0.0, 14.5, 7.8, 16, [1.55, 2.15, 2.65, 1.0], [1.05, 1.65, 2.25, 1.0]);
+    b.push_disc(-2.4, 14.0, 1.3, 8, [3.0, 0.18, 0.26, 1.0], [2.4, 0.10, 0.18, 0.8]);
+    b.push_disc(2.4, 14.0, 1.3, 8, [3.0, 0.18, 0.26, 1.0], [2.4, 0.10, 0.18, 0.8]);
+    // Frilly pink-white mobcap + scarlet ribbon bow
+    b.push_disc(0.0, 21.0, 8.4, 18, [2.75, 2.35, 2.55, 1.0], [2.25, 1.75, 2.05, 1.0]);
+    b.push_tri([0.0, 19.5], [-9.5, 23.0], [-7.5, 16.5], [2.95, 0.20, 0.32, 1.0]);
+    b.push_tri([0.0, 19.5], [9.5, 23.0], [7.5, 16.5], [2.95, 0.20, 0.32, 1.0]);
     b.build()
 }
 
@@ -974,6 +1022,7 @@ pub fn init_assets(
         butterfly_purple: meshes.add(make_butterfly_mesh([1.85, 0.42, 2.9, 1.0], [1.15, 0.58, 1.75, 0.46])),
         butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
         big_orb_red: meshes.add(make_big_orb_red_mesh()),
+        big_orb_violet: meshes.add(make_big_orb_violet_mesh()),
         rice_blue: meshes.add(make_rice_mesh([0.28, 0.56, 3.0, 1.0])),
         rice_white: meshes.add(make_rice_mesh([2.8, 2.35, 1.35, 1.0])),
         rice_red: meshes.add(make_rice_mesh([3.0, 0.22, 0.28, 1.0])),
@@ -1021,6 +1070,7 @@ pub fn init_assets(
         boss_nue: meshes.add(make_boss_nue_mesh()),
         boss_hecatia: meshes.add(make_boss_hecatia_mesh()),
         boss_yukari: meshes.add(make_boss_yukari_mesh()),
+        boss_remilia: meshes.add(make_boss_remilia_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

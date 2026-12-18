@@ -82,6 +82,7 @@ pub enum BulletKind {
     ButterflyPurple,
     ButterflyRed,
     BigOrbRed,
+    BigOrbViolet,
     RiceBlue,
     RiceWhite,
     RiceRed,
@@ -121,6 +122,7 @@ impl BulletKind {
             Self::ButterflyPurple => assets.butterfly_purple.clone(),
             Self::ButterflyRed => assets.butterfly_red.clone(),
             Self::BigOrbRed => assets.big_orb_red.clone(),
+            Self::BigOrbViolet => assets.big_orb_violet.clone(),
             Self::RiceBlue => assets.rice_blue.clone(),
             Self::RiceWhite => assets.rice_white.clone(),
             Self::RiceRed => assets.rice_red.clone(),
@@ -175,7 +177,7 @@ impl BulletKind {
             Self::OrbCyan => 3.8,
             Self::StarGold | Self::StarBlue | Self::StarGreen => 3.4,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
-            Self::BigOrbRed => 10.5,
+            Self::BigOrbRed | Self::BigOrbViolet => 10.5,
             Self::RoseBlue | Self::RoseRed => 11.5,
             Self::WhiteCapsule => 19.0,
             Self::PhoenixCore => 5.4,
@@ -263,7 +265,7 @@ pub struct PracticeState {
 impl Default for PracticeState {
     fn default() -> Self {
         Self {
-            spell_id: 15,
+            spell_id: 16,
             difficulty: Difficulty::Hard,
             status: RunStatus::Playing,
             paused: false,
@@ -641,6 +643,11 @@ pub fn spawn_enemy_bullet(
     } else {
         Quat::IDENTITY
     };
+    let z = if matches!(kind, BulletKind::BigOrbRed | BulletKind::BigOrbViolet) {
+        13.8
+    } else {
+        15.0
+    };
     commands.spawn((
         EnemyBullet {
             kind,
@@ -659,7 +666,7 @@ pub fn spawn_enemy_bullet(
         },
         Mesh2d(kind.mesh(assets)),
         MeshMaterial2d(assets.mat_white.clone()),
-        Transform::from_xyz(pos.x, pos.y, 15.0).with_rotation(rot),
+        Transform::from_xyz(pos.x, pos.y, z).with_rotation(rot),
     ));
 }
 
@@ -799,6 +806,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            16 => assets.boss_remilia.clone(),
             15 => assets.boss_yukari.clone(),
             14 => assets.boss_hecatia.clone(),
             13 => assets.boss_nue.clone(),
@@ -1232,6 +1240,8 @@ pub fn fixed_simulation_step(
             68.0
         } else if (170..=177).contains(&eb.tag) {
             125.0
+        } else if (180..=185).contains(&eb.tag) {
+            85.0
         } else {
             40.0
         };
@@ -1324,6 +1334,8 @@ pub fn sync_visuals_and_bridge(
             hxt.rotation = Quat::from_rotation_z(spin);
             let base = if state.spell_id == 3 || state.spell_id == 15 {
                 1.48
+            } else if state.spell_id == 16 {
+                1.36
             } else if state.spell_id == 4 {
                 1.18
             } else if state.spell_id == 2 {

@@ -13,6 +13,7 @@ pub mod s12_mishaguji;
 pub mod s13_heian_nightmare;
 pub mod s14_trinitarian;
 pub mod s15_danmaku_barrier;
+pub mod s16_scarlet_gensokyo;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -27,6 +28,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        16 => SpellMeta {
+            base_hp: 7400.0,
+            time_limit: 68.0,
+            base_bonus: 7_200_000,
+            is_survival: false,
+        },
         15 => SpellMeta {
             base_hp: 1.0, // Pure 60s Survival Spell Card (invulnerable Boss)
             time_limit: 60.0,
@@ -132,6 +139,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        16 => s16_scarlet_gensokyo::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         15 => s15_danmaku_barrier::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         14 => s14_trinitarian::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         13 => s13_heian_nightmare::step(commands, state, assets, player_pos, boss_pos, e_bullets),

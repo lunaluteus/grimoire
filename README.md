@@ -14,6 +14,7 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 
 | # | Release Date | Remix Title | Original Reference |
 |---|--------------|-------------|--------------------|
+| `#16` | `2026-12-18` | 「红色幻想乡 · 绯红夜想 ~ Scarlet Gensokyo · Crimson Nocturne」 | 《东方红魔乡》Stage 6 终符 · 蕾米莉亚 · 「紅色の幻想郷」 |
 | `#15` | `2026-12-18` | 紫奥义「弹幕结界 · 境界万华镜 ~ Danmaku Barrier · Boundary Kaleidoscope」 | 《东方妖妖梦》Phantasm 终时符 · 八云紫 · 紫奥義「弾幕結界」 |
 | `#14` | `2026-12-17` | 「三位一体狂想曲 · 三界交响 ~ Trinitarian Rhapsody · Tri-World Symphony」 | 《东方绀珠传》Stage Extra 终符 · 赫卡提亚 · 「トリニタリアンラプソディ」 |
 | `#13` | `2026-12-17` | 「平安京的恶梦 · 碁盘幻境 ~ Nightmare of Heiankyou · Grid Phantasm」 | 《东方星莲船》Stage Extra 终时符 · 封兽鵺 · 「平安京の悪夢」 |
