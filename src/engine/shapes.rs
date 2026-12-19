@@ -38,6 +38,9 @@ pub struct DanmakuAssets {
     pub rice_blue: Handle<Mesh>,
     pub rice_white: Handle<Mesh>,
     pub rice_red: Handle<Mesh>,
+    pub rice_cyan: Handle<Mesh>,
+    pub rice_green: Handle<Mesh>,
+    pub rice_gold: Handle<Mesh>,
     pub bean_red: Handle<Mesh>,
     pub phoenix_core: Handle<Mesh>,
     pub pellet_red: Handle<Mesh>,
@@ -56,6 +59,7 @@ pub struct DanmakuAssets {
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
     pub alice_doll: Handle<Mesh>,
+    pub patchouli_stone: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -80,6 +84,7 @@ pub struct DanmakuAssets {
     pub boss_remilia: Handle<Mesh>,
     pub boss_kaguya: Handle<Mesh>,
     pub boss_alice: Handle<Mesh>,
+    pub boss_patchouli: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -610,6 +615,78 @@ fn make_alice_doll_mesh() -> Mesh {
     b.build()
 }
 
+/// Patchouli Knowledge silhouette: long lavender-violet hair, blush-lilac striped librarian robe,
+/// white ruffled mobcap with golden crescent ribbon, and floating emerald-gold Grimoire (EoSD Extra).
+fn make_boss_patchouli_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Seven-Luminary amethyst-moon aura & pale silver-violet magic ring
+    b.push_disc(0.0, 2.0, 43.0, 36, [0.92, 0.45, 1.95, 0.48], [0.18, 0.08, 0.52, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [2.15, 1.85, 2.95, 0.80]);
+    // Long flowing lavender-amethyst hair cape behind gown
+    b.push_quad([-12.5, 17.5], [12.5, 17.5], [16.5, -19.5], [-16.5, -19.5], [0.85, 0.38, 1.65, 1.0]);
+    b.push_quad([-9.5, 16.0], [9.5, 16.0], [12.5, -17.5], [-12.5, -17.5], [1.25, 0.68, 2.10, 0.94]);
+    // Pale blush-lavender librarian gown with vertical lilac pleats & rose-pink waist bow
+    b.push_tri([0.0, 10.5], [-16.5, -21.0], [16.5, -21.0], [2.25, 1.98, 2.55, 1.0]);
+    b.push_quad([-8.8, 1.5], [-6.2, 1.5], [-9.4, -20.5], [-12.2, -20.5], [1.45, 0.92, 2.15, 0.90]);
+    b.push_quad([6.2, 1.5], [8.8, 1.5], [12.2, -20.5], [9.4, -20.5], [1.45, 0.92, 2.15, 0.90]);
+    b.push_quad([-1.4, 2.5], [1.4, 2.5], [1.8, -20.5], [-1.8, -20.5], [1.55, 1.02, 2.25, 0.92]);
+    b.push_quad([-6.5, 3.8], [6.5, 3.8], [5.4, 0.4], [-5.4, 0.4], [2.75, 0.52, 1.18, 1.0]);
+    // Head & white ruffled mobcap with crimson-gold crescent clasp
+    b.push_disc(0.0, 14.5, 7.2, 16, [2.45, 2.18, 2.08, 1.0], [2.15, 1.88, 1.82, 1.0]);
+    b.push_disc(0.0, 18.8, 9.2, 20, [2.65, 2.62, 2.82, 1.0], [2.15, 2.10, 2.48, 0.98]);
+    b.push_quad([-8.2, 16.8], [8.2, 16.8], [7.2, 14.8], [-7.2, 14.8], [2.65, 0.42, 0.88, 1.0]);
+    b.push_disc(0.0, 19.6, 2.8, 12, [3.0, 2.45, 0.45, 1.0], [2.55, 1.65, 0.25, 0.95]);
+    // Floating open emerald-gold Grimoire (七曜魔导书) hovering to her right
+    b.push_quad([16.5, -2.5], [26.2, 1.2], [25.2, 11.8], [15.8, 8.6], [0.22, 1.55, 0.78, 0.98]);
+    b.push_quad([26.2, 1.2], [35.2, -1.8], [34.6, 8.8], [25.2, 11.8], [0.22, 1.55, 0.78, 0.98]);
+    b.push_quad([17.8, -0.2], [25.4, 2.5], [24.6, 10.4], [17.2, 7.8], [2.95, 2.85, 2.48, 0.96]);
+    b.push_quad([26.4, 2.5], [33.6, 0.1], [33.2, 7.8], [25.4, 10.4], [2.95, 2.85, 2.48, 0.96]);
+    b.push_disc(25.8, 12.6, 2.8, 10, [3.0, 0.45, 0.55, 0.95], [1.2, 0.12, 0.35, 0.0]);
+    b.build()
+}
+
+/// Philosopher's Stone elemental talisman familiar (exact EoSD stone.jpg match):
+/// dark-emerald beveled square housing a glowing crimson hexagram inside a white rotating magic ring.
+fn make_patchouli_stone_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft luminous emerald-white magic halo
+    b.push_disc(0.0, 0.0, 22.5, 24, [0.45, 1.45, 1.12, 0.45], [0.12, 0.42, 0.32, 0.0]);
+    // Crisp rotating white double magic circle (exact match to EoSD stone.jpg)
+    let ring_col = [2.65, 2.75, 2.85, 0.90];
+    b.push_ring(16.6, 18.2, 32, ring_col);
+    b.push_ring(12.2, 13.3, 32, [2.25, 2.45, 2.55, 0.80]);
+    // Inscribed pentagram/hexagram spokes between inner & outer rings
+    for i in 0..6 {
+        let a = (i as f32 / 6.0) * TAU;
+        let a2 = ((i + 2) as f32 / 6.0) * TAU;
+        b.push_line(
+            [a.cos() * 16.8, a.sin() * 16.8],
+            [a2.cos() * 16.8, a2.sin() * 16.8],
+            0.95,
+            [2.35, 2.50, 2.65, 0.72],
+        );
+    }
+    // Dark-emerald beveled square stone frame & deep obsidian-jade core
+    b.push_quad([-8.4, -8.4], [8.4, -8.4], [8.4, 8.4], [-8.4, 8.4], [0.32, 0.92, 0.58, 0.98]);
+    b.push_quad([-6.4, -6.4], [6.4, -6.4], [6.4, 6.4], [-6.4, 6.4], [0.06, 0.16, 0.12, 0.98]);
+    // Glowing crimson Star of David (hexagram) sealed inside the stone
+    let hex_col = [3.0, 0.34, 0.22, 1.0];
+    let r = 5.0_f32;
+    let mut tri1 = [[0.0_f32; 2]; 3];
+    let mut tri2 = [[0.0_f32; 2]; 3];
+    for k in 0..3 {
+        let a1 = std::f32::consts::FRAC_PI_2 + (k as f32 / 3.0) * TAU;
+        let a2 = -std::f32::consts::FRAC_PI_2 + (k as f32 / 3.0) * TAU;
+        tri1[k] = [a1.cos() * r, a1.sin() * r];
+        tri2[k] = [a2.cos() * r, a2.sin() * r];
+    }
+    for k in 0..3 {
+        b.push_line(tri1[k], tri1[(k + 1) % 3], 1.15, hex_col);
+        b.push_line(tri2[k], tri2[(k + 1) % 3], 1.15, hex_col);
+    }
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1116,6 +1193,9 @@ pub fn init_assets(
         rice_blue: meshes.add(make_rice_mesh([0.28, 0.56, 3.0, 1.0])),
         rice_white: meshes.add(make_rice_mesh([2.8, 2.35, 1.35, 1.0])),
         rice_red: meshes.add(make_rice_mesh([3.0, 0.22, 0.28, 1.0])),
+        rice_cyan: meshes.add(make_rice_mesh([0.22, 2.55, 3.0, 1.0])),
+        rice_green: meshes.add(make_rice_mesh([0.32, 2.75, 0.72, 1.0])),
+        rice_gold: meshes.add(make_rice_mesh([2.95, 2.45, 0.28, 1.0])),
         bean_red: meshes.add(make_bean_mesh([2.95, 0.22, 0.26, 1.0])),
         phoenix_core: meshes.add(make_phoenix_core_mesh()),
         pellet_red: meshes.add(make_pellet_mesh([2.9, 0.42, 0.62, 1.0])),
@@ -1142,6 +1222,7 @@ pub fn init_assets(
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
         alice_doll: meshes.add(make_alice_doll_mesh()),
+        patchouli_stone: meshes.add(make_patchouli_stone_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1165,6 +1246,7 @@ pub fn init_assets(
         boss_remilia: meshes.add(make_boss_remilia_mesh()),
         boss_kaguya: meshes.add(make_boss_kaguya_mesh()),
         boss_alice: meshes.add(make_boss_alice_mesh()),
+        boss_patchouli: meshes.add(make_boss_patchouli_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
