@@ -48,12 +48,14 @@ pub struct DanmakuAssets {
     pub scale_green: Handle<Mesh>,
     pub scale_gold: Handle<Mesh>,
     pub scale_magenta: Handle<Mesh>,
+    pub scale_red: Handle<Mesh>,
     pub rose_blue: Handle<Mesh>,
     pub rose_red: Handle<Mesh>,
     pub white_capsule: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
+    pub alice_doll: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -77,6 +79,7 @@ pub struct DanmakuAssets {
     pub boss_yukari: Handle<Mesh>,
     pub boss_remilia: Handle<Mesh>,
     pub boss_kaguya: Handle<Mesh>,
+    pub boss_alice: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -558,6 +561,52 @@ fn make_white_capsule_mesh() -> Mesh {
     // Subtle eerie crimson-violet outer sheen + pure blinding HDR white core (r = 25.0)
     b.push_disc(0.0, 0.0, 27.5, 28, [3.1, 2.85, 3.05, 0.72], [2.2, 0.35, 0.75, 0.0]);
     b.push_disc(0.0, 0.0, 24.5, 28, [3.3, 3.3, 3.3, 1.0], [3.1, 3.1, 3.15, 1.0]);
+    b.build()
+}
+
+/// Alice Margatroid silhouette: fluffy golden-blonde bob with scarlet headband, royal-blue PCB dress,
+/// white capelet & apron, crimson bow, and floating open crimson-gold Grimoire (PCB Stage 3).
+fn make_boss_alice_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Deep violet-gold puppet-magic aura matching PCB shanghai.jpg / hourai.jpg
+    b.push_disc(0.0, 2.0, 42.0, 36, [0.95, 0.42, 1.85, 0.46], [0.22, 0.08, 0.48, 0.0]);
+    b.push_ring(28.0, 30.8, 36, [2.75, 2.25, 0.58, 0.78]);
+    // Royal-blue PCB pinafore gown & crisp white apron + laced hem
+    b.push_tri([0.0, 11.0], [-16.5, -20.5], [16.5, -20.5], [0.30, 0.62, 2.25, 1.0]);
+    b.push_quad([-16.2, -20.5], [16.2, -20.5], [14.8, -17.2], [-14.8, -17.2], [2.55, 2.55, 2.68, 0.96]);
+    b.push_tri([0.0, 7.0], [-9.2, -16.5], [9.2, -16.5], [2.45, 2.48, 2.65, 0.95]);
+    // White puffed shoulder capelet & scarlet neck ribbon
+    b.push_quad([-13.0, 10.5], [13.0, 10.5], [10.0, 2.5], [-10.0, 2.5], [2.55, 2.55, 2.70, 1.0]);
+    b.push_quad([-5.0, 6.2], [5.0, 6.2], [4.2, 2.8], [-4.2, 2.8], [2.95, 0.22, 0.34, 1.0]);
+    // Golden-blonde fluffy bob hair & iconic scarlet headband ribbon
+    b.push_disc(0.0, 15.0, 8.2, 18, [2.85, 2.35, 0.65, 1.0], [2.25, 1.65, 0.32, 1.0]);
+    b.push_disc(-7.2, 11.5, 3.6, 12, [2.75, 2.20, 0.52, 1.0], [2.05, 1.45, 0.28, 1.0]);
+    b.push_disc(7.2, 11.5, 3.6, 12, [2.75, 2.20, 0.52, 1.0], [2.05, 1.45, 0.28, 1.0]);
+    b.push_quad([-7.2, 20.4], [7.2, 20.4], [6.2, 17.8], [-6.2, 17.8], [2.95, 0.20, 0.32, 1.0]);
+    // Floating open crimson-gold Grimoire (魔导书) hovering to her right!
+    b.push_quad([16.5, -2.0], [26.5, 1.5], [25.5, 12.0], [16.0, 9.0], [2.35, 0.22, 0.32, 0.98]);
+    b.push_quad([26.5, 1.5], [35.5, -1.5], [35.0, 9.2], [25.5, 12.0], [2.35, 0.22, 0.32, 0.98]);
+    b.push_quad([18.0, 0.2], [25.8, 2.8], [25.0, 10.6], [17.4, 8.0], [2.95, 2.82, 2.45, 0.96]);
+    b.push_quad([26.6, 2.8], [33.8, 0.4], [33.4, 8.2], [25.8, 10.6], [2.95, 2.82, 2.45, 0.96]);
+    b.build()
+}
+
+/// Shanghai / Hourai Doll familiar inside rotating diamond magic frame (PCB Stage 3 shanghai.jpg / hourai.jpg).
+fn make_alice_doll_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft violet-rose puppet glow
+    b.push_disc(0.0, 0.0, 19.5, 20, [1.55, 0.48, 2.15, 0.62], [0.55, 0.12, 0.95, 0.0]);
+    // Crisp rotating white-crimson magic square sigil framing the doll (exact match to PCB!)
+    let sig = [2.85, 2.25, 2.95, 0.92];
+    let r = 13.5_f32;
+    b.push_line([0.0, r], [r, 0.0], 1.15, sig);
+    b.push_line([r, 0.0], [0.0, -r], 1.15, sig);
+    b.push_line([0.0, -r], [-r, 0.0], 1.15, sig);
+    b.push_line([-r, 0.0], [0.0, r], 1.15, sig);
+    // Miniature Shanghai/Hourai doll core (sky-blue dress, golden bob, scarlet ribbon)
+    b.push_tri([0.0, 4.5], [-6.5, -7.8], [6.5, -7.8], [0.35, 0.78, 2.75, 1.0]);
+    b.push_disc(0.0, 5.8, 4.0, 12, [3.0, 2.55, 0.65, 1.0], [2.45, 1.85, 0.35, 1.0]);
+    b.push_quad([-3.6, 8.6], [3.6, 8.6], [3.0, 6.8], [-3.0, 6.8], [3.0, 0.24, 0.34, 1.0]);
     b.build()
 }
 
@@ -1077,6 +1126,7 @@ pub fn init_assets(
         scale_green: meshes.add(make_scale_mesh([0.22, 2.95, 0.58, 1.0])),
         scale_gold: meshes.add(make_scale_mesh([2.95, 2.25, 0.26, 1.0])),
         scale_magenta: meshes.add(make_scale_mesh([2.95, 0.24, 2.35, 1.0])),
+        scale_red: meshes.add(make_scale_mesh([3.0, 0.32, 0.14, 1.0])),
         rose_blue: meshes.add(make_rose_mesh(
             [0.24, 0.62, 3.0, 0.96],
             [0.42, 1.35, 3.0, 1.0],
@@ -1091,6 +1141,7 @@ pub fn init_assets(
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
+        alice_doll: meshes.add(make_alice_doll_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1113,6 +1164,7 @@ pub fn init_assets(
         boss_yukari: meshes.add(make_boss_yukari_mesh()),
         boss_remilia: meshes.add(make_boss_remilia_mesh()),
         boss_kaguya: meshes.add(make_boss_kaguya_mesh()),
+        boss_alice: meshes.add(make_boss_alice_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

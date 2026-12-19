@@ -96,6 +96,7 @@ pub enum BulletKind {
     ScaleGreen,
     ScaleGold,
     ScaleMagenta,
+    ScaleRed,
     RoseBlue,
     RoseRed,
     WhiteCapsule,
@@ -136,6 +137,7 @@ impl BulletKind {
             Self::ScaleGreen => assets.scale_green.clone(),
             Self::ScaleGold => assets.scale_gold.clone(),
             Self::ScaleMagenta => assets.scale_magenta.clone(),
+            Self::ScaleRed => assets.scale_red.clone(),
             Self::RoseBlue => assets.rose_blue.clone(),
             Self::RoseRed => assets.rose_red.clone(),
             Self::WhiteCapsule => assets.white_capsule.clone(),
@@ -161,6 +163,7 @@ impl BulletKind {
                 | Self::ScaleGreen
                 | Self::ScaleGold
                 | Self::ScaleMagenta
+                | Self::ScaleRed
         )
     }
 
@@ -192,7 +195,8 @@ impl BulletKind {
             | Self::ScaleBlue
             | Self::ScaleGreen
             | Self::ScaleGold
-            | Self::ScaleMagenta => 3.0,
+            | Self::ScaleMagenta
+            | Self::ScaleRed => 3.0,
         }
     }
 }
@@ -806,6 +810,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            18 => assets.boss_alice.clone(),
             17 => assets.boss_kaguya.clone(),
             16 => assets.boss_remilia.clone(),
             15 => assets.boss_yukari.clone(),
@@ -1245,6 +1250,8 @@ pub fn fixed_simulation_step(
             85.0
         } else if (190..=195).contains(&eb.tag) {
             90.0
+        } else if (200..=206).contains(&eb.tag) {
+            92.0
         } else {
             40.0
         };
@@ -1337,7 +1344,7 @@ pub fn sync_visuals_and_bridge(
             hxt.rotation = Quat::from_rotation_z(spin);
             let base = if state.spell_id == 3 || state.spell_id == 15 {
                 1.48
-            } else if state.spell_id == 16 || state.spell_id == 17 {
+            } else if state.spell_id == 16 || state.spell_id == 17 || state.spell_id == 18 {
                 1.36
             } else if state.spell_id == 4 {
                 1.18

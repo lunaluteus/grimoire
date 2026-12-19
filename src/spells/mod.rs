@@ -15,6 +15,7 @@ pub mod s14_trinitarian;
 pub mod s15_danmaku_barrier;
 pub mod s16_scarlet_gensokyo;
 pub mod s17_hourai_branch;
+pub mod s18_shanghai_hourai;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -29,6 +30,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        18 => SpellMeta {
+            base_hp: 7400.0,
+            time_limit: 68.0,
+            base_bonus: 7_800_000,
+            is_survival: false,
+        },
         17 => SpellMeta {
             base_hp: 7600.0,
             time_limit: 70.0,
@@ -146,6 +153,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        18 => s18_shanghai_hourai::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         17 => s17_hourai_branch::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         16 => s16_scarlet_gensokyo::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         15 => s15_danmaku_barrier::step(commands, state, assets, player_pos, boss_pos, e_bullets),
