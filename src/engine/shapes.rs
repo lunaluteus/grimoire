@@ -52,6 +52,10 @@ pub struct DanmakuAssets {
     pub scale_gold: Handle<Mesh>,
     pub scale_magenta: Handle<Mesh>,
     pub scale_red: Handle<Mesh>,
+    pub card_red: Handle<Mesh>,
+    pub card_gold: Handle<Mesh>,
+    pub card_white: Handle<Mesh>,
+    pub card_violet: Handle<Mesh>,
     pub rose_blue: Handle<Mesh>,
     pub rose_red: Handle<Mesh>,
     pub white_capsule: Handle<Mesh>,
@@ -60,6 +64,7 @@ pub struct DanmakuAssets {
     pub familiar_orb: Handle<Mesh>,
     pub alice_doll: Handle<Mesh>,
     pub patchouli_stone: Handle<Mesh>,
+    pub yinyang_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -85,6 +90,7 @@ pub struct DanmakuAssets {
     pub boss_kaguya: Handle<Mesh>,
     pub boss_alice: Handle<Mesh>,
     pub boss_patchouli: Handle<Mesh>,
+    pub boss_reimu: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -687,6 +693,80 @@ fn make_patchouli_stone_mesh() -> Mesh {
     b.build()
 }
 
+/// Hakurei Ofuda talisman card bullet (pointing along +X), matching IN happou.png / musou_san.png / fantasy_nature.png:
+/// colored luminous paper border, crisp white parchment body, and centered calligraphy ink glyphs.
+fn make_card_mesh(border: [f32; 4], ink: [f32; 4]) -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Outer soft HDR glow
+    b.push_quad([-8.8, -6.4], [8.8, -6.4], [8.8, 6.4], [-8.8, 6.4], [border[0] * 0.45, border[1] * 0.45, border[2] * 0.45, 0.34]);
+    // Crisp colored paper frame
+    b.push_quad([-7.2, -5.0], [7.2, -5.0], [7.2, 5.0], [-7.2, 5.0], border);
+    // Pure white inner parchment
+    b.push_quad([-5.6, -3.5], [5.6, -3.5], [5.6, 3.5], [-5.6, 3.5], [2.95, 2.95, 2.98, 1.0]);
+    // Stylized shrine calligraphy ink strokes along the card axis
+    b.push_quad([-4.2, -0.75], [4.2, -0.75], [4.2, 0.75], [-4.2, 0.75], ink);
+    b.push_quad([1.2, -2.4], [2.6, -2.4], [2.6, 2.4], [1.2, 2.4], ink);
+    b.push_quad([-3.2, -2.2], [-1.8, -2.2], [-1.8, 2.2], [-3.2, 2.2], ink);
+    b.build()
+}
+
+/// Reimu Hakurei silhouette: crimson-white miko hakama & detached sleeves, giant iconic scarlet bow,
+/// dark bob with white hair tubes, and floating Gohei purification wand (IN Stage 4A / Last Word).
+fn make_boss_reimu_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Sacred crimson-gold Hakurei aura & crisp shrine halo
+    b.push_disc(0.0, 2.0, 44.0, 36, [1.85, 0.28, 0.42, 0.48], [0.45, 0.06, 0.14, 0.0]);
+    b.push_ring(28.5, 31.5, 36, [3.0, 2.65, 2.55, 0.85]);
+    // Giant iconic scarlet twin-wing hair ribbon behind head
+    b.push_tri([-2.0, 19.5], [-19.5, 26.0], [-14.5, 13.0], [3.0, 0.18, 0.26, 1.0]);
+    b.push_tri([2.0, 19.5], [19.5, 26.0], [14.5, 13.0], [3.0, 0.18, 0.26, 1.0]);
+    // Dark auburn-black hair
+    b.push_disc(0.0, 14.8, 8.6, 18, [0.16, 0.08, 0.10, 1.0], [0.08, 0.04, 0.06, 1.0]);
+    // Crimson miko hakama skirt & white ruffled trim
+    b.push_tri([0.0, 10.0], [-17.5, -21.0], [17.5, -21.0], [2.75, 0.16, 0.26, 1.0]);
+    b.push_quad([-17.2, -21.0], [17.2, -21.0], [15.8, -17.8], [-15.8, -17.8], [2.85, 2.85, 2.95, 0.98]);
+    // White miko vest, yellow collar tie & detached red-white flowing sleeves
+    b.push_quad([-10.5, 10.0], [10.5, 10.0], [8.2, -1.5], [-8.2, -1.5], [2.85, 2.85, 2.95, 1.0]);
+    b.push_quad([-17.0, 8.0], [-10.0, 9.2], [-11.5, -2.5], [-18.5, -3.5], [2.75, 0.18, 0.28, 1.0]);
+    b.push_quad([10.0, 9.2], [17.0, 8.0], [18.5, -3.5], [11.5, -2.5], [2.75, 0.18, 0.28, 1.0]);
+    b.push_quad([-4.5, 6.2], [4.5, 6.2], [3.8, 3.0], [-3.8, 3.0], [3.0, 2.45, 0.35, 1.0]);
+    // Head & white side hair tubes
+    b.push_disc(0.0, 15.2, 6.8, 16, [2.55, 2.22, 2.08, 1.0], [2.25, 1.92, 1.80, 1.0]);
+    b.push_quad([-8.4, 12.0], [-6.2, 12.0], [-6.6, 5.2], [-8.8, 5.2], [2.95, 2.95, 3.0, 1.0]);
+    b.push_quad([6.2, 12.0], [8.4, 12.0], [8.8, 5.2], [6.6, 5.2], [2.95, 2.95, 3.0, 1.0]);
+    // Floating Gohei purification wand (御币) to her right
+    b.push_line([18.0, -10.0], [26.0, 15.0], 2.0, [2.65, 1.95, 0.72, 1.0]);
+    b.push_quad([22.5, 13.5], [30.5, 16.5], [28.5, 9.5], [20.5, 6.5], [3.0, 3.0, 3.0, 0.98]);
+    b.push_quad([24.5, 8.2], [32.0, 11.0], [30.0, 4.0], [22.5, 1.2], [2.85, 2.85, 2.95, 0.94]);
+    b.build()
+}
+
+/// Hakurei Yin-Yang Orb familiar (阴阳玉) for Reimu's 7-orb Fantasy Nature ring (fantasy_nature.png).
+fn make_yinyang_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft violet-crimson sacred halo
+    b.push_disc(0.0, 0.0, 21.0, 24, [2.10, 0.45, 1.65, 0.55], [0.45, 0.08, 0.65, 0.0]);
+    // Bright white outer crystal ring
+    b.push_ring(12.2, 14.2, 28, [3.0, 2.95, 3.0, 0.96]);
+    // Base white pearl disc
+    b.push_disc(0.0, 0.0, 12.4, 28, [2.95, 2.95, 3.0, 1.0], [2.65, 2.65, 2.85, 1.0]);
+    // Crimson Yang half (right semicircle)
+    let crimson = [2.75, 0.22, 0.36, 1.0];
+    let white = [2.95, 2.95, 3.0, 1.0];
+    let segs = 14_usize;
+    for i in 0..segs {
+        let a0 = -std::f32::consts::FRAC_PI_2 + (i as f32 / segs as f32) * std::f32::consts::PI;
+        let a1 = -std::f32::consts::FRAC_PI_2 + ((i + 1) as f32 / segs as f32) * std::f32::consts::PI;
+        b.push_tri([0.0, 0.0], [a0.cos() * 12.2, a0.sin() * 12.2], [a1.cos() * 12.2, a1.sin() * 12.2], crimson);
+    }
+    // Classic S-curve lobes + contrasting inner eyes
+    b.push_disc(0.0, 6.1, 6.1, 18, crimson, crimson);
+    b.push_disc(0.0, -6.1, 6.1, 18, white, white);
+    b.push_disc(0.0, 6.1, 2.1, 12, white, white);
+    b.push_disc(0.0, -6.1, 2.1, 12, crimson, crimson);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1207,6 +1287,10 @@ pub fn init_assets(
         scale_gold: meshes.add(make_scale_mesh([2.95, 2.25, 0.26, 1.0])),
         scale_magenta: meshes.add(make_scale_mesh([2.95, 0.24, 2.35, 1.0])),
         scale_red: meshes.add(make_scale_mesh([3.0, 0.32, 0.14, 1.0])),
+        card_red: meshes.add(make_card_mesh([3.0, 0.22, 0.28, 1.0], [1.45, 0.12, 0.18, 1.0])),
+        card_gold: meshes.add(make_card_mesh([2.95, 2.35, 0.35, 1.0], [1.15, 0.72, 0.10, 1.0])),
+        card_white: meshes.add(make_card_mesh([2.45, 2.50, 2.65, 1.0], [0.18, 0.18, 0.26, 1.0])),
+        card_violet: meshes.add(make_card_mesh([2.35, 0.42, 3.0, 1.0], [0.85, 0.16, 1.45, 1.0])),
         rose_blue: meshes.add(make_rose_mesh(
             [0.24, 0.62, 3.0, 0.96],
             [0.42, 1.35, 3.0, 1.0],
@@ -1223,6 +1307,7 @@ pub fn init_assets(
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
         alice_doll: meshes.add(make_alice_doll_mesh()),
         patchouli_stone: meshes.add(make_patchouli_stone_mesh()),
+        yinyang_orb: meshes.add(make_yinyang_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1247,6 +1332,7 @@ pub fn init_assets(
         boss_kaguya: meshes.add(make_boss_kaguya_mesh()),
         boss_alice: meshes.add(make_boss_alice_mesh()),
         boss_patchouli: meshes.add(make_boss_patchouli_mesh()),
+        boss_reimu: meshes.add(make_boss_reimu_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

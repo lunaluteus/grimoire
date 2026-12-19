@@ -14,6 +14,7 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 
 | # | Release Date | Remix Title | Original Reference |
 |---|--------------|-------------|--------------------|
+| `#20` | `2026-12-20` | 梦想「八方鬼缚 · 梦想封印 · 梦想天生 ~ Shrine Mandala · Fantasy Seal · Fantasy Nature」 | 《东方永夜抄》Stage 4A & Last Word · 博丽灵梦 · 神技「八方鬼縛陣」 / 霊符「夢想封印　散」 / 「夢想天生」 |
 | `#19` | `2026-12-20` | 七曜「静谧月神 · 皇家圣焰 · 贤者之石 ~ Seven Luminaries: Selene · Royal Flare · Philosopher's Stone」 | 《东方红魔乡》Extra 道中 · 帕秋莉 · 月符「サイレントセレナ」 / 日符「ロイヤルフレア」 / 火水木金土符「賢者の石」 |
 | `#18` | `2026-12-20` | 咒诅「魔彩光的上海人偶 · 蓬莱丝偶戏 ~ Artful Shanghai · Hourai Marionette」 | 《东方妖妖梦》Stage 3 终符 · 爱丽丝 · 咒詛「魔彩光の上海人形」 / 咒詛「首吊り蓬莱人形」 |
 | `#17` | `2026-12-18` | 神宝「蓬莱玉枝 · 梦色七彩乡 ~ Jeweled Branch · Seven-Colored Paradise」 | 《东方永夜抄》Stage 6B 终符 · 蓬莱山辉夜 · 神宝「蓬莱の玉の枝 -夢色の郷-」 |

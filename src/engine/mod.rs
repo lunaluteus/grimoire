@@ -100,6 +100,10 @@ pub enum BulletKind {
     ScaleGold,
     ScaleMagenta,
     ScaleRed,
+    CardRed,
+    CardGold,
+    CardWhite,
+    CardViolet,
     RoseBlue,
     RoseRed,
     WhiteCapsule,
@@ -144,6 +148,10 @@ impl BulletKind {
             Self::ScaleGold => assets.scale_gold.clone(),
             Self::ScaleMagenta => assets.scale_magenta.clone(),
             Self::ScaleRed => assets.scale_red.clone(),
+            Self::CardRed => assets.card_red.clone(),
+            Self::CardGold => assets.card_gold.clone(),
+            Self::CardWhite => assets.card_white.clone(),
+            Self::CardViolet => assets.card_violet.clone(),
             Self::RoseBlue => assets.rose_blue.clone(),
             Self::RoseRed => assets.rose_red.clone(),
             Self::WhiteCapsule => assets.white_capsule.clone(),
@@ -173,6 +181,10 @@ impl BulletKind {
                 | Self::ScaleGold
                 | Self::ScaleMagenta
                 | Self::ScaleRed
+                | Self::CardRed
+                | Self::CardGold
+                | Self::CardWhite
+                | Self::CardViolet
         )
     }
 
@@ -208,7 +220,11 @@ impl BulletKind {
             | Self::ScaleGreen
             | Self::ScaleGold
             | Self::ScaleMagenta
-            | Self::ScaleRed => 3.0,
+            | Self::ScaleRed
+            | Self::CardRed
+            | Self::CardGold
+            | Self::CardWhite
+            | Self::CardViolet => 3.0,
         }
     }
 }
@@ -822,6 +838,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            20 => assets.boss_reimu.clone(),
             19 => assets.boss_patchouli.clone(),
             18 => assets.boss_alice.clone(),
             17 => assets.boss_kaguya.clone(),
@@ -1361,6 +1378,7 @@ pub fn sync_visuals_and_bridge(
                 || state.spell_id == 17
                 || state.spell_id == 18
                 || state.spell_id == 19
+                || state.spell_id == 20
             {
                 1.36
             } else if state.spell_id == 4 {
