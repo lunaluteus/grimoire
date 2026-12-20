@@ -80,6 +80,7 @@ pub struct DanmakuAssets {
     pub third_eye_orb: Handle<Mesh>,
     pub onbashira_orb: Handle<Mesh>,
     pub taoist_wheel_orb: Handle<Mesh>,
+    pub backdoor_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -114,6 +115,7 @@ pub struct DanmakuAssets {
     pub boss_satori: Handle<Mesh>,
     pub boss_kanako: Handle<Mesh>,
     pub boss_miko: Handle<Mesh>,
+    pub boss_okina: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1499,6 +1501,89 @@ fn make_taoist_wheel_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Okina Matara silhouette (TH16 Hidden Star in Four Seasons Stage 6 Final Boss):
+/// four vibrant seasonal flame wings behind her open Backdoor (`后户`: spring pink, summer emerald,
+/// winter ice-cyan, autumn orange), dark purple-trimmed hinged double Backdoor panels & stone throne,
+/// deep emerald-green skirt, saffron-gold central tabard embroidered with golden-green Big Dipper
+/// stars, fluffy blonde wavy hair under a dark indigo pointed court cap with brown brim, and
+/// crimson-rimmed hand drum (`鼓`) held aloft!
+fn make_boss_okina_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let flame_pink = [2.85, 0.65, 1.95, 0.85];
+    let flame_green = [0.25, 2.65, 0.45, 0.85];
+    let flame_cyan = [0.35, 2.55, 3.05, 0.85];
+    let flame_orange = [2.95, 1.15, 0.12, 0.85];
+    let door_dark = [0.16, 0.12, 0.24, 0.98];
+    let door_panel = [0.42, 0.30, 0.56, 0.96];
+    let skirt_green = [0.14, 1.25, 0.48, 1.0];
+    let gold_tabard = [2.45, 1.62, 0.18, 1.0];
+    let star_glow = [2.75, 2.95, 0.85, 1.0];
+    let hair_blonde = [2.65, 2.35, 1.38, 1.0];
+    let hair_shade = [2.05, 1.72, 0.88, 1.0];
+    let cap_indigo = [0.14, 0.18, 0.44, 1.0];
+    let cap_brim = [1.45, 1.12, 0.76, 1.0];
+    let drum_red = [2.55, 0.24, 0.28, 1.0];
+    let dark = [0.08, 0.07, 0.12, 1.0];
+
+    // Four iconic seasonal flames flaring behind Okina's Backdoor
+    b.push_tri([-16.0, -6.0], [-42.0, 14.0], [-20.0, 12.0], flame_pink);
+    b.push_tri([-14.0, 10.0], [-20.0, 42.0], [-5.0, 22.0], flame_green);
+    b.push_tri([4.0, 14.0], [16.0, 44.0], [19.0, 16.0], flame_cyan);
+    b.push_tri([16.0, -6.0], [42.0, 20.0], [22.0, 10.0], flame_orange);
+
+    // Open hinged double Backdoor panels (`后户`) + slate throne back
+    b.push_quad([-25.0, 16.0], [-14.0, 12.0], [-14.0, -18.0], [-25.0, -15.0], door_dark);
+    b.push_quad([-23.5, 13.5], [-15.5, 10.5], [-15.5, -16.0], [-23.5, -13.5], door_panel);
+    b.push_quad([14.0, 12.0], [25.0, 16.0], [25.0, -15.0], [14.0, -18.0], door_dark);
+    b.push_quad([15.5, 10.5], [23.5, 13.5], [23.5, -13.5], [15.5, -16.0], door_panel);
+    b.push_quad([-13.0, 14.0], [13.0, 14.0], [13.0, -19.0], [-13.0, -19.0], door_dark);
+
+    // Emerald-green full skirt + dark boots
+    b.push_tri([0.0, 2.0], [-20.0, -18.5], [20.0, -18.5], skirt_green);
+    b.push_quad([-10.5, -18.0], [-5.5, -18.0], [-6.5, -24.5], [-11.5, -24.5], dark);
+    b.push_quad([5.5, -18.0], [10.5, -18.0], [11.5, -24.5], [6.5, -24.5], dark);
+
+    // Saffron-gold imperial tabard (`前垂`) with Big Dipper stars & black border
+    b.push_quad([-13.0, 9.5], [13.0, 9.5], [12.5, -2.0], [-12.5, -2.0], gold_tabard);
+    b.push_quad([-7.2, 10.5], [7.2, 10.5], [7.6, -20.5], [-7.6, -20.5], dark);
+    b.push_quad([-5.8, 9.6], [5.8, 9.6], [6.2, -19.4], [-6.2, -19.4], gold_tabard);
+    // Big Dipper (`北斗七星`) golden-green stars down the tabard
+    for &(sx, sy) in &[(-2.2_f32, 6.2_f32), (1.8, 2.8), (-1.4, -1.2), (2.2, -5.8), (-1.8, -10.5), (1.6, -15.2)] {
+        b.push_disc(sx, sy, 1.9, 10, star_glow, skirt_green);
+    }
+
+    // Crimson-rimmed hand drum (`鼓`) held aloft on her right/viewer-right side
+    b.push_disc(17.2, 12.2, 7.2, 18, drum_red, dark);
+    b.push_disc(17.2, 12.2, 5.6, 18, [2.45, 2.15, 2.15, 1.0], [1.95, 1.15, 1.55, 1.0]);
+    b.push_line([17.2, 5.2], [15.5, -2.0], 1.4, drum_red);
+    b.push_line([18.4, 5.2], [20.0, -1.5], 1.4, drum_red);
+
+    // Head, blonde wavy shoulder hair & dark indigo pointed court cap with brown brim
+    b.push_disc(0.0, 16.0, 7.4, 18, [2.58, 2.46, 2.28, 1.0], [2.25, 2.10, 1.95, 1.0]);
+    b.push_disc(-9.2, 13.8, 5.2, 14, hair_blonde, hair_shade);
+    b.push_disc(9.2, 13.8, 5.2, 14, hair_blonde, hair_shade);
+    b.push_disc(0.0, 18.8, 8.6, 18, hair_blonde, hair_shade);
+    // Court cap (angled slightly like portrait.png!)
+    b.push_tri([-2.0, 31.5], [-12.5, 21.2], [9.5, 23.0], cap_indigo);
+    b.push_quad([-11.5, 22.8], [9.8, 24.4], [9.0, 20.6], [-12.2, 19.0], cap_brim);
+    b.build()
+}
+
+/// Orbiting Four-Seasons Backdoor Portal familiar surrounding Okina Matara.
+fn make_backdoor_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 16.0, 24, [1.45, 0.62, 2.85, 0.56], [0.22, 0.14, 0.95, 0.0]);
+    b.push_quad([-7.2, 9.6], [7.2, 9.6], [7.2, -9.6], [-7.2, -9.6], [0.16, 0.12, 0.30, 0.96]);
+    b.push_ring(10.5, 13.0, 24, [2.75, 2.15, 0.65, 0.92]);
+    // 4 seasonal sparks at cardinal points
+    b.push_disc(-11.8, 0.0, 2.8, 10, [2.95, 0.72, 2.05, 1.0], [1.85, 0.22, 1.10, 0.0]);
+    b.push_disc(0.0, 11.8, 2.8, 10, [0.30, 2.75, 0.55, 1.0], [0.10, 1.25, 0.25, 0.0]);
+    b.push_disc(11.8, 0.0, 2.8, 10, [2.95, 1.20, 0.18, 1.0], [1.65, 0.42, 0.05, 0.0]);
+    b.push_disc(0.0, -11.8, 2.8, 10, [0.42, 2.65, 3.05, 1.0], [0.15, 1.15, 1.85, 0.0]);
+    b.push_disc(0.0, 0.0, 4.4, 14, [3.05, 2.95, 3.15, 1.0], [1.15, 0.52, 2.85, 0.95]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2065,6 +2150,7 @@ pub fn init_assets(
         third_eye_orb: meshes.add(make_third_eye_orb_mesh()),
         onbashira_orb: meshes.add(make_onbashira_orb_mesh()),
         taoist_wheel_orb: meshes.add(make_taoist_wheel_orb_mesh()),
+        backdoor_orb: meshes.add(make_backdoor_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2098,6 +2184,7 @@ pub fn init_assets(
         boss_satori: meshes.add(make_boss_satori_mesh()),
         boss_kanako: meshes.add(make_boss_kanako_mesh()),
         boss_miko: meshes.add(make_boss_miko_mesh()),
+        boss_okina: meshes.add(make_boss_okina_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
