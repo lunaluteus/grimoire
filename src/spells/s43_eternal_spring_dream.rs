@@ -17,21 +17,21 @@
 //!     soul held in her right hand, dark-cobalt dream book cradled in her left arm) + 5 orbiting
 //!     luminous Dream-Soul Spheres (`dream_soul_orb`).
 //!   - Phase 0 (HP 100% -> 75% — 夢符「緋色の圧迫悪夢」 Scarlet Oppressive Nightmare):
-//!     * Dense scarlet-crimson white-cored petal rings (`ScaleRed`, `RiceRed`, `TAG_SCARLET_DREAM`)
+//!     * Dense scarlet-crimson white-cored petal rings (`ScaleRed`, `RiceRed`, tags 250..=251)
 //!       blooming from Doremy & twin dream-ring anchors, decelerating then drifting downward in
 //!       oppressive curving scarlet clouds!
 //!   - Phase 1 (HP 75% -> 50% — 夢符「藍色の愁三重夢」 & 夢符「刈安色の迷夢」 Indigo & Ochre Dreams):
 //!     * Alternates glowing indigo-violet star-ring constellations (`StarViolet`, `ScaleBlue`,
-//!       `TAG_INDIGO_RING`) that expand into triple circular dream wreaths with golden-ochre
-//!       sweeping petal spirals (`ScaleGold`, `RiceGold`, `TAG_OCHRE_WAVE`)!
+//!       tag 252) that expand into triple circular dream wreaths with golden-ochre sweeping petal
+//!       spirals (`ScaleGold`, `RiceGold`, tag 253)!
 //!   - Phase 2 (HP 50% -> 25% — 夢符「ドリームキャッチャー」 Dream Catcher):
 //!     * Luminous cobalt-violet orb nodes (`OrbBlue`) materialize around the arena and stitch
-//!       criss-crossing straight white-violet laser-needle chords (`KnifeBlue`, `RiceWhite`,
-//!       `TAG_DREAM_CATCHER`) forming an unmistakable geometric dreamcatcher web!
+//!       criss-crossing straight white-violet laser-needle chords (`KnifeBlue`, `RiceWhite`)
+//!       forming an unmistakable geometric dreamcatcher web!
 //!   - Phase 3 (HP 25% -> 0% — 月符「紺色の狂夢」 Ultramarine Lunatic Dream):
-//!     * Hypnotic cycloidal looping ribbons of pink-magenta (`PillRed`, `ScaleMagenta`) and
-//!       deep-ultramarine (`PillBlue`, `ScaleBlue`) dream capsules (`TAG_LUNATIC_DREAM`) curling
-//!       around Doremy in grand spiral dream-vortexes!
+//!     * Hypnotic cycloidal looping ribbons of pink-magenta (`PillRed`, `ScaleMagenta`, tag 254)
+//!       and deep-ultramarine (`PillBlue`, `ScaleBlue`, tag 255) dream capsules curling around
+//!       Doremy in grand spiral dream-vortexes!
 
 use crate::bridge::SFX_REWIND;
 use crate::engine::{
@@ -41,11 +41,12 @@ use crate::engine::{
 use bevy::prelude::*;
 use std::f32::consts::{FRAC_PI_2, TAU};
 
-const TAG_SCARLET_DREAM: u8 = 250;
-const TAG_INDIGO_RING: u8 = 251;
-const TAG_OCHRE_WAVE: u8 = 252;
-const TAG_DREAM_CATCHER: u8 = 253;
-const TAG_LUNATIC_DREAM: u8 = 254;
+const TAG_SCARLET_CW: u8 = 250;
+const TAG_SCARLET_CCW: u8 = 251;
+const TAG_INDIGO_RING: u8 = 252;
+const TAG_OCHRE_WAVE: u8 = 253;
+const TAG_LUNATIC_CW: u8 = 254;
+const TAG_LUNATIC_CCW: u8 = 255;
 
 pub fn step(
     commands: &mut Commands,
@@ -111,6 +112,58 @@ pub fn step(
     state.spell_phase_age = state.spell_phase_age.wrapping_add(1);
     let age = state.spell_phase_age;
 
+    // Per-frame bullet kinematics for Doremy's dream patterns (tags 250..=255)
+    for (_, _, mut eb, _) in e_bullets.iter_mut() {
+        match eb.tag {
+            TAG_SCARLET_CW | TAG_SCARLET_CCW => {
+                if eb.age < 42 {
+                    eb.vel *= 0.992;
+                }
+                if eb.age >= 24 && eb.age < 130 {
+                    let turn: f32 = if eb.tag == TAG_SCARLET_CW { 0.011 } else { -0.011 };
+                    let c = turn.cos();
+                    let s = turn.sin();
+                    let v = eb.vel;
+                    eb.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c - 0.68);
+                    eb.angle = eb.vel.y.atan2(eb.vel.x) - FRAC_PI_2;
+                }
+            }
+            TAG_INDIGO_RING => {
+                if eb.age >= 20 && eb.age < 105 {
+                    let turn: f32 = if eb.stored_vel.x >= 0.0 { 0.009 } else { -0.009 };
+                    let c = turn.cos();
+                    let s = turn.sin();
+                    let v = eb.vel;
+                    eb.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
+                    eb.angle = eb.vel.y.atan2(eb.vel.x) - FRAC_PI_2;
+                }
+            }
+            TAG_OCHRE_WAVE => {
+                if eb.age >= 10 && eb.age < 145 {
+                    let dir: f32 = if eb.stored_vel.y >= 0.0 { 1.0 } else { -1.0 };
+                    let sway = dir * 0.018 * ((eb.age as f32 * 0.075).cos());
+                    let c = sway.cos();
+                    let s = sway.sin();
+                    let v = eb.vel;
+                    eb.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
+                    eb.angle = eb.vel.y.atan2(eb.vel.x) - FRAC_PI_2;
+                }
+            }
+            TAG_LUNATIC_CW | TAG_LUNATIC_CCW => {
+                if eb.age >= 8 && eb.age < 78 {
+                    let sign: f32 = if eb.tag == TAG_LUNATIC_CW { 1.0 } else { -1.0 };
+                    let turn = sign * 0.020 * (1.0 - (eb.age as f32 / 95.0));
+                    let c = turn.cos();
+                    let s = turn.sin();
+                    let v = eb.vel;
+                    eb.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
+                    eb.angle = eb.vel.y.atan2(eb.vel.x) - FRAC_PI_2;
+                }
+            }
+            _ => {}
+        }
+    }
+
     // Gentle, dreamy floating boss motion tailored to each phase
     state.boss_target = match phase {
         0 => Vec2::new(
@@ -134,9 +187,6 @@ pub fn step(
     match phase {
         // =========================================================================
         // PHASE 0: 夢符「緋色の圧迫悪夢」 (Scarlet Oppressive Nightmare)
-        // Dense blooming scarlet-red petal rings (`ScaleRed`, `RiceRed`) radiating
-        // from Doremy & twin shifting dream-ring anchors that gently decelerate
-        // and drift downward like oppressive crimson dream clouds!
         // =========================================================================
         0 => {
             state.overlay_tint = Color::srgba(0.24, 0.04, 0.14, 0.16);
@@ -154,8 +204,11 @@ pub fn step(
             if age % ring_cadence == 12 {
                 let wave = age / ring_cadence;
                 let spin = (wave as f32) * 0.37;
-                let dir_sign = if wave % 2 == 0 { 1.0_f32 } else { -1.0_f32 };
-                // Central crimson oppressive ring
+                let tag = if wave % 2 == 0 {
+                    TAG_SCARLET_CW
+                } else {
+                    TAG_SCARLET_CCW
+                };
                 for i in 0..petals {
                     let ang = spin + (i as f32 / petals as f32) * TAU;
                     let kind = if i % 2 == 0 {
@@ -171,19 +224,18 @@ pub fn step(
                         kind,
                         boss_pos + Vec2::new(ang.cos(), ang.sin()) * 16.0,
                         v,
-                        TAG_SCARLET_DREAM,
-                        dir_sign * 0.012,
-                        1.0,
+                        tag,
                     );
                 }
             }
 
-            // Twin flanking scarlet dream-cloud wreaths (oppressive curtain)
             if age % (ring_cadence * 2) == 30 {
-                let side = if (age / (ring_cadence * 2)) % 2 == 0 {
-                    1.0_f32
+                let even = (age / (ring_cadence * 2)) % 2 == 0;
+                let side = if even { 1.0_f32 } else { -1.0_f32 };
+                let tag = if even {
+                    TAG_SCARLET_CCW
                 } else {
-                    -1.0_f32
+                    TAG_SCARLET_CW
                 };
                 let anchor = boss_pos + Vec2::new(side * 92.0, -24.0);
                 let sub_n: usize = match state.difficulty {
@@ -194,30 +246,18 @@ pub fn step(
                 for i in 0..sub_n {
                     let ang = (i as f32 / sub_n as f32) * TAU + (age as f32) * 0.03;
                     let v = Vec2::new(ang.cos(), ang.sin()) * (102.0 * sp);
-                    spawn_enemy_bullet(
-                        commands,
-                        assets,
-                        BulletKind::ScaleRed,
-                        anchor,
-                        v,
-                        TAG_SCARLET_DREAM,
-                        -side * 0.015,
-                        1.0,
-                    );
+                    spawn_enemy_bullet(commands, assets, BulletKind::ScaleRed, anchor, v, tag);
                 }
             }
         }
 
         // =========================================================================
         // PHASE 1: 夢符「藍色の愁三重夢」 & 夢符「刈安色の迷夢」
-        // Alternates Indigo triple circular star-wreaths (`StarViolet`, `ScaleBlue`)
-        // with sweeping Golden-Ochre lemon-yellow petal spirals (`ScaleGold`, `RiceGold`)!
         // =========================================================================
         1 => {
             state.overlay_tint = Color::srgba(0.08, 0.12, 0.28, 0.18);
             let cycle = age % 180;
 
-            // First half (0..90): Indigo Three-Layered Dream (star circles + blue petals)
             if cycle < 90 && cycle % 28 == 8 {
                 let idx = cycle / 28;
                 let offset_x = match idx {
@@ -233,7 +273,6 @@ pub fn step(
                     Difficulty::Hard => 18,
                     Difficulty::Lunatic => 22,
                 };
-                // Circular ring of violet stars + surrounding cobalt scales moving together!
                 for i in 0..star_n {
                     let a = (i as f32 / star_n as f32) * TAU;
                     let ring_pos = center + Vec2::new(a.cos(), a.sin()) * 32.0;
@@ -244,9 +283,7 @@ pub fn step(
                         BulletKind::StarViolet,
                         ring_pos,
                         drift + radial,
-                        TAG_INDIGO_RING,
-                        0.0,
-                        1.0,
+                        0,
                     );
                     let outer_pos = center + Vec2::new(a.cos(), a.sin()) * 50.0;
                     spawn_enemy_bullet(
@@ -256,13 +293,10 @@ pub fn step(
                         outer_pos,
                         drift + radial * 1.45,
                         TAG_INDIGO_RING,
-                        if idx % 2 == 0 { 0.010 } else { -0.010 },
-                        1.0,
                     );
                 }
             }
 
-            // Second half (90..180): Ochre Confusion (curving golden-yellow petal waves)
             if cycle >= 90 && cycle % 9 == 0 {
                 let arms: usize = match state.difficulty {
                     Difficulty::Normal => 6,
@@ -271,7 +305,6 @@ pub fn step(
                 };
                 let t = (cycle - 90) as f32;
                 let base_ang = t * 0.095 + (age as f32 * 0.013);
-                let curve = if (age / 180) % 2 == 0 { 0.019_f32 } else { -0.019_f32 };
                 for k in 0..arms {
                     let ang = base_ang + (k as f32 / arms as f32) * TAU;
                     let kind = if k % 2 == 0 {
@@ -287,8 +320,6 @@ pub fn step(
                         boss_pos + Vec2::new(ang.cos(), ang.sin()) * 18.0,
                         v,
                         TAG_OCHRE_WAVE,
-                        curve,
-                        1.0,
                     );
                 }
             }
@@ -296,9 +327,6 @@ pub fn step(
 
         // =========================================================================
         // PHASE 2: 夢符「ドリームキャッチャー」 (Dream Sign "Dream Catcher")
-        // Glowing cobalt-violet orb nodes (`OrbBlue`, `OrbViolet`) appear across
-        // the upper/mid arena and fire criss-crossing straight white-blue needle
-        // beams (`KnifeBlue`, `RiceWhite`) forming a radiant dreamcatcher web!
         // =========================================================================
         2 => {
             state.overlay_tint = Color::srgba(0.14, 0.08, 0.30, 0.20);
@@ -323,7 +351,6 @@ pub fn step(
                         (a.cos() * radius).clamp(-205.0, 205.0),
                         (65.0 + a.sin() * 145.0).clamp(-130.0, 255.0),
                     );
-                    // Anchor dream orb drifting slowly
                     let aim_to_center = (Vec2::new(0.0, -40.0) - node_pos).normalize_or_zero();
                     spawn_enemy_bullet(
                         commands,
@@ -331,13 +358,10 @@ pub fn step(
                         BulletKind::OrbBlue,
                         node_pos,
                         aim_to_center * (52.0 * sp),
-                        TAG_DREAM_CATCHER,
-                        0.0,
-                        1.0,
+                        0,
                     );
-                    // Criss-crossing straight dreamcatcher needle chord (4 tightly spaced bolts!)
-                    let chord_ang = (player_pos - node_pos).to_angle()
-                        + if k % 2 == 0 { 0.36 } else { -0.36 };
+                    let d_p = player_pos - node_pos;
+                    let chord_ang = d_p.y.atan2(d_p.x) + if k % 2 == 0 { 0.36 } else { -0.36 };
                     let dir = Vec2::new(chord_ang.cos(), chord_ang.sin());
                     for s in 0..4 {
                         let bolt_spd = (165.0 + (s as f32) * 26.0) * sp;
@@ -352,18 +376,16 @@ pub fn step(
                             kind,
                             node_pos + dir * (s as f32 * 6.0),
                             dir * bolt_spd,
-                            TAG_DREAM_CATCHER,
-                            0.0,
-                            1.0,
+                            0,
                         );
                     }
                 }
             }
 
-            // Periodic purple star accent ring from Doremy
             if age % 72 == 40 {
                 let n = 12usize;
-                let base = (player_pos - boss_pos).to_angle();
+                let d_p = player_pos - boss_pos;
+                let base = d_p.y.atan2(d_p.x);
                 for i in 0..n {
                     let a = base + (i as f32 / n as f32) * TAU;
                     spawn_enemy_bullet(
@@ -372,9 +394,7 @@ pub fn step(
                         BulletKind::OrbViolet,
                         boss_pos,
                         Vec2::new(a.cos(), a.sin()) * (104.0 * sp),
-                        TAG_DREAM_CATCHER,
-                        0.0,
-                        1.0,
+                        0,
                     );
                 }
             }
@@ -382,9 +402,6 @@ pub fn step(
 
         // =========================================================================
         // PHASE 3: 月符「紺色の狂夢」 (Moon Sign "Ultramarine Lunatic Dream")
-        // Looping, spiraling pink-magenta (`PillRed`, `ScaleMagenta`) and deep-
-        // ultramarine (`PillBlue`, `ScaleBlue`) dream capsules curling in giant
-        // cycloidal ribbons around Doremy's lunar nightmare!
         // =========================================================================
         _ => {
             state.overlay_tint = Color::srgba(0.18, 0.05, 0.28, 0.22);
@@ -404,7 +421,6 @@ pub fn step(
                 let base_cw = t * 0.088 + (t * 0.025).sin() * 0.65;
                 let base_ccw = -t * 0.074 - (t * 0.021).cos() * 0.55;
                 for k in 0..streams {
-                    // Pink-magenta looping dream capsules (curving clockwise)
                     let a1 = base_cw + (k as f32 / streams as f32) * TAU;
                     let k1 = if (age / cadence) % 2 == 0 {
                         BulletKind::PillRed
@@ -417,12 +433,9 @@ pub fn step(
                         k1,
                         boss_pos + Vec2::new(a1.cos(), a1.sin()) * 20.0,
                         Vec2::new(a1.cos(), a1.sin()) * (126.0 * sp),
-                        TAG_LUNATIC_DREAM,
-                        0.021,
-                        1.0,
+                        TAG_LUNATIC_CW,
                     );
 
-                    // Deep-ultramarine looping dream capsules (curving counter-clockwise)
                     let a2 = base_ccw + (k as f32 / streams as f32) * TAU;
                     let k2 = if (age / cadence) % 2 == 0 {
                         BulletKind::PillBlue
@@ -435,16 +448,14 @@ pub fn step(
                         k2,
                         boss_pos + Vec2::new(a2.cos(), a2.sin()) * 20.0,
                         Vec2::new(a2.cos(), a2.sin()) * (114.0 * sp),
-                        TAG_LUNATIC_DREAM,
-                        -0.019,
-                        1.0,
+                        TAG_LUNATIC_CCW,
                     );
                 }
             }
 
-            // Periodic giant violet lunar dream orb pulse
             if age % 110 == 55 {
-                let aim = (player_pos - boss_pos).to_angle();
+                let d_p = player_pos - boss_pos;
+                let aim = d_p.y.atan2(d_p.x);
                 for j in -2..=2 {
                     let a = aim + (j as f32) * 0.28;
                     spawn_enemy_bullet(
@@ -453,59 +464,10 @@ pub fn step(
                         BulletKind::BigOrbViolet,
                         boss_pos,
                         Vec2::new(a.cos(), a.sin()) * (92.0 * sp),
-                        TAG_LUNATIC_DREAM,
-                        0.0,
-                        1.0,
+                        0,
                     );
                 }
             }
-        }
-    }
-
-    // Per-frame bullet kinematics for Doremy's dream patterns (tags 250..=254)
-    for (_, _, mut eb, _) in e_bullets.iter_mut() {
-        match eb.tag {
-            TAG_SCARLET_DREAM => {
-                // Gentle deceleration + dreamy downward scarlet drift
-                if eb.age < 42 {
-                    eb.vel *= 0.992;
-                }
-                if eb.age >= 24 && eb.age < 130 && eb.spin != 0.0 {
-                    let c = eb.spin.cos();
-                    let s = eb.spin.sin();
-                    eb.vel = Vec2::new(eb.vel.x * c - eb.vel.y * s, eb.vel.x * s + eb.vel.y * c);
-                    eb.vel.y -= 0.72;
-                }
-            }
-            TAG_INDIGO_RING => {
-                if eb.age >= 20 && eb.age < 110 && eb.spin != 0.0 {
-                    let c = eb.spin.cos();
-                    let s = eb.spin.sin();
-                    eb.vel = Vec2::new(eb.vel.x * c - eb.vel.y * s, eb.vel.x * s + eb.vel.y * c);
-                }
-            }
-            TAG_OCHRE_WAVE => {
-                // Sinusoidal ochre-yellow dream ribbon sway
-                if eb.age >= 10 && eb.age < 150 {
-                    let sway = eb.spin * ((eb.age as f32 * 0.075).cos());
-                    let c = sway.cos();
-                    let s = sway.sin();
-                    eb.vel = Vec2::new(eb.vel.x * c - eb.vel.y * s, eb.vel.x * s + eb.vel.y * c);
-                }
-            }
-            TAG_DREAM_CATCHER => {
-                // Crisp straight geometric web beams (constant velocity)
-            }
-            TAG_LUNATIC_DREAM => {
-                // Cycloidal curving dream ribbons that uncurl smoothly after 72 frames!
-                if eb.age >= 8 && eb.age < 78 && eb.spin != 0.0 {
-                    let turn = eb.spin * (1.0 - (eb.age as f32 / 95.0));
-                    let c = turn.cos();
-                    let s = turn.sin();
-                    eb.vel = Vec2::new(eb.vel.x * c - eb.vel.y * s, eb.vel.x * s + eb.vel.y * c);
-                }
-            }
-            _ => {}
         }
     }
 }
