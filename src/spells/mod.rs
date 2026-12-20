@@ -36,6 +36,7 @@ pub mod s35_asylum_of_danmaku;
 pub mod s36_peerless_wind_god;
 pub mod s37_apollo_hoax;
 pub mod s38_reverse_hierarchy;
+pub mod s39_needle_mountain;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -50,6 +51,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        39 => SpellMeta {
+            base_hp: 11800.0,
+            time_limit: 98.0,
+            base_bonus: 13_000_000,
+            is_survival: false,
+        },
         38 => SpellMeta {
             base_hp: 11600.0,
             time_limit: 96.0,
@@ -293,6 +300,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        39 => s39_needle_mountain::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         38 => s38_reverse_hierarchy::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         37 => s37_apollo_hoax::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         36 => s36_peerless_wind_god::step(commands, state, assets, player_pos, boss_pos, e_bullets),
