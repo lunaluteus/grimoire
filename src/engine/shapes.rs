@@ -30,6 +30,9 @@ pub struct DanmakuAssets {
     pub star_gold: Handle<Mesh>,
     pub star_blue: Handle<Mesh>,
     pub star_green: Handle<Mesh>,
+    pub star_red: Handle<Mesh>,
+    pub star_cyan: Handle<Mesh>,
+    pub star_violet: Handle<Mesh>,
     pub butterfly_blue: Handle<Mesh>,
     pub butterfly_purple: Handle<Mesh>,
     pub butterfly_red: Handle<Mesh>,
@@ -61,10 +64,12 @@ pub struct DanmakuAssets {
     pub white_capsule: Handle<Mesh>,
     pub laser_magenta: Handle<Mesh>,
     pub laser_cyan: Handle<Mesh>,
+    pub laser_spark: Handle<Mesh>,
     pub familiar_orb: Handle<Mesh>,
     pub alice_doll: Handle<Mesh>,
     pub patchouli_stone: Handle<Mesh>,
     pub yinyang_orb: Handle<Mesh>,
+    pub hakkero_ring: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -91,6 +96,7 @@ pub struct DanmakuAssets {
     pub boss_alice: Handle<Mesh>,
     pub boss_patchouli: Handle<Mesh>,
     pub boss_reimu: Handle<Mesh>,
+    pub boss_marisa: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -767,6 +773,67 @@ fn make_yinyang_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Marisa Kirisame silhouette: signature oversized pointed black witch hat with white ribbon bow,
+/// golden blonde hair with side braid, black-and-white apron dress, and glowing octagonal Mini-Hakkero (IN Stage 4B).
+fn make_boss_marisa_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Radiant golden-starlight aura & crisp starlight halo
+    b.push_disc(0.0, 2.0, 44.0, 36, [2.15, 1.72, 0.35, 0.48], [0.55, 0.25, 0.85, 0.0]);
+    b.push_ring(28.5, 31.5, 36, [3.0, 2.75, 1.45, 0.86]);
+    // Golden blonde hair & left side braid
+    let blonde = [2.95, 2.35, 0.45, 1.0];
+    let blonde_dark = [2.25, 1.65, 0.22, 1.0];
+    b.push_quad([-11.0, 14.5], [11.0, 14.5], [13.5, 0.5], [-13.5, 0.5], blonde_dark);
+    b.push_quad([-11.5, 10.0], [-7.5, 10.0], [-9.2, -5.5], [-13.0, -5.5], blonde);
+    // Black witch skirt & crisp white front apron with ruffled hem
+    let noir = [0.10, 0.10, 0.15, 1.0];
+    let white = [2.95, 2.95, 3.0, 1.0];
+    b.push_tri([0.0, 10.0], [-18.5, -21.0], [18.5, -21.0], noir);
+    b.push_tri([0.0, 7.0], [-11.5, -20.5], [11.5, -20.5], white);
+    b.push_quad([-17.8, -21.0], [17.8, -21.0], [16.5, -18.2], [-16.5, -18.2], white);
+    // Black waistcoat, white puffed sleeves & gold chest ribbon
+    b.push_quad([-9.8, 9.5], [9.8, 9.5], [8.2, -1.0], [-8.2, -1.0], noir);
+    b.push_disc(-12.2, 4.5, 5.2, 14, white, white);
+    b.push_disc(12.2, 4.5, 5.2, 14, white, white);
+    b.push_quad([-4.5, 5.5], [4.5, 5.5], [3.8, 2.5], [-3.8, 2.5], [3.0, 2.25, 0.28, 1.0]);
+    // Head
+    b.push_disc(0.0, 14.2, 6.8, 16, [2.58, 2.24, 2.08, 1.0], [2.28, 1.94, 1.80, 1.0]);
+    b.push_disc(0.0, 16.5, 7.2, 16, blonde, blonde_dark);
+    // Oversized pointed black witch hat: wide sweeping brim + tall crooked cone + white bow
+    b.push_quad([-22.5, 19.0], [22.5, 19.0], [18.5, 15.2], [-18.5, 15.2], noir);
+    b.push_tri([-11.5, 18.5], [11.5, 18.5], [3.5, 35.5], noir);
+    b.push_quad([-9.5, 20.8], [9.5, 20.8], [8.6, 18.4], [-8.6, 18.4], white);
+    b.push_tri([-1.5, 20.0], [-11.5, 24.5], [-10.0, 17.2], white);
+    b.push_tri([1.5, 20.0], [11.5, 24.5], [10.0, 17.2], white);
+    // Floating glowing octagonal Mini-Hakkero (八卦炉) to her right!
+    let hx = 21.5_f32;
+    let hy = 3.5_f32;
+    b.push_disc(hx, hy, 12.5, 16, [3.0, 2.65, 0.72, 0.72], [2.4, 1.2, 0.2, 0.0]);
+    b.push_disc(hx, hy, 7.6, 8, [3.0, 2.45, 0.45, 1.0], [2.85, 2.15, 0.35, 1.0]);
+    b.push_disc(hx, hy, 5.6, 8, [0.18, 0.16, 0.24, 1.0], [0.12, 0.10, 0.18, 1.0]);
+    b.push_disc(hx, hy, 3.0, 12, [3.2, 3.2, 3.0, 1.0], [3.0, 2.6, 0.8, 0.92]);
+    b.build()
+}
+
+/// Golden Mini-Hakkero magic ring familiar orbiting Marisa in Milky Way (milky_way_in.png).
+fn make_hakkero_ring_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let gold_hi = [3.0, 2.45, 0.55, 0.98];
+    let gold_mid = [2.45, 1.55, 0.22, 0.88];
+    // Warm golden aura
+    b.push_disc(0.0, 0.0, 20.5, 24, [2.45, 1.65, 0.32, 0.46], [1.4, 0.65, 0.10, 0.0]);
+    // Outer & inner luminous golden magic rings (exact match to milky_way_in.png!)
+    b.push_ring(11.4, 13.8, 28, gold_hi);
+    b.push_ring(7.6, 9.2, 24, gold_mid);
+    // Octagonal Bagua rune ticks between the two rings
+    for k in 0..8 {
+        let a = (k as f32 / 8.0) * TAU;
+        let (ca, sa) = (a.cos(), a.sin());
+        b.push_line([ca * 8.2, sa * 8.2], [ca * 12.6, sa * 12.6], 1.4, gold_hi);
+    }
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -996,6 +1063,16 @@ fn make_laser_mesh(edge_col: [f32; 4]) -> Mesh {
     let core = [3.2, 3.2, 3.2, 1.0];
     b.push_quad([0.0, -0.5], [1.0, -0.5], [1.0, 0.5], [0.0, 0.5], edge_col);
     b.push_quad([0.0, -0.22], [1.0, -0.22], [1.0, 0.22], [0.0, 0.22], core);
+    b.build()
+}
+
+/// Blinding Master Spark / Final Master Spark prismatic cannon mesh along +X ([0..1] in X, [-0.5..0.5] in Y).
+/// Wide pure-white HDR core with soft lavender-rose & golden-prism outer sheen (master_spark_in.png).
+fn make_spark_laser_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_quad([0.0, -0.50], [1.0, -0.50], [1.0, 0.50], [0.0, 0.50], [2.35, 0.65, 2.15, 0.56]);
+    b.push_quad([0.0, -0.41], [1.0, -0.41], [1.0, 0.41], [0.0, 0.41], [2.95, 2.45, 2.85, 0.84]);
+    b.push_quad([0.0, -0.33], [1.0, -0.33], [1.0, 0.33], [0.0, 0.33], [3.3, 3.3, 3.3, 0.98]);
     b.build()
 }
 
@@ -1265,6 +1342,9 @@ pub fn init_assets(
         star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
         star_blue: meshes.add(make_star_mesh([0.32, 0.62, 3.0, 1.0])),
         star_green: meshes.add(make_star_mesh([0.22, 3.0, 0.65, 1.0])),
+        star_red: meshes.add(make_star_mesh([3.0, 0.24, 0.30, 1.0])),
+        star_cyan: meshes.add(make_star_mesh([0.20, 2.65, 3.0, 1.0])),
+        star_violet: meshes.add(make_star_mesh([2.25, 0.38, 3.0, 1.0])),
         butterfly_blue: meshes.add(make_butterfly_mesh([0.32, 0.55, 3.0, 1.0], [0.55, 0.72, 1.65, 0.46])),
         butterfly_purple: meshes.add(make_butterfly_mesh([1.85, 0.42, 2.9, 1.0], [1.15, 0.58, 1.75, 0.46])),
         butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
@@ -1304,10 +1384,12 @@ pub fn init_assets(
         white_capsule: meshes.add(make_white_capsule_mesh()),
         laser_magenta: meshes.add(make_laser_mesh([2.8, 0.25, 1.75, 0.92])),
         laser_cyan: meshes.add(make_laser_mesh([0.22, 2.45, 3.0, 0.92])),
+        laser_spark: meshes.add(make_spark_laser_mesh()),
         familiar_orb: meshes.add(make_familiar_orb_mesh()),
         alice_doll: meshes.add(make_alice_doll_mesh()),
         patchouli_stone: meshes.add(make_patchouli_stone_mesh()),
         yinyang_orb: meshes.add(make_yinyang_orb_mesh()),
+        hakkero_ring: meshes.add(make_hakkero_ring_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1333,6 +1415,7 @@ pub fn init_assets(
         boss_alice: meshes.add(make_boss_alice_mesh()),
         boss_patchouli: meshes.add(make_boss_patchouli_mesh()),
         boss_reimu: meshes.add(make_boss_reimu_mesh()),
+        boss_marisa: meshes.add(make_boss_marisa_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

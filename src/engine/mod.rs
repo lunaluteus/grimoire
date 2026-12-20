@@ -78,6 +78,9 @@ pub enum BulletKind {
     StarGold,
     StarBlue,
     StarGreen,
+    StarRed,
+    StarCyan,
+    StarViolet,
     ButterflyBlue,
     ButterflyPurple,
     ButterflyRed,
@@ -126,6 +129,9 @@ impl BulletKind {
             Self::StarGold => assets.star_gold.clone(),
             Self::StarBlue => assets.star_blue.clone(),
             Self::StarGreen => assets.star_green.clone(),
+            Self::StarRed => assets.star_red.clone(),
+            Self::StarCyan => assets.star_cyan.clone(),
+            Self::StarViolet => assets.star_violet.clone(),
             Self::ButterflyBlue => assets.butterfly_blue.clone(),
             Self::ButterflyPurple => assets.butterfly_purple.clone(),
             Self::ButterflyRed => assets.butterfly_red.clone(),
@@ -199,7 +205,12 @@ impl BulletKind {
             | Self::OrbGreen
             | Self::OrbViolet => 3.3,
             Self::OrbCyan => 3.8,
-            Self::StarGold | Self::StarBlue | Self::StarGreen => 3.4,
+            Self::StarGold
+            | Self::StarBlue
+            | Self::StarGreen
+            | Self::StarRed
+            | Self::StarCyan
+            | Self::StarViolet => 3.4,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
             Self::BigOrbRed | Self::BigOrbViolet => 10.5,
             Self::RoseBlue | Self::RoseRed => 11.5,
@@ -291,6 +302,7 @@ pub struct PracticeState {
     pub boss_target: Vec2,
     pub gravity_pull: f32,
     pub core_hazard_r: f32,
+    pub spark_aim: f32,
     pub needs_reset: bool,
 }
 
@@ -334,6 +346,7 @@ impl Default for PracticeState {
             boss_target: Vec2::new(0.0, 165.0),
             gravity_pull: 0.0,
             core_hazard_r: 0.0,
+            spark_aim: -std::f32::consts::FRAC_PI_2,
             needs_reset: true,
         }
     }
@@ -586,6 +599,41 @@ pub fn spawn_laser(
     ));
 }
 
+pub fn spawn_spark_laser(
+    commands: &mut Commands,
+    assets: &DanmakuAssets,
+    origin: Vec2,
+    angle: f32,
+    sweep_vel: f32,
+    sweep_dur: u32,
+    length: f32,
+    half_width: f32,
+    telegraph_dur: u32,
+    active_dur: u32,
+    fade_dur: u32,
+) {
+    commands.spawn((
+        LaserBeam {
+            origin,
+            angle,
+            sweep_vel,
+            sweep_dur,
+            length,
+            half_width,
+            age: 0,
+            telegraph_dur,
+            active_dur,
+            fade_dur,
+            graze_cd: 0,
+        },
+        Mesh2d(assets.laser_spark.clone()),
+        MeshMaterial2d(assets.mat_white.clone()),
+        Transform::from_xyz(origin.x, origin.y, 13.0)
+            .with_rotation(Quat::from_rotation_z(angle))
+            .with_scale(Vec3::new(length, 2.2, 1.0)),
+    ));
+}
+
 pub fn spawn_split_bullet(
     commands: &mut Commands,
     assets: &DanmakuAssets,
@@ -829,6 +877,7 @@ pub fn reset_spell_if_needed(
     };
     state.gravity_pull = 0.0;
     state.core_hazard_r = 0.0;
+    state.spark_aim = -std::f32::consts::FRAC_PI_2;
     state.sfx_mask = SFX_SPELL_START;
     state.bomb_queued = false;
 
@@ -838,6 +887,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            21 => assets.boss_marisa.clone(),
             20 => assets.boss_reimu.clone(),
             19 => assets.boss_patchouli.clone(),
             18 => assets.boss_alice.clone(),
@@ -1379,6 +1429,7 @@ pub fn sync_visuals_and_bridge(
                 || state.spell_id == 18
                 || state.spell_id == 19
                 || state.spell_id == 20
+                || state.spell_id == 21
             {
                 1.36
             } else if state.spell_id == 4 {

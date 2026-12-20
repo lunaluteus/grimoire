@@ -18,6 +18,7 @@ pub mod s17_hourai_branch;
 pub mod s18_shanghai_hourai;
 pub mod s19_seven_luminaries;
 pub mod s20_fantasy_nature;
+pub mod s21_master_spark;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -32,6 +33,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        21 => SpellMeta {
+            base_hp: 8200.0,
+            time_limit: 76.0,
+            base_bonus: 9_000_000,
+            is_survival: false,
+        },
         20 => SpellMeta {
             base_hp: 8000.0,
             time_limit: 74.0,
@@ -167,6 +174,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        21 => s21_master_spark::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         20 => s20_fantasy_nature::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         19 => s19_seven_luminaries::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         18 => s18_shanghai_hourai::step(commands, state, assets, player_pos, boss_pos, e_bullets),
