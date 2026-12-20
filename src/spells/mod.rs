@@ -21,6 +21,7 @@ pub mod s20_fantasy_nature;
 pub mod s21_master_spark;
 pub mod s22_perfect_freeze;
 pub mod s23_six_realms_slash;
+pub mod s24_izuna_gongen;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -35,6 +36,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        24 => SpellMeta {
+            base_hp: 9200.0,
+            time_limit: 84.0,
+            base_bonus: 9_600_000,
+            is_survival: false,
+        },
         23 => SpellMeta {
             base_hp: 8400.0,
             time_limit: 78.0,
@@ -188,6 +195,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        24 => s24_izuna_gongen::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         23 => s23_six_realms_slash::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         22 => s22_perfect_freeze::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         21 => s21_master_spark::step(commands, state, assets, player_pos, boss_pos, e_bullets),

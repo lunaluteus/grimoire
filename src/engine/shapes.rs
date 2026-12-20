@@ -74,6 +74,7 @@ pub struct DanmakuAssets {
     pub hakkero_ring: Handle<Mesh>,
     pub ice_sigil: Handle<Mesh>,
     pub myon_phantom: Handle<Mesh>,
+    pub shikigami_seal: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -103,6 +104,7 @@ pub struct DanmakuAssets {
     pub boss_marisa: Handle<Mesh>,
     pub boss_cirno: Handle<Mesh>,
     pub boss_youmu: Handle<Mesh>,
+    pub boss_ran: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1000,6 +1002,94 @@ fn make_myon_phantom_mesh() -> Mesh {
     b.build()
 }
 
+/// Ran Yakumo silhouette (PCB Extra Boss): nine luminous golden fox tails fanned out behind her,
+/// cobalt-blue & white shikigami tabard with red front talisman strip, golden bob hair, and her
+/// iconic white mobcap with twin pointed fox ears & crimson-gold ribbons.
+fn make_boss_ran_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let tail_gold = [2.65, 2.02, 0.42, 0.94];
+    let tail_tip = [3.10, 2.88, 1.85, 0.96];
+    let cobalt = [0.22, 0.46, 2.35, 1.0];
+    let indigo = [0.14, 0.22, 1.15, 1.0];
+    let white = [2.55, 2.55, 2.65, 1.0];
+    let gold_hair = [2.75, 2.15, 0.58, 1.0];
+    let crimson = [2.85, 0.24, 0.34, 1.0];
+    let violet_trim = [1.45, 0.35, 2.25, 1.0];
+
+    // Warm golden-amber nine-tails aura
+    b.push_disc(0.0, 0.0, 42.0, 32, [2.15, 1.45, 0.35, 0.36], [1.2, 0.45, 0.12, 0.0]);
+
+    // Nine iconic golden fox tails fanning in a grand semi-circle behind Ran
+    for i in 0..9 {
+        let t = (i as f32) / 8.0 - 0.5; // -0.5 .. +0.5
+        let ang = std::f32::consts::FRAC_PI_2 + t * 2.45;
+        let (ca, sa) = (ang.cos(), ang.sin());
+        let (px, py) = (-sa, ca);
+        let len = if i == 4 { 34.0 } else { 30.0 + (1.0 - t.abs() * 1.4) * 5.0 };
+        let w = 4.6;
+        let base = [ca * 6.0, sa * 6.0 - 4.0];
+        let mid_l = [ca * (len * 0.58) + px * w, sa * (len * 0.58) + py * w - 4.0];
+        let mid_r = [ca * (len * 0.58) - px * w, sa * (len * 0.58) - py * w - 4.0];
+        let tip = [ca * len, sa * len - 4.0];
+        b.push_tri(base, mid_l, tip, tail_gold);
+        b.push_tri(base, tip, mid_r, tail_gold);
+        b.push_disc(tip[0] * 0.92, tip[1] * 0.92, 2.4, 8, tail_tip, tail_gold);
+    }
+
+    // Cobalt-blue & white shikigami dress + flared skirt with gold border
+    b.push_tri([0.0, 7.5], [-17.5, -20.0], [17.5, -20.0], indigo);
+    b.push_tri([0.0, 6.0], [-14.2, -18.0], [14.2, -18.0], cobalt);
+    // White front apron panel & golden-red talisman strip down the center
+    b.push_quad([-6.8, 9.0], [6.8, 9.0], [8.5, -18.5], [-8.5, -18.5], white);
+    b.push_quad([-2.4, 8.2], [2.4, 8.2], [2.4, -14.5], [-2.4, -14.5], crimson);
+    b.push_line([0.0, 7.2], [0.0, -13.5], 0.9, gold_hair);
+
+    // Wide white blouse sleeves
+    b.push_quad([-15.5, 9.5], [-7.5, 10.5], [-8.0, 1.0], [-16.5, 2.0], white);
+    b.push_quad([7.5, 10.5], [15.5, 9.5], [16.5, 2.0], [8.0, 1.0], white);
+
+    // Golden hair & face
+    b.push_disc(0.0, 14.8, 8.0, 18, gold_hair, [2.1, 1.55, 0.35, 1.0]);
+    b.push_quad([-8.8, 15.2], [-5.8, 15.2], [-7.2, 7.5], [-9.6, 8.2], gold_hair);
+    b.push_quad([5.8, 15.2], [8.8, 15.2], [9.6, 8.2], [7.2, 7.5], gold_hair);
+
+    // Iconic white mobcap with violet cross-band & twin fox ears poking up!
+    b.push_disc(0.0, 20.5, 9.2, 18, white, [1.85, 1.92, 2.25, 1.0]);
+    b.push_quad([-9.2, 19.2], [9.2, 19.2], [8.6, 21.4], [-8.6, 21.4], violet_trim);
+    // Left & right pointed fox ears inside mobcap
+    b.push_tri([-9.0, 21.5], [-3.2, 22.8], [-11.5, 31.0], white);
+    b.push_tri([-8.2, 22.5], [-4.5, 23.2], [-10.0, 29.0], tail_gold);
+    b.push_tri([3.2, 22.8], [9.0, 21.5], [11.5, 31.0], white);
+    b.push_tri([4.5, 23.2], [8.2, 22.5], [10.0, 29.0], tail_gold);
+    // Crimson talisman ribbon in the center of her hat
+    b.push_quad([-2.2, 22.8], [2.2, 22.8], [1.8, 17.5], [-1.8, 17.5], crimson);
+    b.build()
+}
+
+/// Spinning luminous square shikigami talisman seal (式札) orbiting Ran Yakumo.
+fn make_shikigami_seal_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let glow = [2.45, 0.72, 1.85, 0.48];
+    let frame = [2.95, 2.45, 2.75, 0.96];
+    let inner = [2.65, 0.32, 0.65, 0.92];
+    b.push_disc(0.0, 0.0, 16.5, 20, glow, [1.2, 0.2, 0.9, 0.0]);
+    // Outer square charm border (rotated 45 deg looks like PCB shikigami seals)
+    let r = 11.5;
+    b.push_line([-r, -r], [r, -r], 1.8, frame);
+    b.push_line([r, -r], [r, r], 1.8, frame);
+    b.push_line([r, r], [-r, r], 1.8, frame);
+    b.push_line([-r, r], [-r, -r], 1.8, frame);
+    // Inner crimson seal square + sacred cross
+    let ri = 7.2;
+    b.push_line([-ri, -ri], [ri, -ri], 1.2, inner);
+    b.push_line([ri, -ri], [ri, ri], 1.2, inner);
+    b.push_line([ri, ri], [-ri, ri], 1.2, inner);
+    b.push_line([-ri, ri], [-ri, -ri], 1.2, inner);
+    b.push_line([-4.5, 0.0], [4.5, 0.0], 1.1, frame);
+    b.push_line([0.0, -4.5], [0.0, 4.5], 1.1, frame);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1560,6 +1650,7 @@ pub fn init_assets(
         hakkero_ring: meshes.add(make_hakkero_ring_mesh()),
         ice_sigil: meshes.add(make_ice_sigil_mesh()),
         myon_phantom: meshes.add(make_myon_phantom_mesh()),
+        shikigami_seal: meshes.add(make_shikigami_seal_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1588,6 +1679,7 @@ pub fn init_assets(
         boss_marisa: meshes.add(make_boss_marisa_mesh()),
         boss_cirno: meshes.add(make_boss_cirno_mesh()),
         boss_youmu: meshes.add(make_boss_youmu_mesh()),
+        boss_ran: meshes.add(make_boss_ran_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
