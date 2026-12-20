@@ -111,8 +111,8 @@ pub fn step(
             2 => Color::srgba(0.22, 0.44, 0.96, 0.22),
             _ => Color::srgba(0.96, 0.22, 0.30, 0.24),
         };
-        spawn_shockwave(commands, assets, boss_pos, 18.0, 290.0, 0.46);
-        spawn_particles(commands, assets, &mut state.rng, boss_pos, 26, 220.0, 0.50);
+        spawn_shockwave(commands, assets, boss_pos, 290.0, 28);
+        spawn_particles(commands, assets, &mut state.rng, boss_pos, 26, 220.0, 30);
         state.sfx_mask |= SFX_REWIND;
     }
 
@@ -175,12 +175,12 @@ pub fn step(
                 streak_origin,
                 dash_ang,
                 0.0,
-                0.0,
+                0,
                 520.0,
                 11.5,
-                0.38,
-                0.52,
-                0.24,
+                24,
+                32,
+                16,
                 false,
             );
             // Companion counter-angled horizontal crimson wind-cut streak (signature 「無双風神」!)
@@ -194,12 +194,12 @@ pub fn step(
                 h_origin,
                 h_ang,
                 0.0,
-                0.0,
+                0,
                 460.0,
                 9.5,
-                0.44,
-                0.48,
-                0.22,
+                28,
+                30,
+                14,
                 false,
             );
 
@@ -233,8 +233,8 @@ pub fn step(
             }
 
             state.boss_target = next_pos;
-            spawn_shockwave(commands, assets, boss_pos, 10.0, 140.0, 0.24);
-            spawn_particles(commands, assets, &mut state.rng, boss_pos, 14, 180.0, 0.30);
+            spawn_shockwave(commands, assets, boss_pos, 140.0, 16);
+            spawn_particles(commands, assets, &mut state.rng, boss_pos, 14, 180.0, 18);
         }
     } else if phase == 1 {
         // Phase 1 (Leaf-Veiling): centered swirling hover
