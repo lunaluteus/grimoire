@@ -96,6 +96,7 @@ pub struct DanmakuAssets {
     pub dragon_star_orb: Handle<Mesh>,
     pub dream_soul_orb: Handle<Mesh>,
     pub pagoda_orb: Handle<Mesh>,
+    pub sunflower_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -146,6 +147,7 @@ pub struct DanmakuAssets {
     pub boss_meiling: Handle<Mesh>,
     pub boss_doremy: Handle<Mesh>,
     pub boss_shou: Handle<Mesh>,
+    pub boss_yuuka: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2985,6 +2987,106 @@ fn make_pagoda_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Yuuka Kazami silhouette (PoFV / LLS, verified from THBWiki `yuuka_5.png` & `yuuka_4.jpg`):
+/// wavy short emerald-green hair with pale-mint highlights, crimson-red eyes, crisp white collared
+/// blouse with sunny-yellow ruffled cravat, bright crimson-and-rose tartan plaid sleeveless vest
+/// and flared skirt with 4 golden-green buttons and a white daisy emblem, plus her iconic large
+/// pale-mint/pearl-white translucent parasol behind her shoulder!
+fn make_boss_yuuka_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_emerald = [0.18, 2.15, 0.62, 1.0];
+    let hair_mint = [1.45, 2.85, 1.75, 1.0];
+    let eye_crimson = [3.05, 0.22, 0.30, 1.0];
+    let blouse_white = [2.95, 2.95, 3.05, 1.0];
+    let cravat_yellow = [3.10, 2.65, 0.28, 1.0];
+    let plaid_red = [2.45, 0.20, 0.32, 1.0];
+    let plaid_dark = [1.15, 0.08, 0.16, 0.95];
+    let plaid_rose = [2.85, 1.35, 1.55, 0.85];
+    let parasol_pearl = [2.35, 2.95, 2.60, 0.88];
+    let parasol_rib = [1.35, 2.35, 1.75, 0.85];
+    let gold_btn = [2.85, 2.45, 0.45, 1.0];
+    let skin = [2.82, 2.66, 2.52, 1.0];
+
+    // Radiant golden-sunflower & emerald garden aura behind Yuuka
+    b.push_disc(0.0, 2.0, 45.0, 36, [2.85, 2.35, 0.38, 0.34], [0.22, 1.85, 0.48, 0.0]);
+    b.push_ring(29.0, 31.8, 36, [2.95, 2.45, 0.35, 0.80]);
+
+    // Iconic large pale-mint / pearl-white translucent parasol behind her shoulder!
+    b.push_line([-16.0, -20.0], [18.0, 24.0], 1.8, parasol_rib);
+    b.push_disc(16.0, 22.0, 21.5, 24, [2.85, 3.08, 2.92, 0.84], parasol_pearl);
+    b.push_ring(19.5, 21.8, 24, parasol_rib);
+    for k in 0..6 {
+        let a = (k as f32 / 6.0) * TAU + 0.25;
+        b.push_line(
+            [16.0, 22.0],
+            [16.0 + a.cos() * 20.5, 22.0 + a.sin() * 20.5],
+            0.9,
+            parasol_rib,
+        );
+    }
+
+    // Flared crimson tartan plaid skirt with diagonal buttons & white daisy emblem!
+    b.push_tri([0.0, 5.0], [-19.0, -21.5], [19.0, -21.5], plaid_red);
+    // Tartan plaid cross-stripes
+    b.push_line([-11.0, -10.0], [11.0, -10.0], 1.2, plaid_dark);
+    b.push_line([-15.5, -16.2], [15.5, -16.2], 1.2, plaid_dark);
+    b.push_line([-6.0, -1.0], [-11.5, -21.0], 1.1, plaid_rose);
+    b.push_line([6.0, -1.0], [11.5, -21.0], 1.1, plaid_rose);
+    // Diagonal row of 4 golden-green buttons on skirt
+    for idx in 0..4 {
+        let bx = -1.5 + (idx as f32) * 2.8;
+        let by = -2.5 - (idx as f32) * 3.8;
+        b.push_disc(bx, by, 1.35, 8, gold_btn, hair_emerald);
+    }
+    // White daisy emblem near lower-left skirt hem
+    b.push_disc(-9.2, -16.8, 2.9, 10, blouse_white, blouse_white);
+    b.push_disc(-9.2, -16.8, 1.2, 8, cravat_yellow, gold_btn);
+
+    // White puffed-sleeve blouse + crimson tartan sleeveless vest + sunny-yellow ruffled cravat!
+    b.push_quad([-13.5, 11.8], [13.5, 11.8], [12.0, 2.0], [-12.0, 2.0], blouse_white);
+    b.push_quad([-8.8, 12.2], [8.8, 12.2], [9.5, 1.2], [-9.5, 1.2], plaid_red);
+    b.push_line([-8.5, 6.5], [8.5, 6.5], 1.0, plaid_dark);
+    b.push_line([-4.0, 12.0], [-4.2, 1.5], 0.9, plaid_rose);
+    b.push_line([4.0, 12.0], [4.2, 1.5], 0.9, plaid_rose);
+    // Crisp white collar & sunny-yellow ruffled cravat/necktie (`yuuka_5.png`!)
+    b.push_tri([0.0, 12.8], [-6.8, 10.0], [6.8, 10.0], blouse_white);
+    b.push_tri([0.0, 11.5], [-4.2, 5.2], [4.2, 5.2], cravat_yellow);
+    b.push_disc(0.0, 9.6, 2.4, 10, cravat_yellow, gold_btn);
+
+    // Head, wavy short emerald-green hair with pale-mint sheen & crimson eyes!
+    b.push_disc(0.0, 19.2, 8.8, 18, hair_emerald, [0.10, 1.45, 0.38, 1.0]);
+    b.push_disc(-7.8, 15.8, 4.4, 12, hair_emerald, [0.12, 1.55, 0.42, 1.0]);
+    b.push_disc(7.8, 15.8, 4.4, 12, hair_emerald, [0.12, 1.55, 0.42, 1.0]);
+    b.push_disc(0.0, 18.2, 7.0, 18, skin, [2.46, 2.30, 2.16, 1.0]);
+    // Emerald bangs & pale-mint crown highlight
+    b.push_quad([-7.8, 24.0], [7.8, 24.0], [6.8, 20.6], [-6.8, 20.6], hair_emerald);
+    b.push_line([-4.8, 23.2], [4.8, 23.2], 1.4, hair_mint);
+    // Crimson-red eyes
+    b.push_disc(-2.5, 17.8, 1.65, 10, eye_crimson, [1.55, 0.08, 0.14, 1.0]);
+    b.push_disc(2.5, 17.8, 1.65, 10, eye_crimson, [1.55, 0.08, 0.14, 1.0]);
+    b.build()
+}
+
+/// Orbiting blooming sunflower familiar (`sunflower_orb`, PoFV / LLS).
+fn make_sunflower_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 18.0, 24, [2.95, 2.45, 0.35, 0.42], [0.22, 1.95, 0.48, 0.0]);
+    for k in 0..10 {
+        let a = (k as f32 / 10.0) * TAU;
+        b.push_disc(
+            a.cos() * 8.6,
+            a.sin() * 8.6,
+            4.2,
+            10,
+            [3.15, 2.75, 0.32, 1.0],
+            [2.85, 1.85, 0.18, 0.96],
+        );
+    }
+    b.push_ring(5.2, 6.4, 18, [0.22, 2.25, 0.55, 0.90]);
+    b.push_disc(0.0, 0.0, 5.2, 14, [1.55, 0.78, 0.18, 1.0], [0.65, 0.28, 0.08, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3567,6 +3669,7 @@ pub fn init_assets(
         dragon_star_orb: meshes.add(make_dragon_star_orb_mesh()),
         dream_soul_orb: meshes.add(make_dream_soul_orb_mesh()),
         pagoda_orb: meshes.add(make_pagoda_orb_mesh()),
+        sunflower_orb: meshes.add(make_sunflower_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3616,6 +3719,7 @@ pub fn init_assets(
         boss_meiling: meshes.add(make_boss_meiling_mesh()),
         boss_doremy: meshes.add(make_boss_doremy_mesh()),
         boss_shou: meshes.add(make_boss_shou_mesh()),
+        boss_yuuka: meshes.add(make_boss_yuuka_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
