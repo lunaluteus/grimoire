@@ -899,6 +899,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            26 => assets.boss_satori.clone(),
             25 => assets.boss_eirin.clone(),
             24 => assets.boss_ran.clone(),
             23 => assets.boss_youmu.clone(),
@@ -1442,7 +1443,7 @@ pub fn sync_visuals_and_bridge(
             hxt.rotation = Quat::from_rotation_z(spin);
             let base = if state.spell_id == 3 || state.spell_id == 15 {
                 1.48
-            } else if (16..=25).contains(&state.spell_id) {
+            } else if (16..=26).contains(&state.spell_id) {
                 1.36
             } else if state.spell_id == 4 {
                 1.18

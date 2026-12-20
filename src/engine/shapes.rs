@@ -77,6 +77,7 @@ pub struct DanmakuAssets {
     pub myon_phantom: Handle<Mesh>,
     pub shikigami_seal: Handle<Mesh>,
     pub lunar_seal: Handle<Mesh>,
+    pub third_eye_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -108,6 +109,7 @@ pub struct DanmakuAssets {
     pub boss_youmu: Handle<Mesh>,
     pub boss_ran: Handle<Mesh>,
     pub boss_eirin: Handle<Mesh>,
+    pub boss_satori: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1215,6 +1217,87 @@ fn make_lunar_seal_mesh() -> Mesh {
     b.build()
 }
 
+/// Satori Komeiji silhouette (SA Stage 4 Boss): lavender-rose wavy bob hair with black headband &
+/// golden heart clip, pale sky-blue blouse with pink ruffled collar/cuffs & golden heart buttons,
+/// rose-pink flared skirt, and her iconic crimson Third Eye with looping crimson & gold optic cords!
+fn make_boss_satori_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_lav = [2.25, 1.12, 2.25, 1.0];
+    let hair_deep = [1.55, 0.58, 1.65, 1.0];
+    let blouse_blue = [0.78, 1.18, 1.55, 1.0];
+    let blouse_shade = [0.46, 0.72, 1.05, 1.0];
+    let skirt_pink = [2.65, 1.72, 2.02, 1.0];
+    let skirt_rose = [2.25, 1.18, 1.55, 0.96];
+    let eye_crimson = [2.85, 0.16, 0.34, 1.0];
+    let cord_red = [2.65, 0.28, 0.42, 0.96];
+    let cord_gold = [2.85, 2.35, 0.45, 0.96];
+    let dark = [0.10, 0.08, 0.16, 1.0];
+    let white = [2.85, 2.82, 2.92, 1.0];
+
+    // Hypnotic crimson-magenta subconscious aura
+    b.push_disc(0.0, 2.0, 44.0, 32, [2.15, 0.26, 1.15, 0.38], [0.85, 0.10, 0.55, 0.0]);
+    b.push_ring(28.0, 30.2, 36, [2.55, 0.38, 1.25, 0.65]);
+
+    // Looping golden & crimson optic cords fanning behind her shoulders
+    let left_loop: [[f32; 2]; 5] = [[-5.0, 4.0], [-19.0, 12.0], [-24.0, 2.0], [-17.0, -7.0], [-8.0, -2.0]];
+    let right_loop: [[f32; 2]; 5] = [[5.0, 4.0], [18.0, 14.0], [25.0, 3.0], [19.0, -7.5], [9.5, -2.5]];
+    for i in 0..4 {
+        b.push_line(left_loop[i], left_loop[i + 1], 1.7, cord_gold);
+        b.push_line(right_loop[i], right_loop[i + 1], 1.7, cord_gold);
+    }
+    b.push_line([-5.0, 4.5], [-15.0, 18.0], 1.5, cord_red);
+    b.push_line([5.0, 4.5], [14.5, 19.0], 1.5, cord_red);
+    b.push_line([14.5, 19.0], [6.0, 22.5], 1.4, cord_gold);
+
+    // Flared rose-pink skirt with darker rose petal hem
+    b.push_tri([0.0, 4.5], [-18.5, -21.0], [18.5, -21.0], skirt_pink);
+    b.push_quad([-18.5, -21.0], [18.5, -21.0], [15.5, -15.5], [-15.5, -15.5], skirt_rose);
+
+    // Pale sky-blue blouse & puffed sleeves with pink ruffled cuffs
+    b.push_quad([-10.5, 10.2], [10.5, 10.2], [11.8, -4.5], [-11.8, -4.5], blouse_blue);
+    b.push_quad([-16.5, 8.8], [-9.2, 9.6], [-10.0, 0.5], [-17.2, 1.5], blouse_shade);
+    b.push_quad([9.2, 9.6], [16.5, 8.8], [17.2, 1.5], [10.0, 0.5], blouse_shade);
+    b.push_quad([-18.0, 1.8], [-10.2, 0.8], [-10.8, -2.2], [-18.8, -1.2], skirt_pink);
+    b.push_quad([10.2, 0.8], [18.0, 1.8], [18.8, -1.2], [10.8, -2.2], skirt_pink);
+
+    // Pink ruffled collar & vertical golden heart buttons
+    b.push_tri([0.0, 11.2], [-6.2, 6.2], [6.2, 6.2], skirt_pink);
+    for row in 0..3 {
+        b.push_disc(-1.2, -0.8 - row as f32 * 3.0, 1.4, 8, cord_gold, cord_gold);
+    }
+
+    // Iconic crimson Third Eye centerpiece right on her chest!
+    b.push_disc(0.0, 4.2, 5.4, 18, eye_crimson, [1.55, 0.08, 0.22, 1.0]);
+    b.push_disc(0.0, 4.2, 2.3, 12, dark, dark);
+    b.push_disc(-1.2, 5.3, 1.1, 8, white, white);
+    // Crimson cord loops emerging from the Third Eye
+    b.push_line([0.0, -1.2], [0.0, -8.5], 1.5, cord_red);
+    b.push_disc(-1.0, -9.2, 2.2, 8, cord_gold, cord_gold);
+    b.push_disc(17.5, -5.2, 2.2, 8, cord_gold, cord_gold);
+
+    // Head & wavy lavender-rose bob hair
+    b.push_disc(0.0, 16.0, 7.6, 18, [2.52, 2.36, 2.38, 1.0], [2.22, 2.02, 2.10, 1.0]);
+    b.push_disc(0.0, 18.8, 9.2, 18, hair_lav, hair_deep);
+    b.push_disc(-8.2, 15.2, 4.4, 12, hair_lav, hair_deep);
+    b.push_disc(8.2, 15.2, 4.4, 12, hair_lav, hair_deep);
+    // Black headband + iconic golden heart hairclip
+    b.push_line([-8.2, 22.0], [8.2, 22.0], 2.0, dark);
+    b.push_disc(6.0, 22.8, 2.6, 10, cord_gold, cord_gold);
+    b.build()
+}
+
+/// Orbiting crimson-magenta Third Eye familiar (第三の眼) surrounding Satori Komeiji.
+fn make_third_eye_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 15.5, 22, [2.45, 0.28, 1.12, 0.50], [1.10, 0.08, 0.45, 0.0]);
+    b.push_ring(9.8, 12.2, 24, [2.85, 0.36, 1.25, 0.94]);
+    b.push_disc(0.0, 0.0, 8.6, 20, [2.75, 0.16, 0.36, 0.98], [1.65, 0.06, 0.22, 0.95]);
+    // Almond pupil + white specular catchlight
+    b.push_disc(0.0, 0.0, 3.6, 14, [0.08, 0.04, 0.12, 1.0], [0.08, 0.04, 0.12, 1.0]);
+    b.push_disc(-1.8, 2.0, 1.6, 8, [3.05, 3.05, 3.15, 1.0], [2.4, 2.2, 2.6, 0.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1778,6 +1861,7 @@ pub fn init_assets(
         myon_phantom: meshes.add(make_myon_phantom_mesh()),
         shikigami_seal: meshes.add(make_shikigami_seal_mesh()),
         lunar_seal: meshes.add(make_lunar_seal_mesh()),
+        third_eye_orb: meshes.add(make_third_eye_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1808,6 +1892,7 @@ pub fn init_assets(
         boss_youmu: meshes.add(make_boss_youmu_mesh()),
         boss_ran: meshes.add(make_boss_ran_mesh()),
         boss_eirin: meshes.add(make_boss_eirin_mesh()),
+        boss_satori: meshes.add(make_boss_satori_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
