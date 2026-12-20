@@ -39,6 +39,7 @@ pub mod s38_reverse_hierarchy;
 pub mod s39_needle_mountain;
 pub mod s40_pristine_beat;
 pub mod s41_ten_transformations;
+pub mod s42_rainbow_wind_chime;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -53,6 +54,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        42 => SpellMeta {
+            base_hp: 11200.0,
+            time_limit: 96.0,
+            base_bonus: 13_800_000,
+            is_survival: false,
+        },
         41 => SpellMeta {
             base_hp: 12200.0,
             time_limit: 100.0,
@@ -314,6 +321,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        42 => s42_rainbow_wind_chime::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         41 => s41_ten_transformations::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         40 => s40_pristine_beat::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         39 => s39_needle_mountain::step(commands, state, assets, player_pos, boss_pos, e_bullets),

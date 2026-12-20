@@ -93,6 +93,7 @@ pub struct DanmakuAssets {
     pub vengeful_spirit_orb: Handle<Mesh>,
     pub taiko_drum_orb: Handle<Mesh>,
     pub tanuki_leaf_orb: Handle<Mesh>,
+    pub dragon_star_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -140,6 +141,7 @@ pub struct DanmakuAssets {
     pub boss_orin: Handle<Mesh>,
     pub boss_raiko: Handle<Mesh>,
     pub boss_mamizou: Handle<Mesh>,
+    pub boss_meiling: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2722,6 +2724,85 @@ fn make_tanuki_leaf_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Hong Meiling silhouette (verified from THBWiki EoSD Stage 3 official portrait):
+/// olive-gold beret cap with five-pointed pearl-pink star emblem (`龍`), long vibrant
+/// crimson-coral hair with twin front braids & black bows, deep ocean-blue eyes, white
+/// collared blouse with black neck ribbon under olive-emerald Chinese qipao vest & skirt
+/// with pale-mint frog clasps & side scroll sash!
+fn make_boss_meiling_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_coral = [2.95, 0.58, 0.48, 1.0];
+    let hair_deep = [2.15, 0.24, 0.22, 1.0];
+    let beret_olive = [1.85, 1.72, 1.08, 1.0];
+    let star_pink = [2.95, 2.22, 2.08, 1.0];
+    let qipao_olive = [1.38, 1.32, 0.26, 1.0];
+    let qipao_dark = [0.78, 0.72, 0.14, 1.0];
+    let sash_mint = [1.45, 2.55, 2.05, 1.0];
+    let blouse_white = [2.78, 2.82, 2.95, 1.0];
+    let ribbon_black = [0.12, 0.12, 0.16, 1.0];
+    let eye_blue = [0.22, 1.05, 2.45, 1.0];
+    let skin = [2.72, 2.56, 2.30, 1.0];
+
+    // Prismatic rainbow-jade chi aura behind Meiling
+    b.push_disc(0.0, 2.0, 44.0, 36, [0.45, 2.35, 1.65, 0.36], [2.75, 0.58, 0.85, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [2.95, 2.35, 0.48, 0.76]);
+
+    // Long flowing vibrant crimson-coral hair behind shoulders
+    b.push_quad([-15.5, 19.0], [15.5, 19.0], [18.5, -6.5], [-18.5, -6.5], hair_deep);
+    b.push_disc(0.0, 20.5, 11.2, 20, hair_coral, hair_deep);
+
+    // Olive-emerald Chinese qipao dress skirt + pale-mint side scroll sash
+    b.push_tri([0.0, 4.0], [-15.5, -21.0], [15.5, -21.0], qipao_olive);
+    b.push_quad([5.2, -3.5], [10.5, -3.5], [13.2, -20.5], [7.8, -20.5], sash_mint);
+
+    // White ruffled waist trim & collared short-sleeve blouse + olive qipao vest
+    b.push_quad([-9.5, -2.0], [9.5, -2.0], [10.2, -4.8], [-10.2, -4.8], blouse_white);
+    b.push_quad([-8.8, 12.2], [8.8, 12.2], [9.4, -2.5], [-9.4, -2.5], qipao_olive);
+    b.push_quad([-4.8, 13.0], [4.8, 13.0], [3.8, 7.8], [-3.8, 7.8], blouse_white);
+    // Pale-mint Chinese frog clasps & black neck bow
+    b.push_line([-3.5, 4.5], [3.5, 4.5], 1.0, sash_mint);
+    b.push_line([-3.5, 1.2], [3.5, 1.2], 1.0, sash_mint);
+    b.push_tri([0.0, 10.5], [-3.8, 6.2], [3.8, 6.2], ribbon_black);
+
+    // Twin front crimson braids with black bow ties
+    b.push_line([-8.2, 14.5], [-10.8, 1.0], 2.2, hair_coral);
+    b.push_line([8.2, 14.5], [10.8, 1.0], 2.2, hair_coral);
+    b.push_disc(-11.2, 1.0, 2.3, 8, ribbon_black, ribbon_black);
+    b.push_disc(11.2, 1.0, 2.3, 8, ribbon_black, ribbon_black);
+
+    // Face & deep ocean-blue eyes
+    b.push_disc(0.0, 18.2, 7.2, 18, skin, [2.38, 2.22, 1.98, 1.0]);
+    b.push_disc(-2.6, 17.8, 1.65, 10, eye_blue, [0.06, 0.25, 0.85, 1.0]);
+    b.push_disc(2.6, 17.8, 1.65, 10, eye_blue, [0.06, 0.25, 0.85, 1.0]);
+
+    // Iconic olive-gold beret cap with 5-pointed pearl-pink star emblem (`龍`)!
+    b.push_disc(0.5, 25.5, 9.8, 18, beret_olive, qipao_dark);
+    for k in 0..5 {
+        let a = (k as f32 / 5.0) * std::f32::consts::TAU + std::f32::consts::FRAC_PI_2;
+        let tip = [0.5 + a.cos() * 4.8, 25.8 + a.sin() * 4.8];
+        let l = [0.5 + (a - 0.55).cos() * 2.0, 25.8 + (a - 0.55).sin() * 2.0];
+        let r = [0.5 + (a + 0.55).cos() * 2.0, 25.8 + (a + 0.55).sin() * 2.0];
+        b.push_tri(tip, l, r, star_pink);
+    }
+    b.build()
+}
+
+/// Orbiting Five-Pointed Rainbow Dragon-Star Emblem (`dragon_star_orb`, EoSD Stage 3).
+fn make_dragon_star_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 17.0, 24, [0.55, 2.85, 2.35, 0.48], [2.85, 0.45, 0.72, 0.0]);
+    b.push_ring(10.6, 12.4, 24, [3.05, 2.55, 0.42, 0.92]);
+    for k in 0..5 {
+        let a = (k as f32 / 5.0) * std::f32::consts::TAU + std::f32::consts::FRAC_PI_2;
+        let tip = [a.cos() * 10.2, a.sin() * 10.2];
+        let l = [(a - 0.52).cos() * 4.2, (a - 0.52).sin() * 4.2];
+        let r = [(a + 0.52).cos() * 4.2, (a + 0.52).sin() * 4.2];
+        b.push_tri(tip, l, r, [3.10, 2.45, 2.15, 1.0]);
+    }
+    b.push_disc(0.0, 0.0, 3.4, 10, [3.15, 3.10, 2.95, 1.0], [2.95, 2.15, 0.45, 0.85]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3301,6 +3382,7 @@ pub fn init_assets(
         vengeful_spirit_orb: meshes.add(make_vengeful_spirit_orb_mesh()),
         taiko_drum_orb: meshes.add(make_taiko_drum_orb_mesh()),
         tanuki_leaf_orb: meshes.add(make_tanuki_leaf_orb_mesh()),
+        dragon_star_orb: meshes.add(make_dragon_star_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3347,6 +3429,7 @@ pub fn init_assets(
         boss_orin: meshes.add(make_boss_orin_mesh()),
         boss_raiko: meshes.add(make_boss_raiko_mesh()),
         boss_mamizou: meshes.add(make_boss_mamizou_mesh()),
+        boss_meiling: meshes.add(make_boss_meiling_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
