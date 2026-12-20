@@ -120,7 +120,7 @@ pub fn step(
         };
         state.sfx_mask |= SFX_REWIND;
         spawn_shockwave(commands, assets, boss_pos, 320.0, 26);
-        spawn_particles(commands, assets, boss_pos, 26, 200.0);
+        spawn_particles(commands, assets, &mut state.rng, boss_pos, 26, 200.0, 26);
     }
 
     state.spell_phase_age += 1;
@@ -335,7 +335,20 @@ pub fn step(
             if pf >= 42 && pf % 84 == 0 {
                 let aim = (player_pos - boss_pos).y.atan2((player_pos - boss_pos).x);
                 for &off in &[-0.38_f32, 0.38] {
-                    spawn_laser(commands, assets, boss_pos, aim + off, 28, 34, off > 0.0);
+                    spawn_laser(
+                        commands,
+                        assets,
+                        boss_pos,
+                        aim + off,
+                        if off > 0.0 { -0.008 } else { 0.008 },
+                        34,
+                        560.0,
+                        7.0,
+                        28,
+                        34,
+                        14,
+                        off > 0.0,
+                    );
                 }
             }
         }
