@@ -26,8 +26,9 @@
 
 use crate::bridge::{SFX_REWIND, SFX_TIME_RESUME, SFX_TIME_STOP};
 use crate::engine::{
-    shapes::DanmakuAssets, spawn_enemy_bullet, spawn_particles, spawn_shockwave, BombOrb, Boss,
-    BulletKind, Difficulty, EnemyBullet, Familiar, Player, PlayerBullet, PracticeState, DT,
+    shapes::DanmakuAssets, spawn_enemy_bullet, spawn_laser, spawn_particles, spawn_shockwave,
+    BombOrb, Boss, BulletKind, Difficulty, EnemyBullet, Familiar, Player, PlayerBullet,
+    PracticeState, DT,
 };
 use bevy::prelude::*;
 use std::f32::consts::PI;
@@ -247,17 +248,20 @@ pub fn step(
                     state.overlay_tint = Color::srgba(0.22, 0.62, 0.95, 0.22);
                     state.sfx_mask |= SFX_TIME_STOP;
                     spawn_shockwave(commands, assets, boss_pos, 250.0, 22);
-                }
-
-                if (18..=164).contains(&cf) && cf % 6 == 0 {
-                    let seam_vel = Vec2::new(0.0, -340.0 * sp);
-                    spawn_enemy_bullet(
+                    // Glowing vertical silver-cyan katana cut down the center (asura_obsession.jpg)
+                    spawn_laser(
                         commands,
                         assets,
-                        BulletKind::LaserCyan,
-                        boss_pos + Vec2::new(0.0, -14.0),
-                        seam_vel,
-                        253,
+                        boss_pos + Vec2::new(0.0, -8.0),
+                        -PI * 0.5,
+                        0.0,
+                        0,
+                        560.0,
+                        9.5,
+                        16,
+                        136,
+                        18,
+                        true,
                     );
                 }
 
