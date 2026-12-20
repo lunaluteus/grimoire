@@ -85,6 +85,7 @@ pub struct DanmakuAssets {
     pub yama_mirror_orb: Handle<Mesh>,
     pub oni_chain_orb: Handle<Mesh>,
     pub haniwa_idol_orb: Handle<Mesh>,
+    pub mallet_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -124,6 +125,7 @@ pub struct DanmakuAssets {
     pub boss_eiki: Handle<Mesh>,
     pub boss_suika: Handle<Mesh>,
     pub boss_keiki: Handle<Mesh>,
+    pub boss_shinmyoumaru: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2003,6 +2005,89 @@ fn make_haniwa_idol_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Shinmyoumaru Sukuna silhouette (DDC Stage 6 Final Boss — verified from THBWiki official portrait):
+/// crimson-rainbow miracle aura, salmon-vermilion autumn-leaf kimono with black/gold criss-cross obi,
+/// gleaming silver Sewing Needle in right hand, golden-green pine-motif Miracle Mallet with lime tassels
+/// in left hand, short periwinkle-indigo hair, and upside-down black lacquer soup bowl hat (`お椀`)
+/// with warm vermilion interior & golden crescent-moon maki-e trim.
+fn make_boss_shinmyoumaru_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let bowl_black = [0.10, 0.10, 0.14, 1.0];
+    let bowl_vermilion = [2.65, 0.68, 0.16, 1.0];
+    let gold_makie = [3.0, 2.55, 0.42, 1.0];
+    let hair_indigo = [0.78, 0.72, 2.35, 1.0];
+    let hair_deep = [0.42, 0.36, 1.65, 1.0];
+    let kimono_coral = [2.85, 0.68, 0.56, 1.0];
+    let kimono_deep = [2.15, 0.24, 0.34, 1.0];
+    let obi_black = [0.12, 0.10, 0.14, 1.0];
+    let needle_silver = [2.45, 2.95, 3.10, 1.0];
+    let mallet_gold = [2.95, 2.55, 0.26, 1.0];
+    let mallet_pine = [0.22, 2.15, 0.48, 1.0];
+    let mallet_red = [2.65, 0.22, 0.22, 1.0];
+    let lime_cord = [1.55, 2.85, 0.35, 1.0];
+
+    // Crimson-violet miracle aura + rainbow ring behind Shinmyoumaru
+    b.push_disc(0.0, 2.0, 42.0, 36, [2.35, 0.28, 0.42, 0.44], [0.45, 0.12, 1.45, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [2.75, 0.45, 1.85, 0.74]);
+
+    // Salmon-vermilion kimono skirt & flowing sleeves + black/gold obi
+    b.push_tri([0.0, 8.0], [-22.0, -20.0], [22.0, -20.0], kimono_coral);
+    b.push_tri([0.0, 4.0], [-14.0, -19.0], [14.0, -19.0], kimono_deep);
+    // Wide flared kimono sleeves
+    b.push_tri([-8.0, 10.0], [-25.0, 6.0], [-19.0, -6.0], kimono_coral);
+    b.push_tri([8.0, 10.0], [24.0, 6.0], [20.0, -6.0], kimono_coral);
+    // Black kimono collar + black obi with golden X-embroidery
+    b.push_line([-5.0, 11.5], [0.0, 5.5], 2.2, obi_black);
+    b.push_line([5.0, 11.5], [0.0, 5.5], 2.2, obi_black);
+    b.push_quad([-10.5, 2.8], [10.5, 2.8], [11.2, -2.4], [-11.2, -2.4], obi_black);
+    b.push_line([-8.5, 2.0], [-3.0, -1.8], 1.1, gold_makie);
+    b.push_line([-3.0, 2.0], [-8.5, -1.8], 1.1, gold_makie);
+    b.push_line([3.0, 2.0], [8.5, -1.8], 1.1, gold_makie);
+    b.push_line([8.5, 2.0], [3.0, -1.8], 1.1, gold_makie);
+
+    // Gleaming Silver Sewing Needle (`輝く針`) held in right hand (viewer-left)
+    b.push_line([-21.0, 22.0], [-32.0, -20.0], 2.4, needle_silver);
+    b.push_ring(3.2, 4.4, 14, needle_silver); // subtle hilt ring glint
+    b.push_disc(-20.2, 23.0, 3.2, 12, needle_silver, [0.45, 1.85, 2.45, 0.9]);
+
+    // Iconic Golden Miracle Mallet (`打ち出の小槌`) with pine motif & lime tassels (viewer-right)
+    b.push_line([16.5, 7.5], [24.5, 15.0], 3.2, mallet_gold);
+    b.push_quad([21.5, 21.5], [31.5, 15.0], [26.5, 8.2], [16.5, 14.8], mallet_gold);
+    b.push_disc(24.0, 15.0, 3.0, 10, mallet_pine, mallet_gold);
+    b.push_disc(29.0, 11.8, 3.2, 10, mallet_red, mallet_gold);
+    b.push_line([20.0, 10.5], [28.0, -6.5], 1.3, lime_cord);
+    b.push_line([20.0, 10.5], [33.0, -2.0], 1.3, lime_cord);
+
+    // Head, indigo eyes & short periwinkle-indigo bob hair
+    b.push_disc(0.0, 16.0, 7.2, 18, [2.64, 2.48, 2.34, 1.0], [2.32, 2.12, 1.98, 1.0]);
+    b.push_disc(-2.5, 15.2, 1.45, 8, hair_deep, [0.12, 0.08, 0.25, 1.0]);
+    b.push_disc(2.5, 15.2, 1.45, 8, hair_deep, [0.12, 0.08, 0.25, 1.0]);
+    b.push_disc(0.0, 19.2, 8.4, 18, hair_indigo, hair_deep);
+
+    // Upside-down Black Lacquer Soup Bowl Hat (`お椀`) with warm vermilion lining & gold crescent
+    b.push_tri([0.0, 31.5], [-17.5, 17.5], [17.5, 17.5], bowl_black);
+    b.push_quad([-17.5, 17.5], [17.5, 17.5], [15.5, 15.2], [-15.5, 15.2], bowl_vermilion);
+    b.push_quad([-7.5, 31.5], [7.5, 31.5], [9.0, 29.0], [-9.0, 29.0], bowl_black); // bowl base rim
+    b.push_disc(4.5, 22.8, 2.0, 10, gold_makie, bowl_black); // golden crescent moon accent
+    b.push_disc(-6.5, 22.0, 1.6, 8, gold_makie, bowl_black);
+    b.build()
+}
+
+/// Orbiting Miracle Mallet Reversing Sigil familiar (from TH14 Shinmyoumaru portrait:
+/// crimson flame ring enclosing twin magenta nodes and blue/pink curved reversal arcs).
+fn make_mallet_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 16.5, 24, [2.55, 0.24, 0.55, 0.52], [0.95, 0.08, 0.22, 0.0]);
+    b.push_ring(10.5, 13.0, 24, [2.75, 0.22, 0.32, 0.92]);
+    // Upper cobalt-blue & lower hot-magenta miracle arcs + twin violet nodes
+    b.push_tri([0.0, 10.0], [-7.5, 4.5], [7.5, 4.5], [0.32, 0.65, 3.05, 0.96]);
+    b.push_tri([0.0, -10.0], [-7.5, -4.5], [7.5, -4.5], [3.05, 0.25, 1.95, 0.96]);
+    b.push_disc(-6.8, 0.0, 3.0, 12, [2.65, 0.35, 3.05, 1.0], [1.45, 0.15, 2.25, 0.9]);
+    b.push_disc(6.8, 0.0, 3.0, 12, [2.65, 0.35, 3.05, 1.0], [1.45, 0.15, 2.25, 0.9]);
+    b.push_disc(0.0, 0.0, 3.8, 12, [3.1, 3.1, 3.1, 1.0], [2.4, 2.6, 3.0, 0.85]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2574,6 +2659,7 @@ pub fn init_assets(
         yama_mirror_orb: meshes.add(make_yama_mirror_orb_mesh()),
         oni_chain_orb: meshes.add(make_oni_chain_orb_mesh()),
         haniwa_idol_orb: meshes.add(make_haniwa_idol_orb_mesh()),
+        mallet_orb: meshes.add(make_mallet_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2612,6 +2698,7 @@ pub fn init_assets(
         boss_eiki: meshes.add(make_boss_eiki_mesh()),
         boss_suika: meshes.add(make_boss_suika_mesh()),
         boss_keiki: meshes.add(make_boss_keiki_mesh()),
+        boss_shinmyoumaru: meshes.add(make_boss_shinmyoumaru_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
