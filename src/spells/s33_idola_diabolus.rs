@@ -75,7 +75,7 @@ fn emit_square_frame(
             let dir_vec = rot_v(p_unit);
             let vel = dir_vec * base_speed;
             let pos = origin + dir_vec * 14.0;
-            spawn_enemy_bullet(commands, assets, pos, vel, kind, tag);
+            spawn_enemy_bullet(commands, assets, kind, pos, vel, tag);
         }
     }
 }
@@ -217,9 +217,9 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::OrbOrange,
                         fpos,
                         Vec2::new(a.cos(), a.sin()) * (152.0 * sp),
-                        BulletKind::OrbOrange,
                         0,
                     );
                 }
@@ -264,9 +264,9 @@ pub fn step(
                         spawn_enemy_bullet(
                             commands,
                             assets,
+                            BulletKind::OrbRed,
                             pos,
                             vel,
-                            BulletKind::OrbRed,
                             TAG_CIRCLE_CREATURE,
                         );
                     }
@@ -351,9 +351,9 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::RiceGold,
                         pos,
                         vel,
-                        BulletKind::RiceGold,
                         TAG_SQUARE_CREATURE,
                     );
                 }
@@ -393,9 +393,9 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        kind,
                         pos,
                         Vec2::new(a.cos(), a.sin()) * (146.0 * sp),
-                        kind,
                         0,
                     );
                 }
@@ -423,9 +423,9 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::KnifeBlue,
                         Vec2::new(x_edge, y),
                         vel,
-                        BulletKind::KnifeBlue,
                         TAG_HANIWA_CAVALRY,
                     );
                 }
@@ -436,17 +436,17 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::ScaleGold,
                         fpos,
                         Vec2::new(0.0, -148.0 * sp),
-                        BulletKind::ScaleGold,
                         0,
                     );
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::RiceCyan,
                         fpos + Vec2::new(0.0, 14.0),
                         Vec2::new(0.0, -118.0 * sp),
-                        BulletKind::RiceCyan,
                         0,
                     );
                 }
