@@ -88,6 +88,7 @@ pub struct DanmakuAssets {
     pub mallet_orb: Handle<Mesh>,
     pub market_card_orb: Handle<Mesh>,
     pub tengu_leaf_orb: Handle<Mesh>,
+    pub hell_moon_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -130,6 +131,7 @@ pub struct DanmakuAssets {
     pub boss_shinmyoumaru: Handle<Mesh>,
     pub boss_chimata: Handle<Mesh>,
     pub boss_aya: Handle<Mesh>,
+    pub boss_clownpiece: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2281,6 +2283,92 @@ fn make_tengu_leaf_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Clownpiece silhouette (TH15 LoLK Stage 5 Boss — verified from THBWiki official portrait):
+/// swirling lavender-violet madness aura ribbon, raised wooden torch with blazing crimson-violet
+/// flame, long wavy golden hair, 3-pronged magenta polka-dot jester hat with chartreuse pom-poms,
+/// crisp white ruffled collar, asymmetric red/white-striped & blue/white-starred jester dress,
+/// and mismatched star-blue & red-striped tights.
+fn make_boss_clownpiece_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let crimson = [3.05, 0.22, 0.24, 1.0];
+    let white = [2.85, 2.85, 2.95, 1.0];
+    let star_blue = [0.18, 0.72, 2.75, 1.0];
+    let magenta = [2.75, 0.16, 1.45, 1.0];
+    let pom_lime = [2.45, 2.95, 0.28, 1.0];
+    let gold_hair = [3.05, 2.35, 0.26, 1.0];
+    let gold_deep = [2.35, 1.55, 0.14, 1.0];
+    let aura_violet = [1.85, 0.65, 3.05, 0.62];
+    let torch_wood = [1.05, 0.55, 0.22, 1.0];
+
+    // Lunatic crimson-violet halo + swirling spectral madness ribbon
+    b.push_disc(0.0, 2.0, 44.0, 36, [2.35, 0.32, 1.55, 0.36], [0.95, 0.12, 1.85, 0.0]);
+    b.push_line([-28.0, -6.0], [22.0, 24.0], 2.4, aura_violet);
+
+    // Flowing wavy golden long hair cascading behind viewer-left
+    b.push_tri([-2.0, 16.0], [-22.0, -14.0], [-4.0, -14.0], gold_hair);
+    b.push_disc(-12.5, -6.0, 7.5, 14, gold_hair, gold_deep);
+
+    // Mismatched tights below dress hem: viewer-left blue w/ white stars, viewer-right red/white stripes
+    b.push_quad([-8.5, -15.0], [-3.0, -15.0], [-5.0, -27.0], [-10.0, -27.0], star_blue);
+    b.push_disc(-6.5, -20.5, 1.4, 6, white, white);
+    b.push_quad([2.5, -15.0], [8.0, -15.0], [6.5, -27.0], [1.5, -27.0], crimson);
+    b.push_quad([2.2, -18.5], [7.6, -18.5], [7.2, -20.5], [1.9, -20.5], white);
+    b.push_quad([1.8, -23.0], [7.0, -23.0], [6.7, -25.0], [1.6, -25.0], white);
+
+    // Asymmetric jester dress: viewer-left red/white horizontal stripes, viewer-right blue with white stars
+    b.push_tri([0.0, 10.0], [-15.5, -16.0], [0.5, -16.0], crimson);
+    for &sy in &[4.5_f32, -0.5, -5.5, -10.5] {
+        let w = 6.0 + (6.0 - sy) * 0.42;
+        b.push_quad([-w, sy], [0.2, sy], [0.2, sy - 2.2], [-w - 0.8, sy - 2.2], white);
+    }
+    b.push_tri([0.0, 10.0], [0.0, -16.0], [16.5, -16.0], star_blue);
+    for &(sx, sy) in &[(5.5_f32, 3.0), (9.5, -4.0), (4.8, -9.5), (12.0, -11.5)] {
+        b.push_disc(sx, sy, 2.0, 5, white, [2.1, 2.3, 2.9, 1.0]);
+    }
+
+    // Crisp white ruffled jester collar
+    b.push_quad([-9.5, 12.2], [9.5, 12.2], [11.5, 8.2], [-11.5, 8.2], white);
+
+    // Raised viewer-right arm holding the blazing Torch of Madness!
+    b.push_line([7.5, 10.0], [15.5, 25.5], 3.2, [2.68, 2.54, 2.38, 1.0]);
+    b.push_line([15.5, 24.5], [12.5, 36.0], 2.8, torch_wood);
+    b.push_disc(12.2, 38.5, 7.6, 16, [3.15, 0.65, 1.35, 0.92], [2.45, 0.18, 2.65, 0.25]);
+    b.push_disc(11.8, 38.5, 4.2, 12, [3.20, 2.15, 1.85, 1.0], crimson);
+
+    // Head, golden bangs & bright magenta eyes
+    b.push_disc(0.0, 18.2, 7.2, 18, [2.72, 2.58, 2.40, 1.0], [2.36, 2.20, 2.02, 1.0]);
+    b.push_disc(0.0, 20.4, 8.0, 16, gold_hair, gold_deep);
+    b.push_disc(-2.4, 17.5, 1.5, 8, magenta, [1.45, 0.08, 0.55, 1.0]);
+    b.push_disc(2.4, 17.5, 1.5, 8, magenta, [1.45, 0.08, 0.55, 1.0]);
+
+    // Signature magenta polka-dot 3-pronged jester cap with chartreuse-yellow pom-poms!
+    b.push_tri([-8.5, 22.0], [8.5, 22.0], [0.0, 31.5], magenta);
+    b.push_tri([-5.5, 24.5], [-16.5, 19.0], [-11.5, 26.5], magenta);
+    b.push_tri([4.5, 25.0], [13.5, 22.5], [8.5, 27.5], magenta);
+    // White polka dots on jester hat
+    for &(dx, dy) in &[(-2.5_f32, 25.5), (2.8, 25.0), (-9.5, 23.0), (0.0, 28.5), (8.2, 25.2)] {
+        b.push_disc(dx, dy, 1.35, 8, white, white);
+    }
+    // Chartreuse-lime pom-poms at tips
+    b.push_disc(-16.5, 18.8, 2.7, 10, pom_lime, [1.6, 2.1, 0.15, 1.0]);
+    b.push_disc(0.0, 32.0, 2.7, 10, pom_lime, [1.6, 2.1, 0.15, 1.0]);
+    b.build()
+}
+
+/// Orbiting crimson-rimmed cratered Hell Moon familiar (`hell_moon_orb`, LoLK Stage 5).
+fn make_hell_moon_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Blazing crimson lunar eclipse rim
+    b.push_disc(0.0, 0.0, 18.5, 28, [3.05, 0.25, 0.28, 0.62], [2.25, 0.10, 0.22, 0.0]);
+    b.push_ring(13.2, 15.2, 28, [3.10, 0.35, 0.38, 0.96]);
+    // Silvery-ash cratered lunar sphere
+    b.push_disc(0.0, 0.0, 13.4, 24, [2.35, 2.30, 2.32, 1.0], [1.45, 1.40, 1.46, 1.0]);
+    b.push_disc(-4.2, 3.8, 3.6, 12, [1.22, 1.18, 1.24, 0.9], [1.55, 1.50, 1.56, 0.7]);
+    b.push_disc(4.5, -2.5, 4.2, 12, [1.18, 1.14, 1.20, 0.9], [1.50, 1.46, 1.52, 0.7]);
+    b.push_disc(-1.5, -5.5, 2.5, 10, [1.25, 1.20, 1.26, 0.85], [1.55, 1.52, 1.58, 0.6]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2855,6 +2943,7 @@ pub fn init_assets(
         mallet_orb: meshes.add(make_mallet_orb_mesh()),
         market_card_orb: meshes.add(make_market_card_orb_mesh()),
         tengu_leaf_orb: meshes.add(make_tengu_leaf_orb_mesh()),
+        hell_moon_orb: meshes.add(make_hell_moon_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2896,6 +2985,7 @@ pub fn init_assets(
         boss_shinmyoumaru: meshes.add(make_boss_shinmyoumaru_mesh()),
         boss_chimata: meshes.add(make_boss_chimata_mesh()),
         boss_aya: meshes.add(make_boss_aya_mesh()),
+        boss_clownpiece: meshes.add(make_boss_clownpiece_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
