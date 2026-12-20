@@ -464,7 +464,7 @@ pub fn step(
         // Phase 1: Icicle Fall parting arcs (tags 240 / 241 curve smoothly downward!)
         if b.tag == 240 || b.tag == 241 {
             if b.age <= 54 {
-                let turn = if b.tag == 240 { -0.025 } else { 0.025 };
+                let turn: f32 = if b.tag == 240 { -0.025 } else { 0.025 };
                 let (s, c) = turn.sin_cos();
                 let v = b.vel;
                 b.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
@@ -474,7 +474,7 @@ pub fn step(
         }
         // Phase 3: Diamond Blizzard gentle wind curl (tag 245)
         else if b.tag == 245 && b.age <= 42 {
-            let curl = 0.0075 * ((state.frame as f32 * 0.03).sin());
+            let curl: f32 = 0.0075 * ((state.frame as f32 * 0.03).sin());
             let (s, c) = curl.sin_cos();
             let v = b.vel;
             b.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
