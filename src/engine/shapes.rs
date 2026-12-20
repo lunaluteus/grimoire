@@ -89,6 +89,7 @@ pub struct DanmakuAssets {
     pub market_card_orb: Handle<Mesh>,
     pub tengu_leaf_orb: Handle<Mesh>,
     pub hell_moon_orb: Handle<Mesh>,
+    pub amanojaku_arrow_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -132,6 +133,7 @@ pub struct DanmakuAssets {
     pub boss_chimata: Handle<Mesh>,
     pub boss_aya: Handle<Mesh>,
     pub boss_clownpiece: Handle<Mesh>,
+    pub boss_seija: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2369,6 +2371,101 @@ fn make_hell_moon_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Seija Kijin silhouette (verified from THBWiki DDC official portrait):
+/// magenta-violet rebellious spirit aura, raised right arm with orange wrist cuff,
+/// jet-black messy hair with crimson-red top streak, pure-white side streak & twin pale-blue
+/// amanojaku horns, ruby-crimson eyes, crimson jagged-arrow collar scarf, ice-white short-sleeved
+/// tunic, royal-blue waist bow, and iconic layered charcoal/crimson/jet-black arrow-chevron skirt.
+fn make_boss_seija_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let jet = [0.06, 0.06, 0.10, 1.0];
+    let charcoal = [0.34, 0.34, 0.40, 1.0];
+    let crimson = [3.05, 0.18, 0.22, 1.0];
+    let white = [2.90, 2.94, 3.00, 1.0];
+    let ice_white = [2.42, 2.74, 2.82, 1.0];
+    let royal_blue = [0.32, 0.26, 2.85, 1.0];
+    let horn_blue = [1.45, 1.95, 2.85, 1.0];
+    let skin = [2.72, 2.58, 2.38, 1.0];
+    let cuff_orange = [2.85, 1.48, 0.42, 1.0];
+    let sandal_purple = [1.45, 0.42, 2.25, 1.0];
+
+    // Rebellious magenta-violet amanojaku spirit aura flame behind Seija
+    b.push_disc(0.0, 2.0, 44.0, 36, [2.15, 0.24, 2.65, 0.40], [1.15, 0.08, 1.85, 0.0]);
+    b.push_ring(28.5, 31.0, 36, [2.95, 0.26, 0.44, 0.72]);
+
+    // Bare legs & purple-strapped wooden wedge sandals below skirt
+    b.push_quad([-6.5, -16.0], [-2.0, -16.0], [-4.5, -27.5], [-8.8, -27.5], skin);
+    b.push_quad([2.0, -16.0], [6.8, -16.0], [6.0, -28.0], [1.4, -28.0], skin);
+    b.push_quad([-9.2, -26.2], [-4.0, -26.2], [-4.4, -28.5], [-9.6, -28.5], sandal_purple);
+    b.push_quad([1.0, -26.6], [6.4, -26.6], [6.2, -29.0], [0.8, -29.0], sandal_purple);
+
+    // Iconic layered arrow-chevron skirt:
+    // 1) Outer ice-white flared dress base
+    b.push_tri([0.0, 10.5], [-16.5, -14.5], [16.5, -14.5], ice_white);
+    // 2) Jagged jet-black pointed-petal hem triangles
+    for i in 0..5 {
+        let cx = -13.0 + (i as f32) * 6.5;
+        b.push_tri([cx - 3.6, -11.5], [cx + 3.6, -11.5], [cx, -20.5], jet);
+        b.push_disc(cx, -16.5, 0.85, 6, white, white);
+    }
+    // 3) Interlocked crimson-red upward/downward arrow chevron band
+    for i in 0..4 {
+        let cx = -9.8 + (i as f32) * 6.5;
+        b.push_tri([cx - 3.8, -13.5], [cx + 3.8, -13.5], [cx, -7.2], crimson);
+    }
+    // 4) Upper charcoal downward chevron accents
+    for i in 0..4 {
+        let cx = -9.5 + (i as f32) * 6.3;
+        b.push_tri([cx - 2.6, -5.2], [cx + 2.6, -5.2], [cx, -11.2], charcoal);
+    }
+
+    // Crisp royal-blue waist sash & signature left-hip bow
+    b.push_quad([-9.2, 1.8], [9.2, 1.8], [10.0, -0.8], [-10.0, -0.8], royal_blue);
+    b.push_tri([-5.0, 0.5], [-12.5, 4.2], [-12.0, -3.6], royal_blue);
+    b.push_tri([-5.0, 0.5], [-1.5, 3.8], [-1.8, -3.2], royal_blue);
+
+    // Raised viewer-right arm in rebellious gesture with orange wrist cuff!
+    b.push_line([7.2, 9.8], [21.5, 22.8], 3.4, skin);
+    b.push_disc(17.8, 19.4, 2.2, 8, cuff_orange, cuff_orange);
+
+    // Crimson collar scarf with jagged black/white arrow trim
+    b.push_tri([0.0, 12.8], [-9.6, 5.2], [6.8, 5.2], crimson);
+    b.push_tri([-5.5, 6.5], [-1.5, 6.5], [-3.5, 2.8], jet);
+    b.push_tri([-1.5, 6.5], [2.5, 6.5], [0.5, 2.8], white);
+
+    // Messy chin-length jet-black hair behind head + iconic crimson & pure-white streaks!
+    b.push_disc(-1.5, 18.8, 10.2, 20, jet, jet);
+    b.push_tri([-10.5, 19.0], [-16.5, 9.5], [-6.5, 11.5], jet);
+    b.push_tri([7.5, 19.0], [12.5, 10.5], [4.5, 12.0], jet);
+    // Bold pure-white hair streak on side
+    b.push_tri([-4.5, 22.0], [-11.0, 10.5], [-6.8, 10.8], white);
+    // Bold crimson-red hair streak on crown
+    b.push_tri([-6.5, 24.8], [3.0, 26.8], [-1.2, 22.2], crimson);
+    // Twin tiny pale-blue amanojaku horns peeking from hair
+    b.push_tri([-8.2, 21.8], [-11.5, 26.2], [-5.2, 24.2], horn_blue);
+    b.push_tri([2.5, 25.8], [5.8, 30.2], [6.4, 24.4], horn_blue);
+
+    // Face & piercing ruby-crimson eyes
+    b.push_disc(0.5, 17.6, 6.8, 18, skin, [2.36, 2.20, 2.00, 1.0]);
+    b.push_disc(-2.0, 17.2, 1.65, 8, crimson, [1.35, 0.05, 0.12, 1.0]);
+    b.push_disc(2.8, 17.8, 1.65, 8, crimson, [1.35, 0.05, 0.12, 1.0]);
+    b.build()
+}
+
+/// Orbiting Amanojaku Flip-Arrow Mirror Crest (`amanojaku_arrow_orb`, DDC Stage 5).
+fn make_amanojaku_arrow_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Luminous violet-crimson looking-glass halo
+    b.push_disc(0.0, 0.0, 17.5, 24, [2.45, 0.25, 2.85, 0.52], [1.55, 0.08, 1.95, 0.0]);
+    b.push_ring(12.2, 14.4, 8, [3.05, 0.24, 0.34, 0.96]);
+    b.push_disc(0.0, 0.0, 12.0, 8, [0.16, 0.12, 0.28, 0.94], [0.38, 0.14, 0.56, 0.94]);
+    // Opposed twin flip-arrows (↑ crimson & ↓ ivory-white)
+    b.push_tri([0.0, 9.5], [-5.2, 1.5], [5.2, 1.5], [3.10, 0.26, 0.32, 1.0]);
+    b.push_tri([0.0, -9.5], [-5.2, -1.5], [5.2, -1.5], [2.95, 2.95, 3.05, 1.0]);
+    b.push_disc(0.0, 0.0, 2.4, 10, [3.15, 3.15, 3.20, 1.0], [2.45, 0.45, 2.85, 0.8]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2944,6 +3041,7 @@ pub fn init_assets(
         market_card_orb: meshes.add(make_market_card_orb_mesh()),
         tengu_leaf_orb: meshes.add(make_tengu_leaf_orb_mesh()),
         hell_moon_orb: meshes.add(make_hell_moon_orb_mesh()),
+        amanojaku_arrow_orb: meshes.add(make_amanojaku_arrow_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2986,6 +3084,7 @@ pub fn init_assets(
         boss_chimata: meshes.add(make_boss_chimata_mesh()),
         boss_aya: meshes.add(make_boss_aya_mesh()),
         boss_clownpiece: meshes.add(make_boss_clownpiece_mesh()),
+        boss_seija: meshes.add(make_boss_seija_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
