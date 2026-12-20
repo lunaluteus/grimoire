@@ -87,6 +87,7 @@ pub enum BulletKind {
     ButterflyRed,
     BigOrbRed,
     BigOrbViolet,
+    BigOrbEmerald,
     RiceBlue,
     RiceWhite,
     RiceRed,
@@ -140,6 +141,7 @@ impl BulletKind {
             Self::ButterflyRed => assets.butterfly_red.clone(),
             Self::BigOrbRed => assets.big_orb_red.clone(),
             Self::BigOrbViolet => assets.big_orb_violet.clone(),
+            Self::BigOrbEmerald => assets.big_orb_emerald.clone(),
             Self::RiceBlue => assets.rice_blue.clone(),
             Self::RiceWhite => assets.rice_white.clone(),
             Self::RiceRed => assets.rice_red.clone(),
@@ -218,7 +220,7 @@ impl BulletKind {
             | Self::StarCyan
             | Self::StarViolet => 3.4,
             Self::ButterflyBlue | Self::ButterflyPurple | Self::ButterflyRed => 3.3,
-            Self::BigOrbRed | Self::BigOrbViolet => 10.5,
+            Self::BigOrbRed | Self::BigOrbViolet | Self::BigOrbEmerald => 10.5,
             Self::RoseBlue | Self::RoseRed => 11.5,
             Self::WhiteCapsule => 19.0,
             Self::PhoenixCore => 5.4,
@@ -730,7 +732,10 @@ pub fn spawn_enemy_bullet(
     } else {
         Quat::IDENTITY
     };
-    let z = if matches!(kind, BulletKind::BigOrbRed | BulletKind::BigOrbViolet) {
+    let z = if matches!(
+        kind,
+        BulletKind::BigOrbRed | BulletKind::BigOrbViolet | BulletKind::BigOrbEmerald
+    ) {
         13.8
     } else {
         15.0
@@ -894,6 +899,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            25 => assets.boss_eirin.clone(),
             24 => assets.boss_ran.clone(),
             23 => assets.boss_youmu.clone(),
             22 => assets.boss_cirno.clone(),
@@ -926,9 +932,9 @@ pub fn reset_spell_if_needed(
             assets.boss_vortex_violet.clone()
         });
     }
-    // Backdrop swap: Sakuya (#01/#02) clockface; Reisen (#05) & Kaguya (#17) Full Moon!
+    // Backdrop swap: Sakuya (#01/#02) clockface; Reisen (#05), Kaguya (#17) & Eirin (#25) Full Moon!
     if let Ok((mut dtf, mut dmesh)) = dial_q.single_mut() {
-        if state.spell_id == 5 || state.spell_id == 17 {
+        if state.spell_id == 5 || state.spell_id == 17 || state.spell_id == 25 {
             *dmesh = Mesh2d(assets.lunatic_moon.clone());
             dtf.scale = Vec3::ONE;
         } else if state.spell_id <= 2 {
@@ -1342,6 +1348,8 @@ pub fn fixed_simulation_step(
             90.0
         } else if (200..=206).contains(&eb.tag) {
             92.0
+        } else if (250..=255).contains(&eb.tag) {
+            88.0
         } else {
             40.0
         };
@@ -1434,14 +1442,7 @@ pub fn sync_visuals_and_bridge(
             hxt.rotation = Quat::from_rotation_z(spin);
             let base = if state.spell_id == 3 || state.spell_id == 15 {
                 1.48
-            } else if state.spell_id == 16
-                || state.spell_id == 17
-                || state.spell_id == 18
-                || state.spell_id == 19
-                || state.spell_id == 20
-                || state.spell_id == 21
-                || state.spell_id == 22
-            {
+            } else if (16..=25).contains(&state.spell_id) {
                 1.36
             } else if state.spell_id == 4 {
                 1.18

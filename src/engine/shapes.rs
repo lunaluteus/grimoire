@@ -39,6 +39,7 @@ pub struct DanmakuAssets {
     pub butterfly_red: Handle<Mesh>,
     pub big_orb_red: Handle<Mesh>,
     pub big_orb_violet: Handle<Mesh>,
+    pub big_orb_emerald: Handle<Mesh>,
     pub rice_blue: Handle<Mesh>,
     pub rice_white: Handle<Mesh>,
     pub rice_red: Handle<Mesh>,
@@ -75,6 +76,7 @@ pub struct DanmakuAssets {
     pub ice_sigil: Handle<Mesh>,
     pub myon_phantom: Handle<Mesh>,
     pub shikigami_seal: Handle<Mesh>,
+    pub lunar_seal: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -105,6 +107,7 @@ pub struct DanmakuAssets {
     pub boss_cirno: Handle<Mesh>,
     pub boss_youmu: Handle<Mesh>,
     pub boss_ran: Handle<Mesh>,
+    pub boss_eirin: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -416,6 +419,21 @@ fn make_big_orb_violet_mesh() -> Mesh {
     // Deep velvet-indigo core eye + specular glint
     b.push_disc(0.0, 0.0, 7.2, 20, [0.42, 0.06, 0.65, 0.96], [1.35, 0.18, 1.85, 0.95]);
     b.push_disc(-4.2, 4.2, 3.2, 12, [3.0, 2.8, 3.1, 0.86], [2.1, 1.2, 2.5, 0.0]);
+    b.build()
+}
+
+/// Iconic IN Stage 6A Astronomical Entombing celestial planet orb (天文密葬法 翠白惑星大玉):
+/// rose-magenta lunar seal outer halo + luminous emerald-jade planet glow + blazing HDR pure-white core.
+fn make_big_orb_emerald_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Soft rose-magenta outer astronomical seal aura
+    b.push_disc(0.0, 0.0, 23.0, 28, [2.15, 0.36, 1.48, 0.72], [1.35, 0.14, 0.88, 0.0]);
+    // Crisp rose-violet celestial ring framing the planet sphere (matches 03_astronomical.jpg!)
+    b.push_ring(16.2, 19.6, 28, [2.55, 0.56, 1.82, 0.92]);
+    // Luminous emerald-jade planetary atmosphere
+    b.push_disc(0.0, 0.0, 15.8, 24, [0.58, 2.42, 1.28, 0.96], [0.22, 1.45, 0.68, 0.85]);
+    // Blazing HDR pure-white celestial core
+    b.push_disc(0.0, 0.0, 10.6, 20, [3.12, 3.18, 2.95, 1.0], [1.65, 2.75, 1.92, 0.96]);
     b.build()
 }
 
@@ -1090,6 +1108,113 @@ fn make_shikigami_seal_mesh() -> Mesh {
     b.build()
 }
 
+/// Eirin Yagokoro silhouette (IN Stage 6A Final Boss): long silver-white braid, navy apothecary nurse
+/// cap with crimson cross & silver constellations, checkered crimson/midnight-navy tunic & skirt with
+/// white frog-button clasps & bagua hem, giant curved celestial bow & silver-tipped arrow.
+fn make_boss_eirin_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let crimson = [2.45, 0.18, 0.28, 1.0];
+    let crimson_hi = [2.85, 0.36, 0.44, 1.0];
+    let navy = [0.10, 0.12, 0.28, 1.0];
+    let indigo_sheen = [0.22, 0.28, 0.68, 0.96];
+    let silver = [2.55, 2.62, 2.82, 1.0];
+    let silver_dim = [1.75, 1.88, 2.25, 0.96];
+    let white = [2.90, 2.92, 3.00, 1.0];
+    let ribbon_pink = [2.75, 1.45, 1.72, 0.96];
+    let bow_dark = [0.35, 0.42, 0.72, 0.98];
+
+    // Serene lunar-indigo & rose-crimson celestial aura
+    b.push_disc(0.0, 2.0, 43.0, 32, [1.45, 0.42, 1.55, 0.34], [0.32, 0.16, 0.92, 0.0]);
+    b.push_ring(28.5, 30.8, 36, [2.35, 0.48, 0.88, 0.62]);
+
+    // Giant curved celestial bow sweeping from upper-left down to lower-right!
+    let bow_pts: [[f32; 2]; 7] = [
+        [-24.5, 25.5],
+        [-27.5, 12.0],
+        [-24.0, -2.5],
+        [-14.5, -12.5],
+        [-1.0, -16.2],
+        [12.5, -16.0],
+        [21.0, -14.5],
+    ];
+    for i in 0..(bow_pts.len() - 1) {
+        b.push_line(bow_pts[i], bow_pts[i + 1], 2.2, bow_dark);
+        b.push_line(bow_pts[i], bow_pts[i + 1], 0.9, silver);
+    }
+    // Delicate pink-white ribbon knots at both bow tips
+    b.push_disc(-24.5, 25.5, 3.2, 10, white, ribbon_pink);
+    b.push_disc(21.0, -14.5, 2.8, 10, white, ribbon_pink);
+
+    // Long celestial arrow held diagonally on her right (viewer's right)
+    b.push_line([10.5, -11.5], [27.5, 12.5], 1.7, silver);
+    // Silver-crimson arrowhead at upper tip + fletching at lower end
+    b.push_tri([27.5, 12.5], [22.8, 10.6], [25.6, 7.6], crimson_hi);
+    b.push_disc(24.8, 9.2, 2.3, 8, white, ribbon_pink);
+    b.push_tri([10.5, -11.5], [7.2, -9.8], [13.2, -14.0], white);
+
+    // Long silver-white braid cascading over her right shoulder (viewer's left)
+    b.push_quad([-12.5, 16.5], [-4.5, 16.5], [-9.2, 1.5], [-15.2, 3.0], silver_dim);
+    b.push_disc(-11.2, 10.5, 4.6, 12, silver, silver_dim);
+    b.push_disc(-12.5, 4.5, 3.8, 12, silver, silver_dim);
+
+    // Checkered lower flared skirt: midnight-navy (viewer's left) + crimson (viewer's right)
+    b.push_quad([-10.5, -2.0], [0.0, -2.0], [0.0, -21.0], [-16.2, -21.0], navy);
+    b.push_quad([0.0, -2.0], [10.5, -2.0], [16.2, -21.0], [0.0, -21.0], crimson);
+    // Subtle indigo constellation sheen on navy half & ruffled white bottom hem
+    b.push_quad([-9.2, -4.0], [-1.0, -4.0], [-1.0, -18.5], [-13.5, -18.5], indigo_sheen);
+    b.push_quad([-16.8, -21.0], [16.8, -21.0], [15.8, -18.8], [-15.8, -18.8], white);
+    // Tiny bagua trigram accent lines near hem
+    b.push_line([-12.0, -16.8], [-6.5, -16.8], 1.0, crimson_hi);
+    b.push_line([6.5, -16.8], [12.0, -16.8], 1.0, navy);
+
+    // Checkered upper bodice: crimson (viewer's left) + midnight-navy (viewer's right)
+    b.push_quad([-12.2, 10.0], [0.0, 10.0], [0.0, -2.0], [-10.5, -2.0], crimson);
+    b.push_quad([0.0, 10.0], [12.2, 10.0], [10.5, -2.0], [0.0, -2.0], navy);
+    // White waist sash, Mandarin collar & central horizontal white frog-button clasps
+    b.push_quad([-10.8, -0.6], [10.8, -0.6], [10.8, -2.8], [-10.8, -2.8], white);
+    b.push_quad([-4.6, 11.4], [4.6, 11.4], [3.6, 8.6], [-3.6, 8.6], white);
+    for row in 0..4 {
+        let y = 7.4 - row as f32 * 2.2;
+        b.push_line([-2.4, y], [2.4, y], 0.95, white);
+    }
+
+    // Head & silver bangs
+    b.push_disc(0.0, 15.2, 7.6, 18, [2.45, 2.22, 2.12, 1.0], [2.15, 1.88, 1.80, 1.0]);
+    b.push_disc(0.0, 17.4, 8.0, 18, silver, silver_dim);
+    b.push_quad([-8.4, 16.8], [-5.2, 16.8], [-6.0, 9.2], [-8.8, 10.0], silver);
+    b.push_quad([5.2, 16.8], [8.4, 16.8], [8.8, 10.0], [6.0, 9.2], silver);
+
+    // Iconic navy apothecary nurse cap with bold crimson cross (+) & constellation stars
+    b.push_tri([-11.0, 21.0], [11.0, 21.0], [0.0, 29.8], navy);
+    b.push_quad([-9.6, 19.6], [9.6, 19.6], [11.0, 22.0], [-11.0, 22.0], navy);
+    // Bold crimson medical cross in the center of the cap
+    b.push_quad([-1.7, 26.8], [1.7, 26.8], [1.7, 21.2], [-1.7, 21.2], crimson_hi);
+    b.push_quad([-4.4, 25.0], [4.4, 25.0], [4.4, 23.0], [-4.4, 23.0], crimson_hi);
+    // Tiny silver constellation star dots flanking the cross
+    b.push_disc(-6.2, 23.2, 1.0, 6, white, silver);
+    b.push_disc(6.2, 23.2, 1.0, 6, white, silver);
+    b.build()
+}
+
+/// Orbiting astronomical astrolabe familiar (天文密葬法 惑星星盘) surrounding Eirin Yagokoro.
+fn make_lunar_seal_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let rose = [2.65, 0.42, 1.12, 0.92];
+    let cobalt = [0.48, 1.15, 2.95, 0.96];
+    let core = [3.05, 3.08, 3.15, 1.0];
+    b.push_disc(0.0, 0.0, 15.5, 20, [1.85, 0.42, 1.35, 0.44], [0.45, 0.18, 1.25, 0.0]);
+    b.push_ring(10.8, 12.6, 24, rose);
+    b.push_ring(6.2, 7.6, 20, cobalt);
+    b.push_disc(0.0, 0.0, 3.8, 14, core, cobalt);
+    // 4 cardinal astronomical reticle ticks
+    for k in 0..4 {
+        let a = (k as f32 / 4.0) * TAU;
+        let (ca, sa) = (a.cos(), a.sin());
+        b.push_line([ca * 7.6, sa * 7.6], [ca * 13.6, sa * 13.6], 1.2, core);
+    }
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1607,6 +1732,7 @@ pub fn init_assets(
         butterfly_red: meshes.add(make_butterfly_mesh([3.0, 0.28, 0.42, 1.0], [1.65, 0.48, 0.65, 0.48])),
         big_orb_red: meshes.add(make_big_orb_red_mesh()),
         big_orb_violet: meshes.add(make_big_orb_violet_mesh()),
+        big_orb_emerald: meshes.add(make_big_orb_emerald_mesh()),
         rice_blue: meshes.add(make_rice_mesh([0.28, 0.56, 3.0, 1.0])),
         rice_white: meshes.add(make_rice_mesh([2.8, 2.35, 1.35, 1.0])),
         rice_red: meshes.add(make_rice_mesh([3.0, 0.22, 0.28, 1.0])),
@@ -1651,6 +1777,7 @@ pub fn init_assets(
         ice_sigil: meshes.add(make_ice_sigil_mesh()),
         myon_phantom: meshes.add(make_myon_phantom_mesh()),
         shikigami_seal: meshes.add(make_shikigami_seal_mesh()),
+        lunar_seal: meshes.add(make_lunar_seal_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1680,6 +1807,7 @@ pub fn init_assets(
         boss_cirno: meshes.add(make_boss_cirno_mesh()),
         boss_youmu: meshes.add(make_boss_youmu_mesh()),
         boss_ran: meshes.add(make_boss_ran_mesh()),
+        boss_eirin: meshes.add(make_boss_eirin_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
