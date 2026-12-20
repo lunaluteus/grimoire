@@ -101,6 +101,7 @@ pub struct DanmakuAssets {
     pub sagume_orb: Handle<Mesh>,
     pub murasa_anchor_orb: Handle<Mesh>,
     pub futo_plate_orb: Handle<Mesh>,
+    pub saki_wing_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -156,6 +157,7 @@ pub struct DanmakuAssets {
     pub boss_sagume: Handle<Mesh>,
     pub boss_murasa: Handle<Mesh>,
     pub boss_futo: Handle<Mesh>,
+    pub boss_saki: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3393,6 +3395,74 @@ fn make_futo_plate_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Saki Kurokoma silhouette (TH17 WBaWC Extra Boss · 50-Boss Half-Century Milestone!, verified from
+/// THBWiki `portrait.png`): sweeping glossy obsidian-black Pegasus wings & horse-tail plumes,
+/// saddle-brown Western cowboy hat, short black hair & crimson eyes, pale ice-mint neckerchief,
+/// periwinkle-blue plaid puff-sleeve top, rose-pink vest with golden zigzag fringe, rust-orange
+/// plaid split frontier skirt over golden underskirt, and mahogany cowboy boots!
+fn make_boss_saki_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let wing_black = [0.07, 0.06, 0.10, 0.98];
+    let wing_sheen = [0.42, 0.36, 0.52, 0.94];
+    let hat_brown = [1.85, 0.62, 0.16, 1.0];
+    let hat_shadow = [0.85, 0.26, 0.08, 1.0];
+    let scarf_mint = [2.20, 2.85, 2.75, 1.0];
+    let top_blue = [1.45, 1.75, 2.45, 1.0];
+    let vest_rose = [2.35, 1.05, 1.32, 1.0];
+    let skirt_rust = [2.05, 0.65, 0.18, 1.0];
+    let skirt_gold = [2.65, 1.72, 0.30, 1.0];
+    let eye_red = [3.10, 0.18, 0.28, 1.0];
+    let skin = [2.82, 2.66, 2.42, 1.0];
+
+    // Blazing crimson-violet Beast Realm Extra aura behind Saki
+    b.push_disc(0.0, 2.0, 47.0, 36, [2.45, 0.25, 1.65, 0.38], [0.95, 0.10, 0.35, 0.0]);
+    b.push_ring(30.0, 32.8, 36, [3.05, 1.85, 0.32, 0.85]);
+
+    // Sweeping giant glossy obsidian-black Pegasus wings (`portrait.png`!)
+    b.push_tri([-5.0, 12.0], [-46.0, 24.0], [-22.0, 2.0], wing_black);
+    b.push_tri([-6.0, 8.0], [-38.0, 6.0], [-16.0, -5.0], wing_black);
+    b.push_line([-8.0, 13.0], [-42.0, 22.0], 1.6, wing_sheen);
+    b.push_tri([5.0, 12.0], [46.0, 24.0], [22.0, 2.0], wing_black);
+    b.push_tri([6.0, 8.0], [38.0, 6.0], [16.0, -5.0], wing_black);
+    b.push_line([8.0, 13.0], [42.0, 22.0], 1.6, wing_sheen);
+    // Flowing black Pegasus tail plumes behind skirt
+    b.push_tri([-8.0, -6.0], [-24.0, -24.0], [-12.0, -22.0], wing_black);
+    b.push_tri([8.0, -6.0], [24.0, -24.0], [12.0, -22.0], wing_black);
+
+    // Rust-orange plaid split skirt over golden underskirt (`portrait.png`!)
+    b.push_tri([0.0, 2.0], [-15.5, -19.5], [15.5, -19.5], skirt_gold);
+    b.push_quad([-15.0, -2.0], [-3.0, -2.0], [-7.5, -20.5], [-18.0, -18.5], skirt_rust);
+    b.push_quad([3.0, -2.0], [15.0, -2.0], [18.0, -18.5], [7.5, -20.5], skirt_rust);
+
+    // Rose-pink vest with golden zigzag trim + periwinkle-blue puff-sleeve top
+    b.push_quad([-8.8, 4.5], [8.8, 4.5], [10.2, -3.0], [-10.2, -3.0], vest_rose);
+    b.push_line([-9.5, -2.5], [9.5, -2.5], 1.6, skirt_gold);
+    b.push_quad([-11.0, 11.8], [11.0, 11.8], [8.6, 4.2], [-8.6, 4.2], top_blue);
+    // Pale ice-mint Western neckerchief at collar
+    b.push_tri([0.0, 12.2], [-6.8, 12.8], [6.8, 12.8], scarf_mint);
+    b.push_tri([0.0, 12.2], [-4.5, 5.8], [4.5, 5.8], scarf_mint);
+
+    // Head, short black hair, crimson eyes & warm saddle-brown Western cowboy hat!
+    b.push_disc(0.0, 18.4, 8.2, 18, wing_black, wing_sheen);
+    b.push_disc(0.0, 17.6, 6.5, 18, skin, [2.46, 2.34, 2.14, 1.0]);
+    b.push_disc(-2.4, 17.6, 1.65, 10, eye_red, wing_black);
+    b.push_disc(2.4, 17.6, 1.65, 10, eye_red, wing_black);
+    // Iconic tilted brown Western cowboy hat brim & crown
+    b.push_quad([-15.5, 22.8], [14.5, 24.4], [12.5, 21.2], [-14.0, 19.8], hat_shadow);
+    b.push_quad([-8.8, 22.8], [7.8, 23.8], [5.8, 32.8], [-7.2, 31.5], hat_brown);
+    b.build()
+}
+
+/// Orbiting obsidian-violet Black Pegasus Spirit Orb (`saki_wing_orb`, WBaWC Extra).
+fn make_saki_wing_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [2.75, 0.28, 1.95, 0.50], [0.85, 0.08, 0.45, 0.0]);
+    b.push_disc(0.0, 0.0, 9.8, 20, [0.16, 0.10, 0.24, 1.0], [0.35, 0.14, 0.52, 1.0]);
+    b.push_ring(7.6, 9.8, 20, [3.10, 2.25, 0.42, 0.95]);
+    b.push_disc(0.0, 0.0, 4.4, 14, [3.15, 0.45, 0.52, 1.0], [2.95, 2.10, 0.35, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3980,6 +4050,7 @@ pub fn init_assets(
         sagume_orb: meshes.add(make_sagume_orb_mesh()),
         murasa_anchor_orb: meshes.add(make_murasa_anchor_orb_mesh()),
         futo_plate_orb: meshes.add(make_futo_plate_orb_mesh()),
+        saki_wing_orb: meshes.add(make_saki_wing_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4034,6 +4105,7 @@ pub fn init_assets(
         boss_sagume: meshes.add(make_boss_sagume_mesh()),
         boss_murasa: meshes.add(make_boss_murasa_mesh()),
         boss_futo: meshes.add(make_boss_futo_mesh()),
+        boss_saki: meshes.add(make_boss_saki_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
