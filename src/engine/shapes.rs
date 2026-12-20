@@ -82,6 +82,7 @@ pub struct DanmakuAssets {
     pub taoist_wheel_orb: Handle<Mesh>,
     pub backdoor_orb: Handle<Mesh>,
     pub keystone_orb: Handle<Mesh>,
+    pub yama_mirror_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -118,6 +119,7 @@ pub struct DanmakuAssets {
     pub boss_miko: Handle<Mesh>,
     pub boss_okina: Handle<Mesh>,
     pub boss_tenshi: Handle<Mesh>,
+    pub boss_eiki: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1712,6 +1714,106 @@ fn make_keystone_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Eiki Shiki, Yamaxanadu silhouette (TH09 PoFV Final Boss, verified from THBWiki PoFV portrait & StB screenshots):
+/// solemn crimson-and-white Cleansed Crystal aura halo, flowing emerald-jade short hair,
+/// black pleated skirt under royal indigo-blue Yama tunic with 5 rose-pink front buttons,
+/// gold-trimmed dark-navy circular shoulder pauldrons, white/red waist tabs, white puffed sleeves
+/// tied with crimson (right) & white (left) ribbons, diagonal Rod of Remorse (`悔悟の棒`),
+/// and iconic Yama Magistrate Hat (`閻魔帽`) with white lace brim, twin upturned black-gold horns,
+/// central golden pentagonal Balance Scale crest, and trailing white & crimson ribbons!
+fn make_boss_eiki_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let robe_indigo = [0.14, 0.20, 1.55, 1.0];
+    let robe_dark = [0.07, 0.09, 0.38, 1.0];
+    let skirt_black = [0.08, 0.08, 0.12, 1.0];
+    let white_silk = [2.65, 2.60, 2.58, 1.0];
+    let crimson_rib = [2.65, 0.20, 0.28, 1.0];
+    let rose_btn = [2.35, 0.72, 1.05, 1.0];
+    let hair_jade = [0.16, 1.85, 1.15, 1.0];
+    let hair_deep = [0.08, 1.15, 0.72, 1.0];
+    let gold_crest = [2.95, 2.35, 0.48, 1.0];
+    let rod_ivory = [2.35, 2.25, 1.92, 1.0];
+    let ink_dark = [0.10, 0.10, 0.15, 1.0];
+
+    // Solemn Cleansed Crystal Mirror crimson-and-white judicial halo behind Eiki
+    b.push_disc(0.0, 4.0, 44.0, 36, [2.65, 0.38, 0.52, 0.42], [0.22, 0.14, 0.65, 0.0]);
+    b.push_ring(29.0, 31.6, 36, [2.75, 2.75, 2.85, 0.78]);
+
+    // Trailing white & crimson ribbons streaming behind the Yama hat
+    b.push_line([-11.0, 22.0], [-25.0, 6.0], 2.4, white_silk);
+    b.push_line([-12.5, 20.5], [-23.0, 11.5], 2.2, crimson_rib);
+    b.push_line([11.0, 22.0], [25.0, 7.0], 2.4, white_silk);
+    b.push_line([12.5, 20.5], [23.0, 12.0], 2.2, crimson_rib);
+
+    // Jet-black pleated skirt
+    b.push_tri([0.0, 2.0], [-22.5, -21.5], [22.5, -21.5], skirt_black);
+    b.push_line([-19.0, -18.5], [-15.5, -21.2], 1.6, crimson_rib);
+    b.push_line([15.5, -21.2], [19.0, -18.5], 1.6, white_silk);
+
+    // Royal indigo-blue Yama judicial tunic (`法衣`) + gold standing collar
+    b.push_quad([-11.5, 11.5], [11.5, 11.5], [16.5, -13.5], [-16.5, -13.5], robe_indigo);
+    b.push_quad([-4.0, 13.8], [4.0, 13.8], [4.2, 10.5], [-4.2, 10.5], robe_indigo);
+    b.push_line([-4.0, 13.8], [4.0, 13.8], 1.2, gold_crest);
+
+    // White puffed inner sleeves with crimson bow (viewer-left/right hand) & white bow (viewer-right)
+    b.push_quad([-15.5, 8.5], [-10.0, 9.5], [-13.5, -4.5], [-19.5, -3.0], white_silk);
+    b.push_quad([10.0, 9.5], [15.5, 8.5], [19.5, -3.0], [13.5, -4.5], white_silk);
+    b.push_tri([-16.5, -1.5], [-23.5, 2.0], [-22.0, -6.0], crimson_rib);
+    b.push_tri([16.5, -1.5], [22.0, -6.0], [23.5, 2.0], white_silk);
+
+    // Gold-trimmed dark-navy circular shoulder pauldrons
+    b.push_disc(-11.0, 9.8, 4.8, 14, gold_crest, robe_dark);
+    b.push_disc(-11.0, 9.8, 3.6, 14, robe_dark, robe_indigo);
+    b.push_disc(11.0, 9.8, 4.8, 14, gold_crest, robe_dark);
+    b.push_disc(11.0, 9.8, 3.6, 14, robe_dark, robe_indigo);
+
+    // 5 round rose-pink buttons down the center + white-left / crimson-right waist tabs
+    for &by in &[8.5_f32, 4.6, 0.8, -3.0, -6.8] {
+        b.push_disc(0.0, by, 1.55, 10, rose_btn, [1.55, 0.35, 0.58, 1.0]);
+    }
+    b.push_quad([-9.5, -1.8], [-5.5, -1.8], [-5.5, -3.8], [-9.5, -3.8], white_silk);
+    b.push_quad([5.5, -1.8], [9.5, -1.8], [9.5, -3.8], [5.5, -3.8], crimson_rib);
+
+    // Rod of Remorse (`悔悟の棒`) held diagonally across her right side (viewer-left)
+    b.push_line([-17.5, -6.5], [-2.5, 6.2], 5.0, rod_ivory);
+    b.push_line([-17.2, -6.2], [-3.0, 5.8], 1.2, ink_dark);
+
+    // Head, emerald-jade hair, big dark-indigo eyes & Yama Magistrate Hat (`閻魔帽`)
+    b.push_disc(-7.5, 13.5, 5.2, 14, hair_jade, hair_deep);
+    b.push_disc(7.5, 13.5, 5.2, 14, hair_jade, hair_deep);
+    b.push_disc(0.0, 17.0, 7.2, 18, [2.62, 2.50, 2.34, 1.0], [2.30, 2.15, 1.98, 1.0]);
+    b.push_disc(-2.6, 16.5, 1.65, 10, [0.16, 0.22, 0.65, 1.0], ink_dark);
+    b.push_disc(2.6, 16.5, 1.65, 10, [0.16, 0.22, 0.65, 1.0], ink_dark);
+    b.push_disc(0.0, 20.0, 8.4, 18, hair_jade, hair_deep);
+
+    // White ruffled lace brim + navy magistrate cap + twin upturned black-gold wing horns + gold scale crest
+    b.push_quad([-13.5, 24.0], [13.5, 24.0], [12.5, 20.6], [-12.5, 20.6], white_silk);
+    b.push_quad([-11.0, 29.8], [11.0, 29.8], [12.5, 23.8], [-12.5, 23.8], robe_dark);
+    b.push_tri([-10.5, 24.2], [-18.5, 31.2], [-5.0, 27.5], ink_dark);
+    b.push_tri([10.5, 24.2], [5.0, 27.5], [18.5, 31.2], ink_dark);
+    b.push_line([-10.5, 24.5], [-17.5, 30.2], 1.3, gold_crest);
+    b.push_line([10.5, 24.5], [17.5, 30.2], 1.3, gold_crest);
+    // Central golden pentagonal Balance Scale (`天秤`) crest
+    b.push_tri([0.0, 31.5], [-5.2, 26.8], [5.2, 26.8], gold_crest);
+    b.push_quad([-4.2, 27.0], [4.2, 27.0], [3.6, 23.8], [-3.6, 23.8], gold_crest);
+    b.push_line([-2.6, 26.2], [2.6, 26.2], 0.9, ink_dark);
+    b.push_line([0.0, 28.5], [0.0, 24.4], 0.9, ink_dark);
+    b.build()
+}
+
+/// Orbiting Cleansed Crystal Mirror (`浄頗梨の鏡`) familiar surrounding Eiki Shiki.
+fn make_yama_mirror_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Translucent scarlet-and-white judicial glow
+    b.push_disc(0.0, 0.0, 16.5, 24, [2.75, 0.35, 0.55, 0.48], [0.35, 0.16, 1.15, 0.0]);
+    b.push_ring(10.2, 13.0, 24, [2.95, 2.35, 0.62, 0.95]);
+    // Pure white-violet Cleansed Crystal Mirror face reflecting black-and-white judgement
+    b.push_disc(0.0, 0.0, 9.8, 22, [2.95, 2.95, 3.15, 0.96], [1.15, 0.42, 2.25, 0.92]);
+    // Crimson inner verdict core
+    b.push_disc(0.0, 0.0, 4.4, 14, [3.05, 0.28, 0.38, 1.0], [2.25, 0.14, 0.26, 0.85]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2280,6 +2382,7 @@ pub fn init_assets(
         taoist_wheel_orb: meshes.add(make_taoist_wheel_orb_mesh()),
         backdoor_orb: meshes.add(make_backdoor_orb_mesh()),
         keystone_orb: meshes.add(make_keystone_orb_mesh()),
+        yama_mirror_orb: meshes.add(make_yama_mirror_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2315,6 +2418,7 @@ pub fn init_assets(
         boss_miko: meshes.add(make_boss_miko_mesh()),
         boss_okina: meshes.add(make_boss_okina_mesh()),
         boss_tenshi: meshes.add(make_boss_tenshi_mesh()),
+        boss_eiki: meshes.add(make_boss_eiki_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

@@ -28,6 +28,7 @@ pub mod s27_mountain_of_faith;
 pub mod s28_divine_spirit_mausoleum;
 pub mod s29_hidden_four_seasons;
 pub mod s30_scarlet_weather_rhapsody;
+pub mod s31_last_judgement;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -42,6 +43,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        31 => SpellMeta {
+            base_hp: 10300.0,
+            time_limit: 90.0,
+            base_bonus: 11_200_000,
+            is_survival: false,
+        },
         30 => SpellMeta {
             base_hp: 10200.0,
             time_limit: 90.0,
@@ -237,6 +244,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        31 => s31_last_judgement::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         30 => s30_scarlet_weather_rhapsody::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         29 => s29_hidden_four_seasons::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         28 => s28_divine_spirit_mausoleum::step(commands, state, assets, player_pos, boss_pos, e_bullets),
