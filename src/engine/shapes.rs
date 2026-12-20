@@ -100,6 +100,7 @@ pub struct DanmakuAssets {
     pub kappa_water_orb: Handle<Mesh>,
     pub sagume_orb: Handle<Mesh>,
     pub murasa_anchor_orb: Handle<Mesh>,
+    pub futo_plate_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -154,6 +155,7 @@ pub struct DanmakuAssets {
     pub boss_nitori: Handle<Mesh>,
     pub boss_sagume: Handle<Mesh>,
     pub boss_murasa: Handle<Mesh>,
+    pub boss_futo: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3322,6 +3324,75 @@ fn make_murasa_anchor_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Mononobe no Futo silhouette (TH13 TD Stage 5 Boss, verified from THBWiki `portrait.png`):
+/// tall tilted navy-indigo `eboshi` court cap wrapped in crisp white cords & trailing white ribbons,
+/// silver-gray wavy ponytail hair, pure white Taoist `suikan` tunic with twin dark-burgundy pom-poms,
+/// wide sleeves lined in saffron-amber & sea-teal with green right cord and crimson left cord,
+/// deep royal indigo skirt over white petticoat, and navy boots with golden cords!
+fn make_boss_futo_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let eboshi_navy = [0.16, 0.18, 0.56, 1.0];
+    let white_robe = [2.88, 2.92, 3.04, 1.0];
+    let skirt_indigo = [0.24, 0.18, 0.62, 1.0];
+    let sleeve_amber = [2.85, 1.55, 0.18, 1.0];
+    let sleeve_teal = [0.12, 1.25, 1.28, 1.0];
+    let hair_silver = [1.85, 1.92, 1.98, 1.0];
+    let cord_green = [0.28, 1.95, 0.35, 1.0];
+    let cord_red = [2.95, 0.22, 0.28, 1.0];
+    let pom_dark = [0.42, 0.08, 0.10, 1.0];
+    let skin = [2.84, 2.74, 2.52, 1.0];
+
+    // Fiery Taoist Feng Shui aura behind Futo
+    b.push_disc(0.0, 2.0, 45.0, 36, [2.45, 1.15, 0.25, 0.34], [0.65, 0.25, 1.10, 0.0]);
+    b.push_ring(29.0, 31.6, 36, [2.85, 1.65, 0.32, 0.78]);
+
+    // Trailing green cord (right sleeve / viewer's left) & crimson cord (left sleeve / viewer's right)
+    b.push_line([-17.0, 8.0], [-34.0, 12.0], 1.6, cord_green);
+    b.push_line([-17.0, 6.0], [-33.0, 2.0], 1.5, cord_green);
+    b.push_line([17.0, 5.0], [34.0, 9.0], 1.6, cord_red);
+    b.push_line([17.0, 3.0], [32.0, -4.0], 1.5, cord_red);
+
+    // Deep indigo skirt + white petticoat + white front tabard
+    b.push_tri([0.0, 4.0], [-18.5, -18.5], [18.5, -18.5], skirt_indigo);
+    b.push_quad([-15.0, -19.5], [15.0, -19.5], [13.5, -16.8], [-13.5, -16.8], white_robe);
+    b.push_quad([-8.5, -1.0], [8.5, -1.0], [10.0, -14.5], [-10.0, -14.5], white_robe);
+
+    // Wide billowing white Taoist `suikan` tunic & saffron-amber/teal lined sleeves
+    b.push_quad([-19.5, 12.0], [-6.0, 12.0], [-9.0, -1.0], [-18.5, 3.0], white_robe);
+    b.push_line([-19.5, 11.5], [-10.0, 12.5], 2.2, sleeve_amber);
+    b.push_line([-19.0, 9.6], [-10.5, 10.6], 1.6, sleeve_teal);
+    b.push_quad([6.0, 11.5], [19.5, 8.5], [17.5, -2.5], [7.5, 0.5], white_robe);
+    b.push_line([8.5, 1.5], [18.0, -2.0], 2.2, sleeve_amber);
+    b.push_line([9.0, 3.2], [18.5, -0.2], 1.6, sleeve_teal);
+    b.push_quad([-9.5, 12.5], [9.5, 12.5], [8.8, -1.5], [-8.8, -1.5], white_robe);
+    // Twin dark burgundy chest pom-pom clasps
+    b.push_disc(0.0, 8.2, 2.3, 12, pom_dark, [0.15, 0.03, 0.04, 1.0]);
+    b.push_disc(0.0, 3.8, 1.7, 10, pom_dark, [0.15, 0.03, 0.04, 1.0]);
+
+    // Silver-gray hair, face & tall tilted navy `eboshi` cap with criss-cross white cords!
+    b.push_disc(0.0, 18.6, 8.4, 18, hair_silver, [1.25, 1.30, 1.36, 1.0]);
+    b.push_disc(0.0, 17.8, 6.5, 18, skin, [2.46, 2.38, 2.22, 1.0]);
+    b.push_quad([-7.2, 23.2], [7.2, 23.2], [6.2, 20.2], [-6.2, 20.2], hair_silver);
+    b.push_disc(-2.4, 17.8, 1.55, 10, [0.22, 0.24, 0.28, 1.0], [0.08, 0.08, 0.10, 1.0]);
+    b.push_disc(2.4, 17.8, 1.55, 10, [0.22, 0.24, 0.28, 1.0], [0.08, 0.08, 0.10, 1.0]);
+    // Tall tilted navy `eboshi` hat + criss-cross white cord + trailing white ribbons
+    b.push_quad([-6.0, 22.8], [6.2, 22.8], [8.5, 36.5], [-2.5, 36.5], eboshi_navy);
+    b.push_line([-5.0, 25.5], [7.2, 28.5], 1.1, white_robe);
+    b.push_line([-3.8, 30.5], [7.8, 25.5], 1.1, white_robe);
+    b.push_line([6.0, 24.5], [22.0, 18.0], 1.2, white_robe);
+    b.build()
+}
+
+/// Orbiting luminous ceramic Feng Shui Sake Plate (`futo_plate_orb`, TD Stage 5).
+fn make_futo_plate_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 18.0, 24, [0.55, 1.15, 3.05, 0.48], [0.20, 0.45, 1.65, 0.0]);
+    b.push_disc(0.0, 0.0, 10.2, 22, [3.10, 3.12, 3.20, 1.0], [2.45, 2.55, 2.95, 1.0]);
+    b.push_ring(7.6, 9.6, 22, [0.42, 0.72, 2.85, 0.95]);
+    b.push_disc(0.0, 0.0, 4.0, 14, [2.95, 1.85, 0.35, 0.95], [2.25, 0.85, 0.18, 0.95]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3908,6 +3979,7 @@ pub fn init_assets(
         kappa_water_orb: meshes.add(make_kappa_water_orb_mesh()),
         sagume_orb: meshes.add(make_sagume_orb_mesh()),
         murasa_anchor_orb: meshes.add(make_murasa_anchor_orb_mesh()),
+        futo_plate_orb: meshes.add(make_futo_plate_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3961,6 +4033,7 @@ pub fn init_assets(
         boss_nitori: meshes.add(make_boss_nitori_mesh()),
         boss_sagume: meshes.add(make_boss_sagume_mesh()),
         boss_murasa: meshes.add(make_boss_murasa_mesh()),
+        boss_futo: meshes.add(make_boss_futo_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
