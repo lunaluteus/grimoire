@@ -899,6 +899,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            27 => assets.boss_kanako.clone(),
             26 => assets.boss_satori.clone(),
             25 => assets.boss_eirin.clone(),
             24 => assets.boss_ran.clone(),
@@ -933,9 +934,9 @@ pub fn reset_spell_if_needed(
             assets.boss_vortex_violet.clone()
         });
     }
-    // Backdrop swap: Sakuya (#01/#02) clockface; Reisen (#05), Kaguya (#17) & Eirin (#25) Full Moon!
+    // Backdrop swap: Sakuya (#01/#02) clockface; Reisen (#05), Kaguya (#17), Eirin (#25) & Kanako (#27) Full Moon!
     if let Ok((mut dtf, mut dmesh)) = dial_q.single_mut() {
-        if state.spell_id == 5 || state.spell_id == 17 || state.spell_id == 25 {
+        if state.spell_id == 5 || state.spell_id == 17 || state.spell_id == 25 || state.spell_id == 27 {
             *dmesh = Mesh2d(assets.lunatic_moon.clone());
             dtf.scale = Vec3::ONE;
         } else if state.spell_id <= 2 {

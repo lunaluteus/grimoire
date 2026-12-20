@@ -78,6 +78,7 @@ pub struct DanmakuAssets {
     pub shikigami_seal: Handle<Mesh>,
     pub lunar_seal: Handle<Mesh>,
     pub third_eye_orb: Handle<Mesh>,
+    pub onbashira_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -110,6 +111,7 @@ pub struct DanmakuAssets {
     pub boss_ran: Handle<Mesh>,
     pub boss_eirin: Handle<Mesh>,
     pub boss_satori: Handle<Mesh>,
+    pub boss_kanako: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1298,6 +1300,106 @@ fn make_third_eye_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Kanako Yasaka silhouette (MoF Stage 6 Final Boss): giant twisted straw Shimenawa ring halo
+/// with 4 white zig-zag Shide paper talismans, 4 radiating wooden Onbashira pillars behind her,
+/// fluffy periwinkle-indigo bob hair with crimson autumn maple leaf, bright crimson tunic with
+/// sacred Yata-no-Kagami mirror centerpiece & golden bell cord, white puffed sleeves, and deep
+/// maroon-and-crimson floral long skirt!
+fn make_boss_kanako_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let straw_hi = [2.15, 1.58, 0.72, 1.0];
+    let straw_lo = [1.05, 0.68, 0.28, 1.0];
+    let shide_white = [2.75, 2.78, 2.90, 0.96];
+    let pillar_hi = [1.75, 1.68, 1.62, 0.95];
+    let pillar_lo = [0.78, 0.72, 0.70, 0.95];
+    let hair_hi = [1.22, 1.18, 2.85, 1.0];
+    let hair_lo = [0.58, 0.48, 2.15, 1.0];
+    let tunic_red = [2.65, 0.18, 0.22, 1.0];
+    let skirt_dark = [0.58, 0.07, 0.12, 1.0];
+    let skirt_trim = [2.45, 0.28, 0.30, 0.98];
+    let gold = [2.85, 2.25, 0.55, 1.0];
+    let dark = [0.12, 0.08, 0.14, 1.0];
+
+    // Divine Moriya autumn-crimson & silver-moon aura
+    b.push_disc(0.0, 4.0, 46.0, 34, [2.15, 0.42, 0.28, 0.36], [0.75, 0.14, 0.22, 0.0]);
+
+    // 4 angled sacred Onbashira pillars fanning outward behind Kanako (2 left, 2 right)
+    let pillars: [([f32; 2], [f32; 2]); 4] = [
+        ([-8.0, 6.0], [-36.0, 26.0]),
+        ([8.0, 6.0], [36.0, 26.0]),
+        ([-10.0, -2.0], [-39.0, 12.0]),
+        ([10.0, -2.0], [39.0, 12.0]),
+    ];
+    for (p0, p1) in pillars {
+        b.push_line(p0, p1, 3.0, pillar_lo);
+        b.push_line(p0, p1, 1.5, pillar_hi);
+        b.push_disc(p1[0], p1[1], 3.1, 10, shide_white, pillar_hi);
+    }
+
+    // Iconic giant twisted straw Shimenawa halo arching high behind Kanako
+    let segs: usize = 28;
+    let cx: f32 = 0.0;
+    let cy: f32 = 16.0;
+    let rx: f32 = 25.0;
+    let ry: f32 = 22.0;
+    for i in 0..segs {
+        let a0: f32 = -0.35 + (i as f32 / segs as f32) * (std::f32::consts::PI + 0.70);
+        let a1: f32 = -0.35 + ((i + 1) as f32 / segs as f32) * (std::f32::consts::PI + 0.70);
+        let p0 = [cx + a0.cos() * rx, cy + a0.sin() * ry];
+        let p1 = [cx + a1.cos() * rx, cy + a1.sin() * ry];
+        let col = if i % 2 == 0 { straw_hi } else { straw_lo };
+        b.push_line(p0, p1, 4.2, col);
+    }
+    // 4 crisp white zig-zag Shide paper talismans dangling from the Shimenawa
+    for &sx in &[-15.5_f32, -7.0, 7.0, 15.5] {
+        let top_y: f32 = if sx.abs() > 10.0 { 30.0 } else { 35.5 };
+        b.push_quad([sx - 1.8, top_y], [sx + 1.8, top_y], [sx + 2.4, top_y - 7.5], [sx - 1.2, top_y - 7.5], shide_white);
+        b.push_quad([sx - 2.4, top_y - 7.0], [sx + 1.4, top_y - 7.0], [sx + 1.8, top_y - 14.0], [sx - 2.0, top_y - 14.0], shide_white);
+    }
+
+    // Deep maroon long skirt with crimson floral border hem
+    b.push_tri([0.0, 4.5], [-20.0, -22.0], [20.0, -22.0], skirt_dark);
+    b.push_quad([-20.0, -22.0], [20.0, -22.0], [17.2, -16.2], [-17.2, -16.2], skirt_trim);
+    // Golden straw waist rope
+    b.push_line([-11.5, -4.0], [11.5, -4.0], 1.7, straw_hi);
+
+    // Bright crimson deity tunic & white puffed sleeves
+    b.push_quad([-10.8, 10.5], [10.8, 10.5], [11.4, -4.0], [-11.4, -4.0], tunic_red);
+    b.push_quad([-18.2, 6.2], [-10.2, 8.8], [-10.6, 0.2], [-18.8, -0.8], shide_white);
+    b.push_quad([10.2, 8.8], [18.2, 6.2], [18.8, -0.8], [10.6, 0.2], shide_white);
+    b.push_quad([-16.0, 9.2], [-9.6, 10.2], [-10.2, 4.5], [-16.6, 4.0], tunic_red);
+    b.push_quad([9.6, 10.2], [16.0, 9.2], [16.6, 4.0], [10.2, 4.5], tunic_red);
+
+    // Sacred Yata-no-Kagami mirror on chest + golden bell collar
+    b.push_disc(0.0, 4.0, 5.8, 18, dark, dark);
+    b.push_disc(0.0, 4.0, 4.5, 18, [3.0, 2.95, 3.1, 1.0], [2.2, 2.15, 2.45, 1.0]);
+    for k in 0..5 {
+        let bx: f32 = -6.0 + k as f32 * 3.0;
+        b.push_disc(bx, 10.4 - (bx.abs() * 0.22), 1.6, 8, gold, straw_lo);
+    }
+
+    // Head & fluffy indigo-periwinkle wavy bob hair + autumn crimson maple leaf
+    b.push_disc(0.0, 16.2, 7.4, 18, [2.52, 2.38, 2.34, 1.0], [2.20, 2.04, 2.05, 1.0]);
+    b.push_disc(0.0, 19.2, 9.0, 18, hair_hi, hair_lo);
+    b.push_disc(-9.8, 14.5, 5.6, 14, hair_hi, hair_lo);
+    b.push_disc(9.8, 14.5, 5.6, 14, hair_hi, hair_lo);
+    // Crimson maple-leaf hair ornament on upper-left
+    b.push_tri([-5.5, 25.5], [-10.0, 22.0], [-4.5, 21.0], tunic_red);
+    b.push_tri([-2.5, 26.2], [-6.8, 23.0], [-1.8, 22.2], skirt_trim);
+    b.build()
+}
+
+/// Orbiting sacred Onbashira / Moriya Shrine mirror familiar surrounding Kanako Yasaka.
+fn make_onbashira_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 15.0, 22, [2.35, 0.52, 0.28, 0.46], [1.10, 0.14, 0.10, 0.0]);
+    b.push_ring(9.6, 12.2, 24, [2.45, 1.75, 0.65, 0.94]);
+    // Mini vertical sacred pillar & mirror core
+    b.push_quad([-2.6, -10.5], [2.6, -10.5], [2.6, 10.5], [-2.6, 10.5], [1.95, 1.85, 1.75, 0.96]);
+    b.push_disc(0.0, 0.0, 5.2, 16, [3.05, 2.95, 3.15, 1.0], [2.45, 0.36, 0.42, 0.95]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1862,6 +1964,7 @@ pub fn init_assets(
         shikigami_seal: meshes.add(make_shikigami_seal_mesh()),
         lunar_seal: meshes.add(make_lunar_seal_mesh()),
         third_eye_orb: meshes.add(make_third_eye_orb_mesh()),
+        onbashira_orb: meshes.add(make_onbashira_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1893,6 +1996,7 @@ pub fn init_assets(
         boss_ran: meshes.add(make_boss_ran_mesh()),
         boss_eirin: meshes.add(make_boss_eirin_mesh()),
         boss_satori: meshes.add(make_boss_satori_mesh()),
+        boss_kanako: meshes.add(make_boss_kanako_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
