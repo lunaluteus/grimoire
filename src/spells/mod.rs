@@ -32,6 +32,7 @@ pub mod s31_last_judgement;
 pub mod s32_million_demons;
 pub mod s33_idola_diabolus;
 pub mod s34_seven_issun_boshi;
+pub mod s35_asylum_of_danmaku;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -46,6 +47,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        35 => SpellMeta {
+            base_hp: 11000.0,
+            time_limit: 94.0,
+            base_bonus: 12_000_000,
+            is_survival: false,
+        },
         34 => SpellMeta {
             base_hp: 10800.0,
             time_limit: 92.0,
@@ -265,6 +272,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        35 => s35_asylum_of_danmaku::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         34 => s34_seven_issun_boshi::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         33 => s33_idola_diabolus::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         32 => s32_million_demons::step(commands, state, assets, player_pos, boss_pos, e_bullets),

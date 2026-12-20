@@ -86,6 +86,7 @@ pub struct DanmakuAssets {
     pub oni_chain_orb: Handle<Mesh>,
     pub haniwa_idol_orb: Handle<Mesh>,
     pub mallet_orb: Handle<Mesh>,
+    pub market_card_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -126,6 +127,7 @@ pub struct DanmakuAssets {
     pub boss_suika: Handle<Mesh>,
     pub boss_keiki: Handle<Mesh>,
     pub boss_shinmyoumaru: Handle<Mesh>,
+    pub boss_chimata: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2088,6 +2090,97 @@ fn make_mallet_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Chimata Tenkyuu silhouette (TH18 UM Stage 6 Final Boss — verified from THBWiki official portrait):
+/// billowing cerulean sky-cloud cape with white outer hem, swirling golden silk aura ribbon,
+/// patchwork rainbow dress (red cuffs, orange/yellow sleeves, emerald/yellow bodice, sky-cyan apron,
+/// royal-violet & magenta skirt, golden drawstring money pouch), crisp white shoulder capelet with
+/// 6 crimson buttons, royal cobalt-indigo bob hair & glowing 7-color rainbow headband.
+fn make_boss_chimata_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let sky_cloak = [0.28, 0.62, 2.85, 0.96];
+    let cloak_hem = [2.65, 2.75, 3.05, 0.98];
+    let gold_ribbon = [3.05, 2.75, 0.35, 0.86];
+    let violet_skirt = [1.45, 0.22, 2.85, 1.0];
+    let magenta_hem = [2.95, 0.25, 1.85, 1.0];
+    let cyan_apron = [0.25, 1.85, 2.95, 1.0];
+    let emerald_bodice = [0.22, 2.55, 0.95, 1.0];
+    let yellow_bodice = [2.95, 2.75, 0.28, 1.0];
+    let orange_sleeve = [2.95, 1.45, 0.18, 1.0];
+    let red_cuff = [2.95, 0.24, 0.22, 1.0];
+    let white_capelet = [2.75, 2.80, 2.95, 1.0];
+    let pouch_gold = [2.65, 1.85, 0.22, 1.0];
+    let hair_indigo = [0.32, 0.30, 2.25, 1.0];
+    let hair_deep = [0.16, 0.14, 1.45, 1.0];
+
+    // Iridescent rainbow market halo + golden silk aura ribbon on viewer-right
+    b.push_disc(0.0, 2.0, 44.0, 36, [0.42, 1.35, 2.65, 0.38], [2.45, 0.28, 1.75, 0.0]);
+    b.push_ring(29.0, 31.8, 36, [2.95, 2.35, 0.45, 0.72]);
+    // Swirling golden silk ribbon & floating white Ability Cards on viewer-right
+    b.push_quad([16.0, -24.0], [26.0, -18.0], [32.0, 6.0], [22.0, 2.0], gold_ribbon);
+    b.push_quad([22.0, 2.0], [32.0, 6.0], [24.0, 28.0], [16.0, 24.0], gold_ribbon);
+    b.push_quad([23.0, 12.0], [29.0, 14.0], [27.5, 6.0], [21.5, 4.0], cloak_hem);
+
+    // Billowing cerulean sky-cloud cape behind Chimata (with crisp white outer hem on viewer-left)
+    b.push_tri([-2.0, 12.0], [-34.0, -14.0], [-14.0, -20.0], cloak_hem);
+    b.push_tri([0.0, 12.0], [-30.0, -12.0], [26.0, -18.0], sky_cloak);
+
+    // Patchwork rainbow skirt (violet + magenta hem + sky-cyan apron)
+    b.push_tri([0.0, 6.0], [-19.5, -21.0], [19.5, -21.0], violet_skirt);
+    b.push_quad([-15.5, -16.0], [15.5, -16.0], [18.5, -22.0], [-18.5, -22.0], magenta_hem);
+    b.push_tri([0.0, 4.0], [-9.5, -14.5], [10.5, -13.0], cyan_apron);
+
+    // Emerald & yellow color-blocked bodice + orange sleeves + red cuffs + golden money pouch
+    b.push_tri([-7.5, 10.0], [-7.5, 0.0], [3.0, 10.0], emerald_bodice);
+    b.push_tri([7.5, 10.0], [7.5, 0.0], [-3.0, 0.0], yellow_bodice);
+    b.push_line([-10.0, 10.5], [-19.5, 19.5], 4.2, orange_sleeve);
+    b.push_line([-16.5, 16.5], [-20.5, 20.5], 4.4, red_cuff);
+    b.push_line([10.0, 9.0], [19.0, 3.0], 4.2, orange_sleeve);
+    b.push_line([15.5, 5.2], [19.5, 2.5], 4.4, red_cuff);
+    b.push_disc(4.5, -2.5, 4.0, 12, pouch_gold, [1.85, 1.15, 0.12, 1.0]);
+
+    // White shoulder capelet with crimson round buttons along the lower hem
+    b.push_quad([-11.5, 12.0], [11.5, 12.0], [14.0, 5.5], [-14.0, 5.5], white_capelet);
+    for &bx in &[-9.5_f32, -4.8, 0.0, 4.8, 9.5] {
+        b.push_disc(bx, 7.2, 1.35, 8, red_cuff, [1.85, 0.14, 0.14, 1.0]);
+    }
+
+    // Head, cobalt eyes, royal cobalt-indigo bob hair & 7-color rainbow headband
+    b.push_disc(0.0, 17.5, 7.2, 18, [2.66, 2.50, 2.36, 1.0], [2.32, 2.12, 1.98, 1.0]);
+    b.push_disc(-2.5, 16.8, 1.45, 8, hair_deep, [0.10, 0.08, 0.28, 1.0]);
+    b.push_disc(2.5, 16.8, 1.45, 8, hair_deep, [0.10, 0.08, 0.28, 1.0]);
+    b.push_disc(0.0, 20.6, 8.6, 18, hair_indigo, hair_deep);
+    // Glowing rainbow headband segments across top of head
+    let hb: [[f32; 4]; 5] = [
+        [3.0, 0.30, 0.25, 1.0],
+        [3.0, 2.25, 0.25, 1.0],
+        [0.25, 2.85, 0.95, 1.0],
+        [0.25, 1.95, 3.05, 1.0],
+        [2.35, 0.35, 3.05, 1.0],
+    ];
+    for (i, &col) in hb.iter().enumerate() {
+        let x0 = -7.0 + (i as f32) * 2.8;
+        b.push_line([x0, 23.8], [x0 + 2.8, 24.4], 2.2, col);
+    }
+    b.build()
+}
+
+/// Orbiting Rainbow Ability Card familiar (`market_card_orb`):
+/// crisp white-bordered prism-rainbow Ability Card with iridescent core & golden diamond crest.
+fn make_market_card_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 16.0, 24, [0.42, 1.65, 2.85, 0.44], [2.45, 0.35, 1.95, 0.0]);
+    // White Ability Card outer frame
+    b.push_quad([-8.8, 11.8], [8.8, 11.8], [8.8, -11.8], [-8.8, -11.8], [2.85, 2.90, 3.05, 0.98]);
+    // Rainbow upper/middle/lower bands inside the card
+    b.push_quad([-7.0, 9.8], [7.0, 9.8], [7.0, 3.2], [-7.0, 3.2], [2.95, 0.42, 0.55, 0.96]);
+    b.push_quad([-7.0, 3.2], [7.0, 3.2], [7.0, -3.2], [-7.0, -3.2], [0.25, 2.55, 1.45, 0.96]);
+    b.push_quad([-7.0, -3.2], [7.0, -3.2], [7.0, -9.8], [-7.0, -9.8], [0.45, 0.65, 3.05, 0.96]);
+    // Central glowing golden diamond crest
+    b.push_tri([0.0, 6.2], [-5.2, 0.0], [5.2, 0.0], [3.10, 2.75, 0.55, 1.0]);
+    b.push_tri([0.0, -6.2], [-5.2, 0.0], [5.2, 0.0], [3.10, 2.75, 0.55, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2660,6 +2753,7 @@ pub fn init_assets(
         oni_chain_orb: meshes.add(make_oni_chain_orb_mesh()),
         haniwa_idol_orb: meshes.add(make_haniwa_idol_orb_mesh()),
         mallet_orb: meshes.add(make_mallet_orb_mesh()),
+        market_card_orb: meshes.add(make_market_card_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2699,6 +2793,7 @@ pub fn init_assets(
         boss_suika: meshes.add(make_boss_suika_mesh()),
         boss_keiki: meshes.add(make_boss_keiki_mesh()),
         boss_shinmyoumaru: meshes.add(make_boss_shinmyoumaru_mesh()),
+        boss_chimata: meshes.add(make_boss_chimata_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
