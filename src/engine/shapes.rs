@@ -99,6 +99,7 @@ pub struct DanmakuAssets {
     pub sunflower_orb: Handle<Mesh>,
     pub kappa_water_orb: Handle<Mesh>,
     pub sagume_orb: Handle<Mesh>,
+    pub murasa_anchor_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -152,6 +153,7 @@ pub struct DanmakuAssets {
     pub boss_yuuka: Handle<Mesh>,
     pub boss_nitori: Handle<Mesh>,
     pub boss_sagume: Handle<Mesh>,
+    pub boss_murasa: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3240,6 +3242,86 @@ fn make_sagume_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Minamitsu Murasa silhouette (TH12 UFO Stage 4 Boss, verified from THBWiki `portrait.png`):
+/// giant curved steel ship's anchor behind her back, crisp white sailor middy uniform & pleated
+/// shorts trimmed with deep sea-teal double-striped bands, bright crimson sailor neckerchief,
+/// raised right hand gripping a wooden bailing ladle (`hishaku`), wavy black bob hair, luminous
+/// sea-emerald eyes, and jaunty tilted white sailor cap with navy anchor badge!
+fn make_boss_murasa_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let anchor_steel = [1.52, 1.68, 1.85, 0.96];
+    let anchor_dark = [0.75, 0.88, 1.02, 0.96];
+    let uniform_white = [2.85, 2.90, 3.05, 1.0];
+    let sailor_teal = [0.16, 0.72, 0.72, 1.0];
+    let scarf_red = [3.10, 0.20, 0.28, 1.0];
+    let hair_black = [0.09, 0.11, 0.15, 1.0];
+    let eye_teal = [0.14, 1.85, 1.72, 1.0];
+    let wood_ladle = [2.05, 1.78, 1.18, 1.0];
+    let skin = [2.82, 2.74, 2.54, 1.0];
+
+    // Abyssal sea-mist & phantom harbor aura behind Murasa
+    b.push_disc(0.0, 2.0, 45.0, 36, [0.22, 1.38, 1.95, 0.34], [0.06, 0.35, 0.88, 0.0]);
+    b.push_ring(29.0, 31.6, 36, [0.35, 2.45, 2.25, 0.78]);
+
+    // Giant steel ship's anchor curving behind her silhouette (`portrait.png`!)
+    b.push_line([-26.0, 10.0], [-20.0, -14.0], 5.2, anchor_steel);
+    b.push_line([-20.0, -14.0], [22.0, -12.0], 5.6, anchor_steel);
+    b.push_line([10.0, 2.0], [24.0, 18.0], 4.2, anchor_steel);
+    b.push_line([11.0, 14.0], [26.0, 1.0], 3.4, anchor_dark);
+    b.push_tri([-28.0, 16.0], [-33.0, 4.0], [-21.0, 8.0], anchor_dark);
+    b.push_tri([27.0, -10.0], [18.0, -17.0], [20.0, -7.0], anchor_dark);
+    b.push_disc(26.5, 20.5, 4.4, 14, anchor_steel, anchor_dark);
+
+    // Raised wooden bailing ladle (`hishaku`) in her right hand (viewer's left!)
+    b.push_line([-16.5, 9.0], [-25.5, 28.0], 2.2, wood_ladle);
+    b.push_quad([-31.0, 34.0], [-21.0, 32.0], [-22.5, 25.5], [-30.0, 27.0], wood_ladle);
+
+    // White pleated sailor skirt/shorts + deep sea-teal striped hem (`portrait.png`!)
+    b.push_tri([0.0, 4.0], [-17.0, -19.5], [17.0, -19.5], uniform_white);
+    b.push_quad([-16.8, -19.5], [16.8, -19.5], [15.4, -15.4], [-15.4, -15.4], sailor_teal);
+    b.push_line([-15.8, -17.4], [15.8, -17.4], 1.0, uniform_white);
+
+    // White sailor middy blouse + deep sea-teal sailor collar & short cuffs
+    b.push_quad([-11.5, 11.8], [11.5, 11.8], [10.0, -1.5], [-10.0, -1.5], uniform_white);
+    b.push_tri([0.0, 6.2], [-11.6, 12.2], [11.6, 12.2], sailor_teal);
+    b.push_line([-9.5, 11.2], [9.5, 11.2], 1.0, uniform_white);
+    // Vivid crimson sailor neckerchief streaming at chest
+    b.push_tri([0.0, 9.5], [-4.5, 1.0], [4.5, 1.0], scarf_red);
+    b.push_tri([0.0, 5.5], [-2.8, -4.5], [3.2, -3.5], scarf_red);
+
+    // Wavy jet-black bob hair, sea-emerald eyes & tilted white sailor cap with navy anchor!
+    b.push_disc(0.0, 18.6, 8.8, 18, hair_black, [0.18, 0.22, 0.28, 1.0]);
+    b.push_disc(0.0, 17.8, 6.7, 18, skin, [2.46, 2.38, 2.22, 1.0]);
+    b.push_quad([-7.8, 23.8], [7.8, 23.8], [6.8, 20.3], [-6.8, 20.3], hair_black);
+    b.push_disc(-2.5, 17.7, 1.7, 10, eye_teal, hair_black);
+    b.push_disc(2.5, 17.7, 1.7, 10, eye_teal, hair_black);
+    // Jaunty tilted white sailor cap perched on upper-left head
+    b.push_tri([-11.5, 22.8], [-3.2, 29.8], [-0.5, 23.5], uniform_white);
+    b.push_line([-10.5, 22.8], [-1.0, 23.5], 1.8, [0.22, 0.45, 1.45, 1.0]);
+    b.build()
+}
+
+/// Orbiting glowing teal-outlined blue-white Spectral Anchor (`murasa_anchor_orb`, UFO Stage 4).
+fn make_murasa_anchor_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let glow_teal = [0.28, 2.95, 2.45, 0.85];
+    let body_blue = [0.45, 1.45, 3.15, 1.0];
+    let core_white = [3.15, 3.18, 3.25, 1.0];
+    b.push_disc(0.0, 0.0, 19.5, 24, [0.25, 2.45, 2.25, 0.45], [0.10, 0.65, 1.65, 0.0]);
+    // Outer teal-emerald anchor outline
+    b.push_line([0.0, 11.5], [0.0, -10.5], 6.4, glow_teal);
+    b.push_line([-8.2, 5.2], [8.2, 5.2], 5.6, glow_teal);
+    b.push_line([-10.5, -4.5], [0.0, -11.8], 5.8, glow_teal);
+    b.push_line([10.5, -4.5], [0.0, -11.8], 5.8, glow_teal);
+    // Inner luminous cobalt-blue & white core anchor
+    b.push_line([0.0, 10.5], [0.0, -9.5], 3.4, body_blue);
+    b.push_line([-7.0, 5.2], [7.0, 5.2], 2.8, body_blue);
+    b.push_line([-9.2, -4.2], [0.0, -10.2], 3.0, body_blue);
+    b.push_line([9.2, -4.2], [0.0, -10.2], 3.0, body_blue);
+    b.push_disc(0.0, 0.5, 4.6, 14, core_white, body_blue);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3825,6 +3907,7 @@ pub fn init_assets(
         sunflower_orb: meshes.add(make_sunflower_orb_mesh()),
         kappa_water_orb: meshes.add(make_kappa_water_orb_mesh()),
         sagume_orb: meshes.add(make_sagume_orb_mesh()),
+        murasa_anchor_orb: meshes.add(make_murasa_anchor_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3877,6 +3960,7 @@ pub fn init_assets(
         boss_yuuka: meshes.add(make_boss_yuuka_mesh()),
         boss_nitori: meshes.add(make_boss_nitori_mesh()),
         boss_sagume: meshes.add(make_boss_sagume_mesh()),
+        boss_murasa: meshes.add(make_boss_murasa_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

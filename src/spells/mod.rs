@@ -45,6 +45,7 @@ pub mod s44_tiger_bishamonten;
 pub mod s45_flower_land;
 pub mod s46_candid_friend;
 pub mod s47_wheel_of_fortune;
+pub mod s48_captain_murasa;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -59,6 +60,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        48 => SpellMeta {
+            base_hp: 12200.0,
+            time_limit: 100.0,
+            base_bonus: 15_600_000,
+            is_survival: false,
+        },
         47 => SpellMeta {
             base_hp: 12000.0,
             time_limit: 100.0,
@@ -356,6 +363,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        48 => s48_captain_murasa::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         47 => s47_wheel_of_fortune::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         46 => s46_candid_friend::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         45 => s45_flower_land::step(commands, state, assets, player_pos, boss_pos, e_bullets),
