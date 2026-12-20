@@ -211,7 +211,7 @@ pub fn step(
             if age % 26 == 0 {
                 let to_p = (player_pos - boss_pos).normalize_or_zero();
                 let aim = to_p.y.atan2(to_p.x);
-                for j in -2..=2 {
+                for j in -2_i32..=2_i32 {
                     let a = aim + (j as f32) * 0.28;
                     spawn_enemy_bullet(
                         commands,
