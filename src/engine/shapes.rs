@@ -79,6 +79,7 @@ pub struct DanmakuAssets {
     pub lunar_seal: Handle<Mesh>,
     pub third_eye_orb: Handle<Mesh>,
     pub onbashira_orb: Handle<Mesh>,
+    pub taoist_wheel_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -112,6 +113,7 @@ pub struct DanmakuAssets {
     pub boss_eirin: Handle<Mesh>,
     pub boss_satori: Handle<Mesh>,
     pub boss_kanako: Handle<Mesh>,
+    pub boss_miko: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1400,6 +1402,103 @@ fn make_onbashira_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Toyosatomimi no Miko silhouette (TH13 Ten Desires Stage 6 Final Boss):
+/// blazing golden-orange fiery aura, ash-blonde wavy hair with twin swept-up owl-ear tufts,
+/// deep royal-purple earmuff headphones with golden `和` highlight, cream-to-salmon sleeveless tunic
+/// with black collar, purple bow & pink-indigo seal-script central sash, deep royal-purple pleated
+/// underskirt with black-and-white patterned lace hem, upright golden Shaku (笏) in right hand,
+/// and diagonal black scabbard Seven-Star Sword (七星剑) with radiant sun-ray golden hilt!
+fn make_boss_miko_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let flame_hi = [3.05, 2.15, 0.45, 0.68];
+    let flame_lo = [2.35, 0.62, 0.10, 0.0];
+    let hair_hi = [2.05, 1.88, 1.48, 1.0];
+    let hair_lo = [1.28, 1.12, 0.84, 1.0];
+    let purple_deep = [0.68, 0.14, 1.32, 1.0];
+    let purple_hi = [1.18, 0.36, 1.95, 1.0];
+    let cream = [2.52, 2.38, 2.02, 1.0];
+    let salmon = [2.48, 1.32, 1.38, 1.0];
+    let sash_pink = [2.35, 1.05, 1.42, 1.0];
+    let indigo = [0.22, 0.18, 0.56, 1.0];
+    let gold = [2.95, 2.32, 0.48, 1.0];
+    let shaku_hi = [2.72, 2.35, 1.25, 1.0];
+    let shaku_lo = [1.82, 1.28, 0.25, 1.0];
+    let dark = [0.10, 0.08, 0.14, 1.0];
+    let white = [2.78, 2.78, 2.86, 0.96];
+
+    // Iconic blazing golden-orange Ten Desires fiery halo (`光背`) behind Miko
+    b.push_disc(0.0, 5.0, 45.0, 34, flame_hi, flame_lo);
+    b.push_tri([0.0, 44.0], [-14.0, 12.0], [14.0, 12.0], [2.85, 1.55, 0.22, 0.58]);
+    b.push_tri([-15.0, 34.0], [-24.0, 4.0], [-4.0, 8.0], [2.65, 1.15, 0.15, 0.48]);
+    b.push_tri([15.0, 34.0], [4.0, 8.0], [24.0, 4.0], [2.65, 1.15, 0.15, 0.48]);
+
+    // Deep royal-purple pleated underskirt + black-and-white frill hem
+    b.push_tri([0.0, 2.0], [-21.5, -22.5], [21.5, -22.5], dark);
+    b.push_quad([-21.2, -22.5], [21.2, -22.5], [19.6, -19.2], [-19.6, -19.2], white);
+    b.push_tri([0.0, 4.5], [-19.8, -19.6], [19.8, -19.6], purple_deep);
+
+    // Cream-to-salmon flared overskirt & sleeveless tunic
+    b.push_tri([0.0, 6.0], [-17.6, -14.8], [17.6, -14.8], salmon);
+    b.push_tri([0.0, 8.0], [-15.8, -11.2], [15.8, -11.2], cream);
+    b.push_quad([-8.8, 10.8], [8.8, 10.8], [10.0, -3.2], [-10.0, -3.2], cream);
+    // Vertical pink central seal-script sash (`垂带`)
+    b.push_quad([-3.4, 9.8], [3.4, 9.8], [4.2, -16.0], [-4.2, -16.0], sash_pink);
+    b.push_line([0.0, 8.0], [0.0, -14.5], 1.2, indigo);
+    // Black high collar, purple bow & black belt with gold flower clasps
+    b.push_quad([-10.2, 11.4], [10.2, 11.4], [8.6, 8.6], [-8.6, 8.6], dark);
+    b.push_tri([0.0, 9.2], [-5.2, 7.2], [-4.2, 11.2], purple_hi);
+    b.push_tri([0.0, 9.2], [5.2, 7.2], [4.2, 11.2], purple_hi);
+    b.push_line([-10.2, -2.5], [10.2, -2.5], 2.2, dark);
+    b.push_disc(-3.6, -3.6, 2.2, 10, gold, shaku_lo);
+    b.push_disc(3.6, -3.6, 2.2, 10, gold, shaku_lo);
+
+    // Upright golden wooden Shaku (`笏`) held on her left/viewer-left side
+    b.push_quad([-17.2, 15.8], [-12.6, 16.4], [-10.6, -1.8], [-14.0, -2.2], shaku_hi);
+    b.push_line([-13.8, -1.8], [-12.4, 15.8], 1.4, shaku_lo);
+
+    // Diagonal black scabbard Seven-Star Sword (`七星剑`) with radiant sun-ray golden hilt
+    b.push_line([-23.0, -4.5], [24.5, -13.5], 2.5, dark);
+    b.push_disc(-23.0, -4.5, 3.6, 12, gold, shaku_lo);
+    for k in 0..6 {
+        let a: f32 = (k as f32 / 6.0) * std::f32::consts::TAU;
+        b.push_line(
+            [-23.0, -4.5],
+            [-23.0 + a.cos() * 6.8, -4.5 + a.sin() * 6.8],
+            1.0,
+            gold,
+        );
+    }
+    b.push_disc(24.5, -13.5, 1.8, 8, gold, shaku_lo);
+
+    // Head, ash-blonde wavy hair + iconic twin swept-up owl-ear tufts (`枭耳`)
+    b.push_disc(0.0, 16.4, 7.4, 18, [2.58, 2.48, 2.34, 1.0], [2.25, 2.12, 1.98, 1.0]);
+    b.push_disc(0.0, 19.2, 8.8, 18, hair_hi, hair_lo);
+    b.push_tri([-2.5, 21.0], [-14.5, 32.5], [-10.8, 19.5], hair_hi);
+    b.push_tri([2.5, 21.0], [14.5, 32.5], [10.8, 19.5], hair_hi);
+    // Deep royal-purple earmuff headphones (`耳罩`) with golden `和` highlight
+    b.push_disc(-9.6, 16.5, 4.4, 14, purple_hi, purple_deep);
+    b.push_disc(9.6, 16.5, 4.4, 14, purple_hi, purple_deep);
+    b.push_disc(-9.6, 16.5, 1.8, 10, gold, shaku_lo);
+    b.push_disc(9.6, 16.5, 1.8, 10, gold, shaku_lo);
+    b.build()
+}
+
+/// Orbiting teal-cyan Taoist octagonal bagua/wheel familiar (Futo & Tojiko clan spirits in TH13).
+fn make_taoist_wheel_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let teal_glow = [0.45, 2.55, 2.65, 0.52];
+    let teal_rim = [0.35, 2.45, 2.55, 0.96];
+    let spoke = [2.25, 2.95, 3.05, 0.92];
+    b.push_disc(0.0, 0.0, 16.5, 24, teal_glow, [0.10, 0.72, 0.88, 0.0]);
+    b.push_ring(10.5, 13.4, 8, teal_rim);
+    for k in 0..8 {
+        let a: f32 = (k as f32 / 8.0) * std::f32::consts::TAU;
+        b.push_line([0.0, 0.0], [a.cos() * 11.8, a.sin() * 11.8], 1.3, spoke);
+    }
+    b.push_disc(0.0, 0.0, 4.6, 14, [3.05, 2.95, 2.45, 1.0], [0.45, 2.25, 2.35, 0.95]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1965,6 +2064,7 @@ pub fn init_assets(
         lunar_seal: meshes.add(make_lunar_seal_mesh()),
         third_eye_orb: meshes.add(make_third_eye_orb_mesh()),
         onbashira_orb: meshes.add(make_onbashira_orb_mesh()),
+        taoist_wheel_orb: meshes.add(make_taoist_wheel_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1997,6 +2097,7 @@ pub fn init_assets(
         boss_eirin: meshes.add(make_boss_eirin_mesh()),
         boss_satori: meshes.add(make_boss_satori_mesh()),
         boss_kanako: meshes.add(make_boss_kanako_mesh()),
+        boss_miko: meshes.add(make_boss_miko_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

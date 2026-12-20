@@ -25,6 +25,7 @@ pub mod s24_izuna_gongen;
 pub mod s25_astronomical_entombing;
 pub mod s26_terrible_souvenir;
 pub mod s27_mountain_of_faith;
+pub mod s28_divine_spirit_mausoleum;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -39,6 +40,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        28 => SpellMeta {
+            base_hp: 9900.0,
+            time_limit: 88.0,
+            base_bonus: 10_500_000,
+            is_survival: false,
+        },
         27 => SpellMeta {
             base_hp: 9800.0,
             time_limit: 86.0,
@@ -216,6 +223,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        28 => s28_divine_spirit_mausoleum::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         27 => s27_mountain_of_faith::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         26 => s26_terrible_souvenir::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         25 => s25_astronomical_entombing::step(commands, state, assets, player_pos, boss_pos, e_bullets),
