@@ -92,6 +92,7 @@ pub struct DanmakuAssets {
     pub amanojaku_arrow_orb: Handle<Mesh>,
     pub vengeful_spirit_orb: Handle<Mesh>,
     pub taiko_drum_orb: Handle<Mesh>,
+    pub tanuki_leaf_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -138,6 +139,7 @@ pub struct DanmakuAssets {
     pub boss_seija: Handle<Mesh>,
     pub boss_orin: Handle<Mesh>,
     pub boss_raiko: Handle<Mesh>,
+    pub boss_mamizou: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2640,6 +2642,86 @@ fn make_taiko_drum_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Mamizou Futatsuiwa silhouette (verified from THBWiki TD Extra official portrait):
+/// giant fluffy dark-brown & warm-tan striped tanuki tail behind right shoulder, pointed
+/// dark-brown tanuki ears topped with a vibrant emerald transformation leaf, fluffy chestnut
+/// bob hair, round silver spectacles & emerald eye, olive-tan sleeveless tunic with dusty-mauve
+/// lace collar, tucked white account ledger & ceramic sake bottle with amber stopper, and
+/// deep russet-maroon puffy skirt decorated with golden-tan wave swirls!
+fn make_boss_mamizou_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let tail_dark = [0.62, 0.24, 0.16, 1.0];
+    let tail_tan = [1.82, 1.48, 0.96, 1.0];
+    let leaf_green = [0.55, 2.65, 0.62, 1.0];
+    let leaf_dark = [0.18, 1.42, 0.28, 1.0];
+    let hair_brown = [1.45, 0.68, 0.56, 1.0];
+    let hair_deep = [0.78, 0.28, 0.24, 1.0];
+    let tunic_olive = [1.88, 1.66, 0.98, 1.0];
+    let collar_mauve = [2.05, 1.62, 1.64, 1.0];
+    let skirt_russet = [1.48, 0.42, 0.36, 1.0];
+    let skirt_dark = [0.78, 0.18, 0.16, 1.0];
+    let skin = [2.68, 2.64, 2.34, 1.0];
+    let sake_white = [2.62, 2.66, 2.74, 1.0];
+    let amber = [2.85, 1.85, 0.24, 1.0];
+
+    // Full harvest-moon crimson-amber tanuki aura behind Mamizou
+    b.push_disc(0.0, 2.0, 44.0, 36, [2.65, 0.46, 0.28, 0.36], [2.45, 1.72, 0.52, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [2.95, 0.42, 0.32, 0.78]);
+
+    // GIANT fluffy striped tanuki tail sweeping behind her right side!
+    b.push_disc(14.5, 12.5, 15.0, 20, tail_dark, tail_dark);
+    b.push_disc(15.5, 18.5, 11.8, 18, tail_tan, tail_tan);
+    b.push_disc(14.0, 24.5, 9.8, 18, tail_dark, tail_dark);
+    b.push_disc(12.0, 4.5, 13.5, 18, tail_tan, tail_tan);
+    b.push_disc(9.5, -3.5, 11.5, 18, tail_dark, tail_dark);
+
+    // Puffy deep russet-maroon skirt with golden-tan wave accents & lilac bloomers
+    b.push_disc(-4.0, -16.5, 4.2, 10, collar_mauve, collar_mauve);
+    b.push_disc(4.0, -16.5, 4.2, 10, collar_mauve, collar_mauve);
+    b.push_disc(0.0, -8.5, 14.2, 22, skirt_russet, skirt_dark);
+    b.push_disc(-7.5, -9.5, 4.2, 10, tail_tan, tail_tan);
+    b.push_disc(7.8, -10.0, 3.8, 10, tail_tan, tail_tan);
+
+    // Olive-tan sleeveless tunic, mauve lace shoulder collar, sake bottle & ledger at waist
+    b.push_tri([0.0, 12.5], [-10.0, -3.5], [10.0, -3.5], tunic_olive);
+    b.push_quad([-11.8, 10.5], [11.8, 10.5], [8.5, 6.2], [-8.5, 6.2], collar_mauve);
+    // White account ledger (left waist) & ceramic sake tokkuri with amber stopper (right waist)
+    b.push_quad([-7.2, 2.2], [-1.8, 2.8], [-1.2, -5.2], [-6.8, -5.8], sake_white);
+    b.push_disc(5.2, -1.8, 4.4, 14, sake_white, [2.15, 2.20, 2.28, 1.0]);
+    b.push_disc(3.5, 2.4, 1.8, 8, amber, amber);
+
+    // Pointed dark-brown tanuki ears behind head
+    b.push_tri([-5.5, 21.5], [-9.2, 31.2], [-1.5, 24.5], tail_dark);
+    b.push_tri([5.5, 21.5], [9.2, 31.0], [1.5, 24.5], tail_dark);
+
+    // Fluffy chestnut bob hair, face, round silver spectacles & emerald eye
+    b.push_disc(0.0, 20.5, 9.8, 20, hair_brown, hair_deep);
+    b.push_disc(0.0, 18.2, 7.0, 18, skin, [2.36, 2.28, 2.02, 1.0]);
+    // Round silver-rimmed spectacles (centered discs!)
+    b.push_disc(-2.7, 18.0, 2.4, 12, [0.35, 0.45, 0.42, 1.0], [0.35, 0.45, 0.42, 1.0]);
+    b.push_disc(-2.7, 18.0, 1.8, 12, skin, skin);
+    b.push_disc(2.8, 18.0, 2.4, 12, [0.35, 0.45, 0.42, 1.0], [0.35, 0.45, 0.42, 1.0]);
+    b.push_disc(2.8, 18.0, 1.8, 12, leaf_green, [0.22, 0.95, 0.45, 1.0]);
+
+    // Iconic vibrant emerald-green transformation leaf perched atop her head!
+    b.push_tri([-7.8, 24.5], [4.5, 29.8], [1.2, 23.8], leaf_green);
+    b.push_line([-5.5, 25.0], [5.8, 30.2], 0.85, leaf_dark);
+    b.build()
+}
+
+/// Orbiting Bake-Danuki Transformation Leaf & Full-Moon Emblem (`tanuki_leaf_orb`, TD Extra).
+fn make_tanuki_leaf_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Luminous emerald-gold transformation glow
+    b.push_disc(0.0, 0.0, 17.5, 24, [0.55, 2.85, 0.88, 0.50], [2.65, 1.85, 0.35, 0.0]);
+    b.push_ring(10.8, 12.6, 24, [2.95, 2.45, 0.68, 0.90]);
+    // Stylized vivid emerald tanuki leaf silhouette inside ring
+    b.push_tri([-8.5, -4.5], [8.8, 6.2], [2.2, -7.8], [0.42, 2.95, 0.65, 1.0]);
+    b.push_tri([-8.5, -4.5], [8.8, 6.2], [-3.2, 7.2], [0.78, 3.10, 0.92, 1.0]);
+    b.push_line([-9.5, -5.2], [9.5, 6.8], 1.1, [0.14, 1.35, 0.28, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3218,6 +3300,7 @@ pub fn init_assets(
         amanojaku_arrow_orb: meshes.add(make_amanojaku_arrow_orb_mesh()),
         vengeful_spirit_orb: meshes.add(make_vengeful_spirit_orb_mesh()),
         taiko_drum_orb: meshes.add(make_taiko_drum_orb_mesh()),
+        tanuki_leaf_orb: meshes.add(make_tanuki_leaf_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3263,6 +3346,7 @@ pub fn init_assets(
         boss_seija: meshes.add(make_boss_seija_mesh()),
         boss_orin: meshes.add(make_boss_orin_mesh()),
         boss_raiko: meshes.add(make_boss_raiko_mesh()),
+        boss_mamizou: meshes.add(make_boss_mamizou_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
