@@ -94,6 +94,7 @@ pub struct DanmakuAssets {
     pub taiko_drum_orb: Handle<Mesh>,
     pub tanuki_leaf_orb: Handle<Mesh>,
     pub dragon_star_orb: Handle<Mesh>,
+    pub dream_soul_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -142,6 +143,7 @@ pub struct DanmakuAssets {
     pub boss_raiko: Handle<Mesh>,
     pub boss_mamizou: Handle<Mesh>,
     pub boss_meiling: Handle<Mesh>,
+    pub boss_doremy: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2803,6 +2805,105 @@ fn make_dragon_star_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Doremy Sweet silhouette (LoLK Stage 3 Boss, verified from THBWiki `doremy_1.png`):
+/// oversized crimson-magenta nightcap with pale-pink lace brim & long trailing crimson tail
+/// ending in a big white pom-pom, short deep-cobalt hair & cobalt eyes, deep plum-black dress
+/// with pale-pink front apron studded with alternating white & dark-plum pom-poms, curling
+/// pale-lavender baku tail with dark-plum tuft, glowing fuzzy magenta dream soul in her right
+/// hand, and dark-cobalt dream journal in her left arm!
+fn make_boss_doremy_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let cap_red = [2.95, 0.24, 0.56, 1.0];
+    let cap_deep = [2.10, 0.12, 0.34, 1.0];
+    let brim_pink = [2.95, 2.58, 2.75, 1.0];
+    let hair_cobalt = [0.16, 0.24, 2.25, 1.0];
+    let hair_deep = [0.08, 0.10, 1.35, 1.0];
+    let dress_plum = [0.22, 0.04, 0.16, 1.0];
+    let dress_hi = [0.46, 0.10, 0.32, 1.0];
+    let apron_pink = [2.90, 2.52, 2.72, 1.0];
+    let pom_white = [2.98, 2.86, 2.96, 1.0];
+    let pom_dark = [0.34, 0.08, 0.22, 1.0];
+    let tail_lav = [2.25, 1.65, 2.45, 1.0];
+    let book_blue = [0.20, 0.28, 1.95, 1.0];
+    let soul_pink = [3.10, 0.95, 2.35, 0.95];
+    let skin = [2.78, 2.66, 2.52, 1.0];
+
+    // Dreamy magenta-indigo baku aura behind Doremy
+    b.push_disc(0.0, 2.0, 44.0, 36, [1.55, 0.35, 2.35, 0.34], [0.20, 0.12, 1.35, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [2.75, 0.82, 2.25, 0.72]);
+
+    // Curling pale-lavender tapir/baku tail with dark-plum tuft sweeping behind lower skirt
+    b.push_line([10.0, -14.0], [18.5, -20.5], 2.4, tail_lav);
+    b.push_line([18.5, -20.5], [4.0, -24.5], 2.2, tail_lav);
+    b.push_line([4.0, -24.5], [-13.5, -21.5], 2.0, tail_lav);
+    b.push_tri([-13.5, -21.5], [-21.5, -18.5], [-19.0, -24.5], pom_dark);
+
+    // Trailing crimson nightcap tail with big fluffy white pom-pom behind right shoulder
+    b.push_tri([-5.0, 24.0], [-14.0, 14.5], [-6.0, 11.0], cap_deep);
+    b.push_disc(-13.2, 11.8, 3.8, 12, pom_white, brim_pink);
+
+    // Deep plum-black flared skirt with contrasting pale-pink front apron
+    b.push_tri([0.0, 6.0], [-18.5, -20.0], [18.5, -20.0], dress_plum);
+    b.push_tri([0.0, 4.0], [-10.5, -12.5], [10.5, -12.5], apron_pink);
+    // Plum bodice + puff sleeves
+    b.push_quad([-8.8, 12.2], [8.8, 12.2], [9.4, 2.2], [-9.4, 2.2], dress_hi);
+    b.push_disc(-10.6, 8.2, 4.4, 12, dress_plum, dress_plum);
+    b.push_disc(10.6, 8.2, 4.4, 12, dress_plum, dress_plum);
+    b.push_quad([-4.6, 13.0], [4.6, 13.0], [3.8, 10.6], [-3.8, 10.6], brim_pink);
+
+    // Signature contrasting pom-pom spheres: white pom-poms on dark skirt/bodice, dark on apron!
+    let white_poms: [(f32, f32, f32); 7] = [
+        (-13.8, -14.5, 2.9),
+        (-5.8, -17.8, 2.9),
+        (5.8, -17.8, 2.9),
+        (13.8, -14.5, 2.9),
+        (-11.4, 7.6, 2.0),
+        (11.4, 7.6, 2.0),
+        (0.0, 5.4, 2.1),
+    ];
+    for &(px, py, pr) in &white_poms {
+        b.push_disc(px, py, pr, 10, pom_white, brim_pink);
+    }
+    let dark_poms: [(f32, f32, f32); 4] = [
+        (-4.5, -4.5, 2.2),
+        (4.5, -4.5, 2.2),
+        (0.0, -9.2, 2.3),
+        (-7.5, -9.0, 2.0),
+    ];
+    for &(px, py, pr) in &dark_poms {
+        b.push_disc(px, py, pr, 10, pom_dark, dress_plum);
+    }
+
+    // Glowing fuzzy magenta-pink dream soul (`梦魂`) held above her right hand!
+    b.push_disc(-21.5, 16.5, 9.2, 16, [3.0, 0.85, 2.35, 0.55], [2.4, 0.35, 1.85, 0.0]);
+    b.push_disc(-21.5, 16.5, 5.4, 14, [3.15, 2.10, 2.85, 1.0], soul_pink);
+
+    // Dark-cobalt dream journal/book cradled in her left arm!
+    b.push_quad([7.5, 3.0], [16.5, 8.2], [18.5, 4.0], [9.5, -1.2], book_blue);
+    b.push_line([16.5, 8.2], [18.5, 4.0], 1.2, pom_white);
+
+    // Head, short deep-cobalt hair & bright cobalt-blue eyes
+    b.push_disc(0.0, 18.4, 7.2, 18, skin, [2.42, 2.30, 2.16, 1.0]);
+    b.push_disc(0.0, 21.0, 7.8, 16, hair_cobalt, hair_deep);
+    b.push_disc(-2.5, 18.0, 1.75, 10, hair_cobalt, [0.05, 0.08, 0.65, 1.0]);
+    b.push_disc(2.5, 18.0, 1.75, 10, hair_cobalt, [0.05, 0.08, 0.65, 1.0]);
+
+    // Iconic oversized crimson-magenta Santa/nightcap with pale-pink brim!
+    b.push_disc(2.2, 26.2, 9.2, 18, cap_red, cap_deep);
+    b.push_quad([-8.8, 22.8], [9.2, 22.8], [8.5, 20.4], [-8.2, 20.4], brim_pink);
+    b.build()
+}
+
+/// Orbiting Glowing Dream-Soul Sphere (`dream_soul_orb`, LoLK Stage 3).
+fn make_dream_soul_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 17.5, 24, [2.65, 0.72, 2.35, 0.48], [0.45, 0.25, 1.95, 0.0]);
+    b.push_ring(10.8, 12.6, 24, [2.95, 1.55, 2.85, 0.90]);
+    b.push_ring(6.6, 7.8, 20, [1.25, 1.85, 3.10, 0.85]);
+    b.push_disc(0.0, 0.0, 4.8, 14, [3.15, 2.85, 3.10, 1.0], [2.95, 0.95, 2.35, 0.92]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3383,6 +3484,7 @@ pub fn init_assets(
         taiko_drum_orb: meshes.add(make_taiko_drum_orb_mesh()),
         tanuki_leaf_orb: meshes.add(make_tanuki_leaf_orb_mesh()),
         dragon_star_orb: meshes.add(make_dragon_star_orb_mesh()),
+        dream_soul_orb: meshes.add(make_dream_soul_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3430,6 +3532,7 @@ pub fn init_assets(
         boss_raiko: meshes.add(make_boss_raiko_mesh()),
         boss_mamizou: meshes.add(make_boss_mamizou_mesh()),
         boss_meiling: meshes.add(make_boss_meiling_mesh()),
+        boss_doremy: meshes.add(make_boss_doremy_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

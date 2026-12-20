@@ -40,6 +40,7 @@ pub mod s39_needle_mountain;
 pub mod s40_pristine_beat;
 pub mod s41_ten_transformations;
 pub mod s42_rainbow_wind_chime;
+pub mod s43_eternal_spring_dream;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -54,6 +55,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        43 => SpellMeta {
+            base_hp: 11600.0,
+            time_limit: 98.0,
+            base_bonus: 14_200_000,
+            is_survival: false,
+        },
         42 => SpellMeta {
             base_hp: 11200.0,
             time_limit: 96.0,
@@ -321,6 +328,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        43 => s43_eternal_spring_dream::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         42 => s42_rainbow_wind_chime::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         41 => s41_ten_transformations::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         40 => s40_pristine_beat::step(commands, state, assets, player_pos, boss_pos, e_bullets),
