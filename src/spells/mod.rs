@@ -43,6 +43,7 @@ pub mod s42_rainbow_wind_chime;
 pub mod s43_eternal_spring_dream;
 pub mod s44_tiger_bishamonten;
 pub mod s45_flower_land;
+pub mod s46_candid_friend;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -57,6 +58,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        46 => SpellMeta {
+            base_hp: 11800.0,
+            time_limit: 98.0,
+            base_bonus: 14_800_000,
+            is_survival: false,
+        },
         45 => SpellMeta {
             base_hp: 12500.0,
             time_limit: 102.0,
@@ -342,6 +349,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        46 => s46_candid_friend::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         45 => s45_flower_land::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         44 => s44_tiger_bishamonten::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         43 => s43_eternal_spring_dream::step(commands, state, assets, player_pos, boss_pos, e_bullets),

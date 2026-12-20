@@ -97,6 +97,7 @@ pub struct DanmakuAssets {
     pub dream_soul_orb: Handle<Mesh>,
     pub pagoda_orb: Handle<Mesh>,
     pub sunflower_orb: Handle<Mesh>,
+    pub kappa_water_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -148,6 +149,7 @@ pub struct DanmakuAssets {
     pub boss_doremy: Handle<Mesh>,
     pub boss_shou: Handle<Mesh>,
     pub boss_yuuka: Handle<Mesh>,
+    pub boss_nitori: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3087,6 +3089,88 @@ fn make_sunflower_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Nitori Kawashiro silhouette (MoF Stage 3 Boss, verified from THBWiki `mof_0.png` & `nitori_3.png`):
+/// vibrant emerald-green peaked cap with white wavy emblem, sky-blue wavy twintails with red ties &
+/// azure eyes, frilly white collar over sky-blue work dress with criss-crossed black backpack harness
+/// straps & gleaming golden chest key, flared pocket-ringed skirt, giant dark forest-green backpack,
+/// tall brown cattail reed in her left hand & emerald water-grass in her right hand!
+fn make_boss_nitori_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let cap_green = [0.22, 2.25, 0.45, 1.0];
+    let pack_dark = [0.10, 0.95, 0.45, 1.0];
+    let hair_sky = [0.65, 1.95, 3.05, 1.0];
+    let hair_deep = [0.24, 0.95, 2.55, 1.0];
+    let dress_sky = [0.85, 2.10, 2.95, 1.0];
+    let pocket_sky = [0.48, 1.45, 2.35, 1.0];
+    let collar_white = [2.95, 2.98, 3.10, 1.0];
+    let strap_dark = [0.10, 0.12, 0.18, 1.0];
+    let key_gold = [3.10, 2.55, 0.32, 1.0];
+    let reed_brown = [1.45, 0.78, 0.22, 1.0];
+    let tie_red = [2.95, 0.25, 0.32, 1.0];
+    let skin = [2.82, 2.66, 2.50, 1.0];
+
+    // Shimmering hydro-cyan & emerald river aura behind Nitori
+    b.push_disc(0.0, 2.0, 44.0, 36, [0.35, 2.05, 3.05, 0.34], [0.12, 1.65, 1.45, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [0.45, 2.45, 3.10, 0.78]);
+
+    // Giant dark forest-green kappa backpack behind her right/back!
+    b.push_disc(11.5, 2.5, 14.5, 20, pack_dark, [0.06, 0.55, 0.28, 1.0]);
+    b.push_disc(21.5, 0.5, 5.2, 12, cap_green, pack_dark);
+
+    // Tall brown cattail reed held diagonally in her left hand + emerald water-grass in right!
+    b.push_line([-5.0, -14.0], [18.5, 20.5], 1.5, strap_dark);
+    b.push_disc(17.5, 19.5, 4.4, 12, reed_brown, [0.95, 0.45, 0.12, 1.0]);
+    b.push_line([-16.5, 6.0], [-24.0, -5.0], 1.5, cap_green);
+    b.push_line([-16.5, 6.0], [-26.0, 10.0], 1.4, cap_green);
+
+    // Flared sky-blue kappa skirt with ring of puffy buttoned pockets along hem!
+    b.push_tri([0.0, 5.0], [-19.5, -20.5], [19.5, -20.5], dress_sky);
+    for idx in 0..4 {
+        let px = -12.0 + (idx as f32) * 8.0;
+        b.push_quad([px - 3.0, -13.5], [px + 3.0, -13.5], [px + 3.4, -19.2], [px - 3.4, -19.2], pocket_sky);
+        b.push_disc(px, -15.2, 0.9, 6, strap_dark, strap_dark);
+    }
+
+    // Sky-blue blouse, frilly white collar, criss-crossed black harness & golden chest key!
+    b.push_quad([-11.5, 11.8], [11.5, 11.8], [10.5, 1.8], [-10.5, 1.8], dress_sky);
+    b.push_tri([0.0, 12.6], [-7.2, 9.2], [7.2, 9.2], collar_white);
+    b.push_line([-8.2, 11.2], [8.2, 3.2], 1.3, strap_dark);
+    b.push_line([8.2, 11.2], [-8.2, 3.2], 1.3, strap_dark);
+    // Gleaming golden key hanging at center of chest harness (`mof_0.png`!)
+    b.push_disc(0.0, 7.6, 2.2, 10, key_gold, [2.25, 1.65, 0.18, 1.0]);
+    b.push_line([0.0, 6.5], [0.0, 2.2], 1.4, key_gold);
+
+    // Sky-blue wavy twintails with red ties, face & azure eyes!
+    b.push_disc(-10.5, 17.5, 5.6, 14, hair_sky, hair_deep);
+    b.push_disc(10.5, 17.5, 5.6, 14, hair_sky, hair_deep);
+    b.push_disc(-7.5, 20.5, 1.7, 8, tie_red, tie_red);
+    b.push_disc(7.5, 20.5, 1.7, 8, tie_red, tie_red);
+    b.push_disc(0.0, 18.0, 7.0, 18, skin, [2.46, 2.30, 2.16, 1.0]);
+    b.push_quad([-7.4, 23.0], [7.4, 23.0], [6.6, 20.0], [-6.6, 20.0], hair_sky);
+    b.push_disc(-2.5, 17.6, 1.65, 10, hair_deep, strap_dark);
+    b.push_disc(2.5, 17.6, 1.65, 10, hair_deep, strap_dark);
+
+    // Iconic bright emerald-green kappa peaked cap with white wavy water emblem!
+    b.push_quad([-11.5, 22.8], [11.5, 22.8], [9.5, 25.2], [-9.5, 25.2], cap_green);
+    b.push_disc(0.0, 26.8, 7.8, 18, cap_green, pack_dark);
+    b.push_line([-2.8, 28.4], [2.4, 27.0], 1.5, collar_white);
+    b.push_line([2.4, 27.0], [-2.2, 25.4], 1.5, collar_white);
+    b.build()
+}
+
+/// Orbiting Kappa Hydro-Gear Water Orb (`kappa_water_orb`, MoF Stage 3).
+fn make_kappa_water_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 17.5, 24, [0.35, 2.35, 3.10, 0.45], [0.12, 1.75, 1.35, 0.0]);
+    b.push_ring(10.2, 12.2, 24, [0.25, 2.65, 0.95, 0.92]);
+    for k in 0..6 {
+        let a = (k as f32 / 6.0) * TAU;
+        b.push_disc(a.cos() * 12.6, a.sin() * 12.6, 2.0, 8, [0.35, 2.85, 1.25, 0.95], [0.15, 1.85, 0.75, 0.90]);
+    }
+    b.push_disc(0.0, 0.0, 6.2, 16, [3.15, 3.20, 3.25, 1.0], [0.35, 2.25, 3.10, 0.95]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3670,6 +3754,7 @@ pub fn init_assets(
         dream_soul_orb: meshes.add(make_dream_soul_orb_mesh()),
         pagoda_orb: meshes.add(make_pagoda_orb_mesh()),
         sunflower_orb: meshes.add(make_sunflower_orb_mesh()),
+        kappa_water_orb: meshes.add(make_kappa_water_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3720,6 +3805,7 @@ pub fn init_assets(
         boss_doremy: meshes.add(make_boss_doremy_mesh()),
         boss_shou: meshes.add(make_boss_shou_mesh()),
         boss_yuuka: meshes.add(make_boss_yuuka_mesh()),
+        boss_nitori: meshes.add(make_boss_nitori_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
