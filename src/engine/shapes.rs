@@ -27,6 +27,7 @@ pub struct DanmakuAssets {
     pub orb_green: Handle<Mesh>,
     pub orb_violet: Handle<Mesh>,
     pub orb_cyan: Handle<Mesh>,
+    pub orb_frost: Handle<Mesh>,
     pub star_gold: Handle<Mesh>,
     pub star_blue: Handle<Mesh>,
     pub star_green: Handle<Mesh>,
@@ -70,6 +71,7 @@ pub struct DanmakuAssets {
     pub patchouli_stone: Handle<Mesh>,
     pub yinyang_orb: Handle<Mesh>,
     pub hakkero_ring: Handle<Mesh>,
+    pub ice_sigil: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -97,6 +99,7 @@ pub struct DanmakuAssets {
     pub boss_patchouli: Handle<Mesh>,
     pub boss_reimu: Handle<Mesh>,
     pub boss_marisa: Handle<Mesh>,
+    pub boss_cirno: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -276,6 +279,18 @@ fn make_orb_mesh(rim: [f32; 4]) -> Mesh {
     let mut b = MeshBuilder::new();
     b.push_disc(0.0, 0.0, 7.5, 16, rim, [rim[0] * 0.5, rim[1] * 0.5, rim[2] * 0.5, 0.1]);
     b.push_disc(0.0, 0.0, 4.0, 14, [2.8, 2.8, 2.8, 1.0], [2.0, 2.0, 2.0, 0.9]);
+    b.build()
+}
+
+/// Frosted white ice orb with crisp dark-indigo rim (EoSD Stage 2 Perfect Freeze).
+fn make_orb_frost_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Subtle glacial aura
+    b.push_disc(0.0, 0.0, 8.2, 16, [0.75, 1.15, 1.85, 0.42], [0.35, 0.65, 1.25, 0.0]);
+    // Crisp dark-slate/indigo outline ring (signature Perfect Freeze white orb silhouette)
+    b.push_disc(0.0, 0.0, 6.4, 16, [0.22, 0.30, 0.52, 0.98], [0.22, 0.30, 0.52, 0.98]);
+    // Pure frosted-white core
+    b.push_disc(0.0, 0.0, 5.1, 16, [3.0, 3.05, 3.15, 1.0], [2.45, 2.65, 2.95, 0.96]);
     b.build()
 }
 
@@ -834,6 +849,93 @@ fn make_hakkero_ring_mesh() -> Mesh {
     b.build()
 }
 
+/// Cirno silhouette: 6 crystalline translucent ice-blue wings, cobalt-blue dress with white hem
+/// & pinafore, ice-blue bob hair, and oversized white/ice hair ribbon (EoSD Stage 2).
+fn make_boss_cirno_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Cool glacial-cyan aura & frost halo
+    b.push_disc(0.0, 2.0, 43.0, 36, [0.42, 1.65, 2.85, 0.44], [0.10, 0.45, 1.25, 0.0]);
+    b.push_ring(27.5, 30.2, 36, [1.55, 2.55, 3.1, 0.78]);
+
+    // 6 sharp crystalline ice-blue icicle wings (3 per side: upper, middle, lower)
+    let wing_outer = [0.48, 1.75, 3.05, 0.88];
+    let wing_core = [2.35, 2.85, 3.15, 0.96];
+    let wing_angles: [(f32, f32, f32); 3] = [
+        (0.42, 31.0, 5.0),   // upper wing
+        (0.04, 34.0, 5.5),   // middle wing
+        (-0.34, 29.0, 4.8),  // lower wing
+    ];
+    for &(ang, len, half_w) in &wing_angles {
+        for &side in &[-1.0_f32, 1.0_f32] {
+            let ax = ang.cos() * side;
+            let ay = ang.sin();
+            let px = -ay * side;
+            let py = ax * side;
+            let base = [side * 7.5, 5.0 + ay * 4.0];
+            let mid = [base[0] + ax * (len * 0.42), base[1] + ay * (len * 0.42)];
+            let tip = [base[0] + ax * len, base[1] + ay * len];
+            let lpt = [mid[0] + px * half_w, mid[1] + py * half_w];
+            let rpt = [mid[0] - px * half_w, mid[1] - py * half_w];
+            b.push_tri(base, lpt, tip, wing_outer);
+            b.push_tri(base, tip, rpt, wing_outer);
+            // Bright icy inner facet
+            let ilpt = [mid[0] + px * (half_w * 0.42), mid[1] + py * (half_w * 0.42)];
+            let irpt = [mid[0] - px * (half_w * 0.42), mid[1] - py * (half_w * 0.42)];
+            let itip = [base[0] + ax * (len * 0.82), base[1] + ay * (len * 0.82)];
+            b.push_tri(base, ilpt, itip, wing_core);
+            b.push_tri(base, itip, irpt, wing_core);
+        }
+    }
+
+    // Cobalt-blue dress with crisp white skirt trim & ruffled hem
+    let dress_blue = [0.18, 0.42, 2.45, 1.0];
+    let dress_deep = [0.10, 0.22, 1.55, 1.0];
+    let white = [2.95, 3.0, 3.1, 1.0];
+    let hair = [0.82, 1.95, 3.0, 1.0];
+    let hair_hi = [1.45, 2.45, 3.1, 1.0];
+    let ribbon_red = [2.85, 0.30, 0.45, 1.0];
+
+    b.push_tri([0.0, 9.5], [-17.5, -20.5], [17.5, -20.5], dress_blue);
+    b.push_quad([-17.2, -20.5], [17.2, -20.5], [15.8, -17.6], [-15.8, -17.6], white);
+    b.push_tri([0.0, 6.5], [-8.8, -18.5], [8.8, -18.5], dress_deep);
+    // White blouse collar, puffed sleeves & crimson neck ribbon
+    b.push_quad([-8.5, 9.2], [8.5, 9.2], [7.2, 1.0], [-7.2, 1.0], dress_blue);
+    b.push_quad([-6.2, 9.8], [6.2, 9.8], [5.2, 6.2], [-5.2, 6.2], white);
+    b.push_disc(-11.2, 5.2, 4.8, 14, white, white);
+    b.push_disc(11.2, 5.2, 4.8, 14, white, white);
+    b.push_quad([-3.8, 6.4], [3.8, 6.4], [3.2, 4.0], [-3.2, 4.0], ribbon_red);
+    // Head & short ice-blue bob hair
+    b.push_disc(0.0, 14.5, 6.5, 16, [2.58, 2.26, 2.12, 1.0], [2.28, 1.96, 1.84, 1.0]);
+    b.push_disc(0.0, 17.0, 7.6, 16, hair_hi, hair);
+    b.push_quad([-8.2, 17.0], [-4.8, 17.0], [-5.6, 10.2], [-9.2, 10.2], hair);
+    b.push_quad([4.8, 17.0], [8.2, 17.0], [9.2, 10.2], [5.6, 10.2], hair);
+    // Oversized crisp white/ice hair bow on top
+    b.push_tri([-1.2, 22.8], [-11.5, 27.2], [-10.0, 19.6], white);
+    b.push_tri([1.2, 22.8], [11.5, 27.2], [10.0, 19.6], white);
+    b.push_disc(0.0, 22.8, 2.6, 12, [1.85, 2.65, 3.1, 1.0], white);
+    b.build()
+}
+
+/// Violet-white diamond frost sigil familiar orbiting Cirno (icicle_fall.jpg / hailstorm.jpg).
+fn make_ice_sigil_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let violet = [1.85, 1.55, 3.05, 0.94];
+    let ice = [2.65, 2.95, 3.15, 0.98];
+    b.push_disc(0.0, 0.0, 15.0, 20, [1.15, 1.35, 2.55, 0.38], [0.55, 0.75, 1.85, 0.0]);
+    // Outer rotated square diamond frame
+    let r = 10.2_f32;
+    let pts = [[0.0, r], [r, 0.0], [0.0, -r], [-r, 0.0]];
+    for k in 0..4 {
+        b.push_line(pts[k], pts[(k + 1) % 4], 1.7, violet);
+    }
+    // Inner frost cross star
+    let ir = 6.2_f32;
+    b.push_line([-ir, 0.0], [ir, 0.0], 1.5, ice);
+    b.push_line([0.0, -ir], [0.0, ir], 1.5, ice);
+    b.push_disc(0.0, 0.0, 2.4, 12, ice, violet);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1339,6 +1441,7 @@ pub fn init_assets(
         orb_green: meshes.add(make_small_orb_mesh([0.26, 2.85, 0.62, 1.0])),
         orb_violet: meshes.add(make_small_orb_mesh([1.75, 0.52, 2.9, 1.0])),
         orb_cyan: meshes.add(make_orb_mesh([0.4, 2.3, 2.9, 1.0])),
+        orb_frost: meshes.add(make_orb_frost_mesh()),
         star_gold: meshes.add(make_star_mesh([2.8, 2.1, 0.5, 1.0])),
         star_blue: meshes.add(make_star_mesh([0.32, 0.62, 3.0, 1.0])),
         star_green: meshes.add(make_star_mesh([0.22, 3.0, 0.65, 1.0])),
@@ -1390,6 +1493,7 @@ pub fn init_assets(
         patchouli_stone: meshes.add(make_patchouli_stone_mesh()),
         yinyang_orb: meshes.add(make_yinyang_orb_mesh()),
         hakkero_ring: meshes.add(make_hakkero_ring_mesh()),
+        ice_sigil: meshes.add(make_ice_sigil_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1416,6 +1520,7 @@ pub fn init_assets(
         boss_patchouli: meshes.add(make_boss_patchouli_mesh()),
         boss_reimu: meshes.add(make_boss_reimu_mesh()),
         boss_marisa: meshes.add(make_boss_marisa_mesh()),
+        boss_cirno: meshes.add(make_boss_cirno_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

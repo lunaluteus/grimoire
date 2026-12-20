@@ -75,6 +75,7 @@ pub enum BulletKind {
     OrbGreen,
     OrbViolet,
     OrbCyan,
+    OrbFrost,
     StarGold,
     StarBlue,
     StarGreen,
@@ -126,6 +127,7 @@ impl BulletKind {
             Self::OrbGreen => assets.orb_green.clone(),
             Self::OrbViolet => assets.orb_violet.clone(),
             Self::OrbCyan => assets.orb_cyan.clone(),
+            Self::OrbFrost => assets.orb_frost.clone(),
             Self::StarGold => assets.star_gold.clone(),
             Self::StarBlue => assets.star_blue.clone(),
             Self::StarGreen => assets.star_green.clone(),
@@ -203,7 +205,8 @@ impl BulletKind {
             | Self::OrbOrange
             | Self::OrbYellow
             | Self::OrbGreen
-            | Self::OrbViolet => 3.3,
+            | Self::OrbViolet
+            | Self::OrbFrost => 3.3,
             Self::OrbCyan => 3.8,
             Self::StarGold
             | Self::StarBlue
@@ -887,6 +890,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            22 => assets.boss_cirno.clone(),
             21 => assets.boss_marisa.clone(),
             20 => assets.boss_reimu.clone(),
             19 => assets.boss_patchouli.clone(),
@@ -1430,6 +1434,7 @@ pub fn sync_visuals_and_bridge(
                 || state.spell_id == 19
                 || state.spell_id == 20
                 || state.spell_id == 21
+                || state.spell_id == 22
             {
                 1.36
             } else if state.spell_id == 4 {
