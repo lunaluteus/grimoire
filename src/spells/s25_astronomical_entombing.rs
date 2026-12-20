@@ -606,7 +606,7 @@ pub fn step(
             TAG_APOLLO_BLUE => {
                 // Phase 2 hollow lunar ring: brief orbital swell, then sweeping curved launch!
                 if eb.age < 24 {
-                    let rot = 0.022;
+                    let rot: f32 = 0.022;
                     let (c, s) = (rot.cos(), rot.sin());
                     let v = eb.vel;
                     eb.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
@@ -616,7 +616,7 @@ pub fn step(
                     let tang = Vec2::new(-radial.y, radial.x);
                     eb.vel = (radial * 0.86 + tang * 0.51).normalize_or_zero() * (126.0 * sp);
                 } else if eb.age < 72 {
-                    let rot = -0.011;
+                    let rot: f32 = -0.011;
                     let (c, s) = (rot.cos(), rot.sin());
                     let v = eb.vel;
                     eb.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
@@ -630,7 +630,7 @@ pub fn step(
                     let tang = Vec2::new(inward.y, -inward.x);
                     eb.vel = (inward * 0.82 + tang * 0.57).normalize_or_zero() * (134.0 * sp);
                 } else if eb.age > 20 && eb.age < 78 {
-                    let rot = 0.009;
+                    let rot: f32 = 0.009;
                     let (c, s) = (rot.cos(), rot.sin());
                     let v = eb.vel;
                     eb.vel = Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c);
