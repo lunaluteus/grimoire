@@ -98,15 +98,21 @@ pub fn step(
         3
     };
 
-    if phase != state.phase {
-        state.phase = phase;
-        state.phase_frame = 0;
+    if state.cycle_idx != phase {
+        state.cycle_idx = phase;
+        state.spell_phase_age = 0;
+        state.time_frozen = false;
+        state.overlay_tint = match phase {
+            1 => Color::srgba(0.62, 0.14, 0.92, 0.24),
+            2 => Color::srgba(0.84, 0.12, 0.72, 0.24),
+            _ => Color::srgba(0.95, 0.16, 0.26, 0.24),
+        };
         state.sfx_mask |= SFX_REWIND;
         spawn_shockwave(commands, assets, boss_pos, 265.0, 26);
         spawn_particles(commands, assets, &mut state.rng, boss_pos, 42, 235.0, 34);
     }
 
-    let pf = state.phase_frame;
+    let pf = state.spell_phase_age;
     let tf = state.frame as f32;
 
     // -------------------------------------------------------------------------
@@ -150,7 +156,7 @@ pub fn step(
                 // Reverse Hierarchy / Change Air Brave articulated candy-stripe whip kink!
                 // Smooth gentle curve outward for 36 frames, then sharp reverse-hierarchy snap!
                 if eb.age < 36 {
-                    let turn = if eb.stored_vel.x >= 0.0 { 0.011 } else { -0.011 };
+                    let turn: f32 = if eb.stored_vel.x >= 0.0 { 0.011 } else { -0.011 };
                     let c = turn.cos();
                     let s = turn.sin();
                     let v = eb.vel;
@@ -158,7 +164,7 @@ pub fn step(
                     eb.angle = eb.vel.y.atan2(eb.vel.x) - FRAC_PI_2;
                 } else if eb.age == 36 {
                     // Dramatic articulated scorpion-tail kink!
-                    let kink = if eb.stored_vel.x >= 0.0 { -1.12 } else { 1.12 };
+                    let kink: f32 = if eb.stored_vel.x >= 0.0 { -1.12 } else { 1.12 };
                     let c = kink.cos();
                     let s = kink.sin();
                     let v = eb.vel * 1.10;
