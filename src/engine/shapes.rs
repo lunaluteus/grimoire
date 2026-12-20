@@ -84,6 +84,7 @@ pub struct DanmakuAssets {
     pub keystone_orb: Handle<Mesh>,
     pub yama_mirror_orb: Handle<Mesh>,
     pub oni_chain_orb: Handle<Mesh>,
+    pub haniwa_idol_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -122,6 +123,7 @@ pub struct DanmakuAssets {
     pub boss_tenshi: Handle<Mesh>,
     pub boss_eiki: Handle<Mesh>,
     pub boss_suika: Handle<Mesh>,
+    pub boss_keiki: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1903,6 +1905,104 @@ fn make_oni_chain_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Keiki Haniyasushin silhouette (WBaWC Final Boss — verified from THBWiki official portrait):
+/// sweeping kiln-flame crescent aura (pale gold -> orange -> crimson), cerulean wavy hair,
+/// deep forest-green sculptor's headscarf with lime ruffled trim, bright golden-yellow dress with
+/// terracotta Jōmon spiral hem, lime peplum ruffle, pine-teal sculptor's apron with bright cyan
+/// tool pockets, fanned sculpting spatulas in both hands & cerulean straps.
+fn make_boss_keiki_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let flame_gold = [3.05, 2.65, 0.72, 0.84];
+    let flame_orange = [3.0, 1.25, 0.18, 0.86];
+    let flame_crimson = [2.65, 0.22, 0.12, 0.84];
+    let hair_cerulean = [0.28, 1.62, 2.95, 1.0];
+    let hair_deep = [0.14, 0.92, 2.35, 1.0];
+    let scarf_forest = [0.10, 0.58, 0.44, 1.0];
+    let trim_lime = [1.05, 2.55, 0.42, 1.0];
+    let dress_yellow = [2.95, 2.45, 0.22, 1.0];
+    let jomon_amber = [2.25, 1.15, 0.18, 1.0];
+    let apron_teal = [0.14, 0.68, 0.62, 1.0];
+    let pocket_cyan = [0.32, 2.55, 2.65, 1.0];
+    let wood_tool = [1.85, 1.15, 0.48, 1.0];
+    let eye_magenta = [2.75, 0.18, 0.95, 1.0];
+
+    // Sweeping Kiln Flame Crescent Aura behind Keiki (pale gold left -> fiery orange bottom -> crimson right!)
+    b.push_disc(0.0, 2.0, 44.0, 36, [2.45, 0.88, 0.22, 0.42], [1.45, 0.15, 0.10, 0.0]);
+    b.push_tri([-28.0, 26.0], [-36.0, -4.0], [-14.0, -18.0], flame_gold);
+    b.push_tri([-30.0, -4.0], [0.0, -28.0], [28.0, -8.0], flame_orange);
+    b.push_tri([24.0, -16.0], [36.0, 12.0], [18.0, 18.0], flame_crimson);
+    b.push_ring(29.0, 31.6, 36, [2.95, 1.65, 0.35, 0.72]);
+
+    // Flowing cerulean wavy hair behind shoulders
+    b.push_quad([-16.5, 18.0], [16.5, 18.0], [20.0, -2.0], [-20.0, -2.0], hair_cerulean);
+    b.push_disc(-15.0, 6.0, 7.5, 14, hair_cerulean, hair_deep);
+    b.push_disc(15.0, 6.0, 7.5, 14, hair_cerulean, hair_deep);
+
+    // Golden-yellow dress skirt + terracotta Jōmon spiral hem band
+    b.push_tri([0.0, 4.0], [-22.0, -22.0], [22.0, -22.0], dress_yellow);
+    b.push_quad([-20.5, -17.0], [20.5, -17.0], [22.0, -22.0], [-22.0, -22.0], jomon_amber);
+    for &jx in &[-14.0_f32, -7.0, 0.0, 7.0, 14.0] {
+        b.push_disc(jx, -19.2, 2.1, 10, dress_yellow, jomon_amber);
+    }
+
+    // Lime-green layered peplum waist ruffle
+    b.push_quad([-15.5, -3.5], [15.5, -3.5], [17.8, -9.2], [-17.8, -9.2], trim_lime);
+
+    // Puffed golden sleeves + extended arms + fanned sculpting spatulas
+    b.push_disc(-13.5, 8.2, 5.2, 12, dress_yellow, jomon_amber);
+    b.push_disc(13.5, 8.2, 5.2, 12, dress_yellow, jomon_amber);
+    b.push_line([-16.0, 6.5], [-25.5, 9.5], 2.8, [2.62, 2.38, 2.16, 1.0]);
+    b.push_line([16.0, 6.5], [25.5, 3.0], 2.8, [2.62, 2.38, 2.16, 1.0]);
+    // Cerulean straps on arms + fanned wooden spatulas
+    b.push_line([-19.5, 5.5], [-22.0, 9.5], 1.3, hair_cerulean);
+    b.push_line([19.5, 6.8], [22.2, 2.8], 1.3, hair_cerulean);
+    for &dy in &[-5.5_f32, 0.0, 5.5] {
+        b.push_line([-25.5, 9.5], [-34.5, 9.5 + dy], 1.2, wood_tool);
+        b.push_line([25.5, 3.0], [34.5, 3.0 + dy], 1.2, wood_tool);
+    }
+
+    // Deep pine-teal sculptor's apron + bright cyan tool pockets
+    b.push_quad([-9.6, 11.2], [9.6, 11.2], [11.4, -5.8], [-11.4, -5.8], apron_teal);
+    b.push_quad([-11.5, -0.5], [-4.5, -0.5], [-5.2, -5.6], [-11.0, -5.6], pocket_cyan);
+    b.push_quad([4.5, -0.5], [11.5, -0.5], [11.0, -5.6], [5.2, -5.6], pocket_cyan);
+    b.push_line([-8.8, 0.0], [-9.4, 4.8], 1.3, wood_tool);
+    b.push_line([7.6, 0.0], [9.2, 4.5], 1.5, [2.45, 2.48, 2.55, 1.0]); // tiny sculptor's hammer
+
+    // Head, crimson-magenta eyes, cerulean bangs & forest-green triangular headscarf with lime trim
+    b.push_disc(0.0, 16.5, 7.2, 18, [2.64, 2.44, 2.26, 1.0], [2.32, 2.08, 1.92, 1.0]);
+    b.push_disc(-2.5, 15.8, 1.45, 8, eye_magenta, [0.16, 0.04, 0.12, 1.0]);
+    b.push_disc(2.5, 15.8, 1.45, 8, eye_magenta, [0.16, 0.04, 0.12, 1.0]);
+    b.push_disc(0.0, 19.6, 8.2, 18, hair_cerulean, hair_deep);
+    // Triangular forest-green headscarf draping left & right + lime ruffled border
+    b.push_tri([0.0, 29.8], [-16.8, 13.8], [16.8, 13.8], scarf_forest);
+    b.push_line([-16.8, 13.8], [-7.8, 13.0], 2.2, trim_lime);
+    b.push_line([7.8, 13.0], [16.8, 13.8], 2.2, trim_lime);
+    b.push_line([-8.5, 21.8], [8.5, 21.8], 2.2, trim_lime);
+    b.build()
+}
+
+/// Orbiting Terracotta Haniwa Soldier Idol familiar (`埴輪造形兵`).
+fn make_haniwa_idol_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let clay_lit = [2.45, 1.48, 0.68, 1.0];
+    let clay_dark = [1.55, 0.78, 0.28, 1.0];
+    let hollow = [0.10, 0.06, 0.05, 1.0];
+    // Radiant kiln-gold & geometric square halo
+    b.push_disc(0.0, 0.0, 16.5, 24, [2.65, 1.45, 0.32, 0.48], [1.85, 0.35, 0.12, 0.0]);
+    b.push_ring(11.0, 12.8, 4, [2.95, 2.35, 0.55, 0.88]);
+    // Terracotta Haniwa body, conical helmet crest & raised clay arms
+    b.push_quad([-6.5, 3.0], [6.5, 3.0], [7.5, -9.5], [-7.5, -9.5], clay_dark);
+    b.push_disc(0.0, 4.2, 5.8, 14, clay_lit, clay_dark);
+    b.push_tri([0.0, 12.5], [-6.2, 7.2], [6.2, 7.2], clay_lit);
+    b.push_line([-6.5, 1.5], [-10.5, 5.0], 2.6, clay_lit);
+    b.push_line([6.5, 1.5], [10.5, 5.0], 2.6, clay_lit);
+    // Iconic hollow oval Haniwa eyes & mouth
+    b.push_disc(-2.2, 4.8, 1.15, 8, hollow, hollow);
+    b.push_disc(2.2, 4.8, 1.15, 8, hollow, hollow);
+    b.push_disc(0.0, 1.8, 1.35, 8, hollow, hollow);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2473,6 +2573,7 @@ pub fn init_assets(
         keystone_orb: meshes.add(make_keystone_orb_mesh()),
         yama_mirror_orb: meshes.add(make_yama_mirror_orb_mesh()),
         oni_chain_orb: meshes.add(make_oni_chain_orb_mesh()),
+        haniwa_idol_orb: meshes.add(make_haniwa_idol_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2510,6 +2611,7 @@ pub fn init_assets(
         boss_tenshi: meshes.add(make_boss_tenshi_mesh()),
         boss_eiki: meshes.add(make_boss_eiki_mesh()),
         boss_suika: meshes.add(make_boss_suika_mesh()),
+        boss_keiki: meshes.add(make_boss_keiki_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

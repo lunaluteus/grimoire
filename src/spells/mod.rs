@@ -30,6 +30,7 @@ pub mod s29_hidden_four_seasons;
 pub mod s30_scarlet_weather_rhapsody;
 pub mod s31_last_judgement;
 pub mod s32_million_demons;
+pub mod s33_idola_diabolus;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -44,6 +45,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        33 => SpellMeta {
+            base_hp: 10600.0,
+            time_limit: 92.0,
+            base_bonus: 11_600_000,
+            is_survival: false,
+        },
         32 => SpellMeta {
             base_hp: 10400.0,
             time_limit: 90.0,
@@ -251,6 +258,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        33 => s33_idola_diabolus::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         32 => s32_million_demons::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         31 => s31_last_judgement::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         30 => s30_scarlet_weather_rhapsody::step(commands, state, assets, player_pos, boss_pos, e_bullets),
