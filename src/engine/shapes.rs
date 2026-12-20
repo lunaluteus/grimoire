@@ -87,6 +87,7 @@ pub struct DanmakuAssets {
     pub haniwa_idol_orb: Handle<Mesh>,
     pub mallet_orb: Handle<Mesh>,
     pub market_card_orb: Handle<Mesh>,
+    pub tengu_leaf_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -128,6 +129,7 @@ pub struct DanmakuAssets {
     pub boss_keiki: Handle<Mesh>,
     pub boss_shinmyoumaru: Handle<Mesh>,
     pub boss_chimata: Handle<Mesh>,
+    pub boss_aya: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2181,6 +2183,104 @@ fn make_market_card_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Aya Shameimaru silhouette (TH10 MoF Stage 4 Boss — verified from THBWiki official portrait):
+/// swirling emerald/autumn-gold tengu wind aura, flared jet-black skirt with white lace hem &
+/// vertical white buttons over golden maple-leaf brocade panel, white puff blouse with black
+/// ribbon tie & autumn maple vest, large glowing 5-pointed orange-gold maple-leaf fan (`団扇`)
+/// in right hand, wavy jet-black hair, scarlet eyes, red hexagonal tengu tokin hat with twin
+/// crimson cords & fluffy white pom-poms, and iconic crimson tengu geta.
+fn make_boss_aya_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let skirt_black = [0.16, 0.16, 0.22, 1.0];
+    let white = [2.80, 2.82, 2.90, 1.0];
+    let brocade_gold = [2.65, 2.12, 0.72, 1.0];
+    let maple_red = [2.95, 0.36, 0.18, 1.0];
+    let fan_orange = [3.05, 1.45, 0.22, 1.0];
+    let fan_gold = [3.15, 2.65, 0.35, 1.0];
+    let crimson = [2.95, 0.18, 0.24, 1.0];
+    let hair_black = [0.14, 0.14, 0.20, 1.0];
+    let hair_sheen = [0.55, 0.58, 0.72, 1.0];
+
+    // Swirling emerald-wind & autumn-gold tengu gale halo
+    b.push_disc(0.0, 2.0, 44.0, 36, [0.32, 2.15, 1.15, 0.38], [2.65, 1.35, 0.22, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [0.55, 2.75, 1.45, 0.72]);
+
+    // Twin trailing crimson cords with fluffy white tengu pom-poms on viewer-right
+    b.push_line([9.0, 19.0], [22.0, 2.0], 1.8, crimson);
+    b.push_disc(13.5, 13.5, 3.8, 12, white, [1.85, 1.80, 2.05, 1.0]);
+    b.push_disc(18.0, 7.8, 4.0, 12, white, [1.85, 1.80, 2.05, 1.0]);
+    b.push_disc(22.2, 1.8, 4.2, 12, white, [1.85, 1.80, 2.05, 1.0]);
+
+    // Iconic crimson single-toothed tengu geta below skirt hem
+    b.push_quad([-8.0, -22.5], [-2.5, -22.5], [-2.5, -26.5], [-8.0, -26.5], crimson);
+    b.push_quad([2.5, -22.5], [8.0, -22.5], [8.0, -26.5], [2.5, -26.5], crimson);
+
+    // Flared black skirt with crisp white frilled hem & autumn maple brocade inner panel
+    b.push_tri([0.0, 5.0], [-21.0, -21.5], [21.0, -21.5], white);
+    b.push_tri([0.0, 6.0], [-19.0, -19.5], [19.0, -19.5], skirt_black);
+    // Golden maple-leaf brocade inner panel peeking from skirt slit
+    b.push_tri([-2.0, 2.0], [-11.5, -18.5], [-1.0, -18.5], brocade_gold);
+    b.push_disc(-6.5, -12.0, 2.2, 6, maple_red, fan_orange);
+    // Vertical white buttons down front of black skirt
+    for &by in &[-2.0_f32, -6.5, -11.0, -15.5] {
+        b.push_disc(0.8, by, 1.15, 8, white, white);
+    }
+
+    // Crisp white short-sleeved puff blouse, black tie & autumn-gold left brocade vest
+    b.push_quad([-10.5, 12.0], [10.5, 12.0], [9.5, 0.0], [-9.5, 0.0], white);
+    b.push_quad([1.5, 12.0], [10.0, 12.0], [9.2, 0.0], [1.5, 0.0], brocade_gold);
+    b.push_disc(5.8, 6.2, 2.2, 6, maple_red, fan_orange);
+    // Puff sleeves
+    b.push_disc(-11.5, 9.5, 4.2, 12, white, [2.15, 2.15, 2.30, 1.0]);
+    b.push_disc(11.5, 9.5, 4.2, 12, white, [2.15, 2.15, 2.30, 1.0]);
+    // Black neck ribbon tie
+    b.push_tri([0.0, 12.0], [-3.2, 5.0], [3.2, 5.0], skirt_black);
+
+    // Iconic glowing 5-pointed autumn maple-leaf fan (団扇) held on viewer-left!
+    let fx = -19.5_f32;
+    let fy = 7.5_f32;
+    b.push_line([fx + 2.0, fy - 9.0], [fx + 0.5, fy - 1.0], 2.6, skirt_black);
+    for k in 0..5 {
+        let a = 0.25 + (k as f32) * 0.58;
+        let tip = [fx + a.cos() * 13.5, fy + a.sin() * 13.5];
+        let lpt = [fx + (a - 0.28).cos() * 6.5, fy + (a - 0.28).sin() * 6.5];
+        let rpt = [fx + (a + 0.28).cos() * 6.5, fy + (a + 0.28).sin() * 6.5];
+        b.push_tri(tip, lpt, rpt, fan_gold);
+    }
+    b.push_disc(fx, fy + 2.2, 6.0, 14, fan_orange, maple_red);
+    b.push_disc(fx, fy + 0.5, 2.4, 8, crimson, maple_red);
+
+    // Wavy jet-black shoulder-length hair, face & scarlet eyes
+    b.push_disc(0.0, 19.2, 10.2, 18, hair_black, hair_sheen);
+    b.push_disc(-8.2, 14.5, 4.4, 12, hair_black, hair_sheen);
+    b.push_disc(8.2, 14.5, 4.4, 12, hair_black, hair_sheen);
+    b.push_disc(0.0, 17.6, 6.8, 16, [2.68, 2.54, 2.36, 1.0], [2.32, 2.16, 1.98, 1.0]);
+    b.push_disc(-2.4, 17.0, 1.5, 8, crimson, [1.45, 0.08, 0.12, 1.0]);
+    b.push_disc(2.4, 17.0, 1.5, 8, crimson, [1.45, 0.08, 0.12, 1.0]);
+    // Signature red hexagonal tengu tokin hat perched on top!
+    b.push_quad([-5.6, 26.2], [5.6, 26.2], [7.2, 23.2], [-7.2, 23.2], crimson);
+    b.push_tri([0.0, 29.0], [-5.6, 26.2], [5.6, 26.2], maple_red);
+    b.build()
+}
+
+/// Orbiting Tengu Wind-Leaf familiar (`tengu_leaf_orb`):
+/// luminous emerald wind vortex surrounding a crisp autumn-gold/emerald maple crest.
+fn make_tengu_leaf_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 15.5, 22, [0.35, 2.65, 1.25, 0.45], [0.15, 1.45, 0.65, 0.0]);
+    b.push_ring(9.5, 11.4, 24, [1.35, 3.05, 1.95, 0.88]);
+    // 4-point wind-pinwheel emerald & gold blades
+    for k in 0..4 {
+        let a = (k as f32) * std::f32::consts::FRAC_PI_2;
+        let tip = [a.cos() * 10.5, a.sin() * 10.5];
+        let side = [(a + 0.52).cos() * 4.5, (a + 0.52).sin() * 4.5];
+        let col = if k % 2 == 0 { [0.45, 2.95, 1.35, 0.96] } else { [3.05, 2.35, 0.42, 0.96] };
+        b.push_tri([0.0, 0.0], tip, side, col);
+    }
+    b.push_disc(0.0, 0.0, 3.6, 12, [3.15, 3.15, 2.85, 1.0], [0.65, 2.85, 1.45, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2754,6 +2854,7 @@ pub fn init_assets(
         haniwa_idol_orb: meshes.add(make_haniwa_idol_orb_mesh()),
         mallet_orb: meshes.add(make_mallet_orb_mesh()),
         market_card_orb: meshes.add(make_market_card_orb_mesh()),
+        tengu_leaf_orb: meshes.add(make_tengu_leaf_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2794,6 +2895,7 @@ pub fn init_assets(
         boss_keiki: meshes.add(make_boss_keiki_mesh()),
         boss_shinmyoumaru: meshes.add(make_boss_shinmyoumaru_mesh()),
         boss_chimata: meshes.add(make_boss_chimata_mesh()),
+        boss_aya: meshes.add(make_boss_aya_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
