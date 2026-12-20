@@ -145,7 +145,7 @@ pub fn step(
                     spawn_shockwave(commands, assets, boss_pos, 235.0, 22);
                     state.boss_target = Vec2::new(-128.0 * dir_sign, 198.0);
                     for (_, _, mut b, _) in e_bullets.iter_mut() {
-                        if b.tag == 250 || b.tag == 251 {
+                        if b.tag == 230 || b.tag == 231 {
                             b.vel *= 0.18;
                         }
                     }
@@ -164,7 +164,7 @@ pub fn step(
                         BulletKind::BigOrbViolet,
                         boss_pos,
                         trail_vel,
-                        252,
+                        232,
                     );
                     let arms: usize = match state.difficulty {
                         Difficulty::Normal => 4,
@@ -183,7 +183,7 @@ pub fn step(
                             BulletKind::OrbRed,
                             boss_pos + Vec2::new(ang.cos(), ang.sin()) * 10.0,
                             v,
-                            250,
+                            230,
                         );
                     }
                 }
@@ -196,7 +196,7 @@ pub fn step(
                     spawn_shockwave(commands, assets, boss_pos, 290.0, 24);
                     spawn_particles(commands, assets, &mut state.rng, boss_pos, 22, 185.0, 24);
                     for (_, _, mut b, _) in e_bullets.iter_mut() {
-                        if b.tag == 250 {
+                        if b.tag == 230 {
                             let len = b.vel.length();
                             let dir = if len > 0.1 {
                                 b.vel / len
@@ -205,10 +205,10 @@ pub fn step(
                             };
                             let boost: f32 = (165.0 + state.rng.range(-12.0, 32.0)) * sp;
                             b.vel = dir * boost;
-                            b.tag = 251;
-                        } else if b.tag == 252 {
+                            b.tag = 231;
+                        } else if b.tag == 232 {
                             b.vel = b.vel.normalize_or_zero() * (145.0 * sp);
-                            b.tag = 259;
+                            b.tag = 239;
                         }
                     }
                 }
@@ -233,7 +233,7 @@ pub fn step(
                             BulletKind::OrbRed,
                             mp,
                             Vec2::new(ang.cos(), ang.sin()) * spd,
-                            251,
+                            231,
                         );
                     }
                 }
@@ -247,7 +247,7 @@ pub fn step(
                 if cf == 18 {
                     state.overlay_tint = Color::srgba(0.22, 0.62, 0.95, 0.22);
                     state.sfx_mask |= SFX_TIME_STOP;
-                    spawn_shockwave(commands, assets, boss_pos, 250.0, 22);
+                    spawn_shockwave(commands, assets, boss_pos, 230.0, 22);
                     // Glowing vertical silver-cyan katana cut down the center (asura_obsession.jpg)
                     spawn_laser(
                         commands,
@@ -280,7 +280,7 @@ pub fn step(
                     for idx in 0..nodes {
                         let y_off: f32 = -22.0 - (idx as f32) * 86.0;
                         let origin = Vec2::new(boss_pos.x, boss_pos.y + y_off);
-                        if origin.y < -250.0 {
+                        if origin.y < -230.0 {
                             continue;
                         }
                         // Leftward cobalt-blue orb wave (asura_obsession.jpg left half)
@@ -292,7 +292,7 @@ pub fn step(
                             BulletKind::OrbBlue,
                             origin + Vec2::new(-8.0, 0.0),
                             Vec2::new(ang_l.cos(), ang_l.sin()) * spd_l,
-                            254,
+                            234,
                         );
                         // Rightward crimson-red orb wave (asura_obsession.jpg right half)
                         let ang_r: f32 = -0.18 - 0.42 * (wave + idx as f32 * 0.9).cos().abs();
@@ -303,14 +303,14 @@ pub fn step(
                             BulletKind::OrbRed,
                             origin + Vec2::new(8.0, 0.0),
                             Vec2::new(ang_r.cos(), ang_r.sin()) * spd_r,
-                            254,
+                            234,
                         );
                     }
                 }
 
-                // Gentle outward-downward drift on bilateral Asura orbs (tag 254)
+                // Gentle outward-downward drift on bilateral Asura orbs (tag 234)
                 for (_, _, mut b, _) in e_bullets.iter_mut() {
-                    if b.tag == 254 {
+                    if b.tag == 234 {
                         let dx: f32 = if b.kind == BulletKind::OrbBlue { -18.0 } else { 18.0 };
                         b.vel.x += dx * sp * DT;
                         b.vel.y -= 20.0 * sp * DT;
@@ -336,7 +336,7 @@ pub fn step(
                 state.sfx_mask |= SFX_TIME_STOP;
                 spawn_shockwave(commands, assets, boss_pos, 230.0, 22);
                 for (_, _, mut b, _) in e_bullets.iter_mut() {
-                    if b.tag == 255 {
+                    if b.tag == 235 {
                         b.vel *= 0.24;
                     }
                 }
@@ -360,7 +360,7 @@ pub fn step(
                         BulletKind::RiceBlue,
                         Vec2::new(x.clamp(-210.0, 210.0), y),
                         Vec2::new(0.0, -(104.0 + (c % 3) as f32 * 14.0) * sp),
-                        256,
+                        236,
                     );
                 }
             }
@@ -383,7 +383,7 @@ pub fn step(
                         BulletKind::OrbRed,
                         boss_pos + Vec2::new(ang.cos(), ang.sin()) * 14.0,
                         Vec2::new(ang.cos(), ang.sin()) * spd,
-                        255,
+                        235,
                     );
                 }
             }
@@ -396,7 +396,7 @@ pub fn step(
                 spawn_shockwave(commands, assets, boss_pos, 260.0, 22);
                 state.boss_target = Vec2::new(-86.0 * side, 162.0);
                 for (_, _, mut b, _) in e_bullets.iter_mut() {
-                    if b.tag == 255 {
+                    if b.tag == 235 {
                         let dir = b.vel.normalize_or_zero();
                         let len = b.vel.length();
                         let new_spd: f32 = (len * 2.65).clamp(118.0 * sp, 210.0 * sp);
@@ -409,7 +409,7 @@ pub fn step(
             let curl: f32 = side * 0.24_f32 * DT;
             let (s_c, c_c) = curl.sin_cos();
             for (_, _, mut b, _) in e_bullets.iter_mut() {
-                if b.tag == 255 && !state.time_frozen && b.age < 108 {
+                if b.tag == 235 && !state.time_frozen && b.age < 108 {
                     let v = b.vel;
                     b.vel = Vec2::new(v.x * c_c - v.y * s_c, v.x * s_c + v.y * c_c);
                 }
@@ -436,9 +436,9 @@ pub fn step(
                 state.time_frozen = true;
                 state.overlay_tint = Color::srgba(0.32, 0.16, 0.56, 0.24);
                 state.sfx_mask |= SFX_TIME_STOP;
-                spawn_shockwave(commands, assets, boss_pos, 250.0, 22);
+                spawn_shockwave(commands, assets, boss_pos, 230.0, 22);
                 for (_, _, mut b, _) in e_bullets.iter_mut() {
-                    if b.tag == 257 {
+                    if b.tag == 237 {
                         b.vel *= 0.28;
                     }
                 }
@@ -449,7 +449,7 @@ pub fn step(
                 spawn_shockwave(commands, assets, boss_pos, 280.0, 24);
                 spawn_particles(commands, assets, &mut state.rng, boss_pos, 20, 175.0, 24);
                 for (_, _, mut b, _) in e_bullets.iter_mut() {
-                    if b.tag == 257 {
+                    if b.tag == 237 {
                         let dir = b.vel.normalize_or_zero();
                         let new_spd: f32 = (b.vel.length() * 3.3).clamp(132.0 * sp, 225.0 * sp);
                         b.vel = dir * new_spd;
@@ -491,7 +491,7 @@ pub fn step(
                             kind,
                             boss_pos + Vec2::new(ang.cos(), ang.sin()) * 16.0,
                             Vec2::new(ang.cos(), ang.sin()) * spd,
-                            257,
+                            237,
                         );
                     }
                 }
@@ -509,14 +509,14 @@ pub fn step(
                         BulletKind::RiceCyan,
                         boss_pos + Vec2::new(ang.cos(), ang.sin()) * 14.0,
                         Vec2::new(ang.cos(), ang.sin()) * (162.0 * sp),
-                        258,
+                        238,
                     );
                 }
             }
 
             // Gentle undulating wave curvature on the 5 Deva ribbons (exact deva_five_signs.jpg!)
             for (_, _, mut b, _) in e_bullets.iter_mut() {
-                if b.tag == 257 && !state.time_frozen {
+                if b.tag == 237 && !state.time_frozen {
                     let age_s: f32 = (b.age as f32) * DT;
                     let turn: f32 = (0.42 * (age_s * 3.2).sin()) * DT;
                     let (st, ct) = turn.sin_cos();
