@@ -91,6 +91,7 @@ pub struct DanmakuAssets {
     pub hell_moon_orb: Handle<Mesh>,
     pub amanojaku_arrow_orb: Handle<Mesh>,
     pub vengeful_spirit_orb: Handle<Mesh>,
+    pub taiko_drum_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -136,6 +137,7 @@ pub struct DanmakuAssets {
     pub boss_clownpiece: Handle<Mesh>,
     pub boss_seija: Handle<Mesh>,
     pub boss_orin: Handle<Mesh>,
+    pub boss_raiko: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -2556,6 +2558,88 @@ fn make_vengeful_spirit_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Raiko Horikawa silhouette (verified from THBWiki DDC Extra official portrait — 40-Boss Milestone!):
+/// perched atop her giant dusty-rose floral bass drum with mahogany rim & 8 golden brass lugs,
+/// crimson-red wavy bob hair & ruby eyes, crisp white coat & skirt over black-and-red plaid shirt
+/// and bright magenta necktie, wooden drumsticks raised in left hand, dark-indigo boots with
+/// bass-drum pedal beaters, and a crimson elliptical halo carrying hexagonal thunder taiko pads.
+fn make_boss_raiko_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let mahogany = [1.15, 0.16, 0.14, 1.0];
+    let drumhead = [2.12, 1.72, 1.78, 1.0];
+    let drum_center = [2.42, 2.08, 2.14, 1.0];
+    let gold_lug = [2.95, 2.62, 0.35, 1.0];
+    let crimson = [2.95, 0.24, 0.28, 1.0];
+    let hair_red = [2.55, 0.44, 0.44, 1.0];
+    let hair_deep = [1.75, 0.22, 0.26, 1.0];
+    let white_coat = [2.85, 2.88, 2.98, 1.0];
+    let plaid_dark = [0.18, 0.08, 0.12, 1.0];
+    let tie_magenta = [2.65, 0.42, 2.55, 1.0];
+    let boot_indigo = [0.28, 0.18, 0.44, 1.0];
+    let skin = [2.74, 2.58, 2.38, 1.0];
+    let wood = [2.25, 1.92, 1.35, 1.0];
+
+    // Electric thunder-gold & crimson drum halo aura behind Raiko
+    b.push_disc(0.0, 0.0, 45.0, 36, [2.75, 0.48, 0.28, 0.34], [2.45, 1.85, 0.18, 0.0]);
+    b.push_ring(29.0, 31.4, 36, [3.05, 0.24, 0.28, 0.78]);
+
+    // Giant circular bass drum underneath Raiko's seat!
+    b.push_disc(-2.0, -14.0, 16.8, 28, mahogany, mahogany);
+    b.push_disc(-2.0, -14.0, 14.8, 28, drum_center, drumhead);
+    // 8 golden brass tension lugs around bass drum rim
+    for k in 0..8 {
+        let ang = (k as f32 / 8.0) * std::f32::consts::TAU;
+        let lx = -2.0 + ang.cos() * 15.8;
+        let ly = -14.0 + ang.sin() * 15.8;
+        b.push_disc(lx, ly, 2.2, 6, gold_lug, [1.95, 1.55, 0.15, 1.0]);
+    }
+
+    // Floating crimson taiko-pad halo behind shoulders (4 hexagonal dark-crimson pads with gold rims!)
+    for &(px, py) in &[(-21.0_f32, 10.5), (-18.0, 22.0), (19.5, 22.5), (22.5, 11.5)] {
+        b.push_disc(px, py, 5.8, 6, gold_lug, gold_lug);
+        b.push_disc(px, py, 4.7, 6, crimson, [0.45, 0.05, 0.08, 1.0]);
+    }
+
+    // Legs & dark-indigo boots with red laces hanging over the right edge of the bass drum
+    b.push_quad([4.0, -2.0], [9.0, -2.0], [14.5, -14.5], [10.0, -14.5], skin);
+    b.push_quad([8.0, -1.0], [13.2, -1.0], [19.5, -12.5], [15.0, -12.5], skin);
+    b.push_disc(13.5, -16.5, 4.2, 10, boot_indigo, boot_indigo);
+    b.push_disc(19.0, -14.5, 4.2, 10, boot_indigo, boot_indigo);
+
+    // Crisp pure-white drummer coat & skirt + black-and-red plaid shirt + bright magenta necktie!
+    b.push_tri([0.0, 12.0], [-11.5, -4.5], [12.5, -4.5], white_coat);
+    b.push_quad([-4.5, 12.2], [4.5, 12.2], [5.2, 1.5], [-5.2, 1.5], plaid_dark);
+    b.push_line([-4.0, 8.2], [4.0, 8.2], 1.2, crimson);
+    b.push_line([-4.2, 4.8], [4.2, 4.8], 1.2, crimson);
+    b.push_tri([0.0, 12.0], [-2.0, 3.2], [2.0, 3.2], tie_magenta);
+    b.push_quad([-6.0, 2.0], [6.0, 2.0], [6.4, 0.0], [-6.4, 0.0], [0.08, 0.08, 0.12, 1.0]);
+
+    // Left hand raised holding twin wooden drumsticks!
+    b.push_line([7.2, 8.0], [10.5, 16.5], 2.8, skin);
+    b.push_line([9.5, 14.0], [6.5, 25.5], 1.6, wood);
+    b.push_line([10.8, 14.0], [12.5, 25.8], 1.6, wood);
+
+    // Head, warm crimson wavy bob hair & ruby eyes
+    b.push_disc(0.0, 18.8, 7.2, 18, skin, [2.38, 2.22, 2.00, 1.0]);
+    b.push_disc(0.0, 21.8, 8.4, 18, hair_red, hair_deep);
+    b.push_disc(-2.5, 18.2, 1.55, 8, crimson, [1.25, 0.06, 0.12, 1.0]);
+    b.push_disc(2.5, 18.2, 1.55, 8, crimson, [1.25, 0.06, 0.12, 1.0]);
+    b.build()
+}
+
+/// Orbiting Hexagonal Crimson-Lacquer Thunder Taiko Drum Pad (`taiko_drum_orb`, DDC Extra).
+fn make_taiko_drum_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Electric thunder-gold glow & hexagonal crimson-lacquer taiko drumhead
+    b.push_disc(0.0, 0.0, 17.5, 24, [3.05, 2.35, 0.25, 0.48], [2.65, 0.35, 0.18, 0.0]);
+    b.push_disc(0.0, 0.0, 12.6, 6, [0.14, 0.05, 0.07, 1.0], [0.14, 0.05, 0.07, 1.0]);
+    b.push_disc(0.0, 0.0, 10.6, 6, [3.05, 0.22, 0.26, 1.0], [1.45, 0.08, 0.12, 1.0]);
+    b.push_ring(10.8, 12.6, 6, [3.05, 2.65, 0.32, 0.96]);
+    // Luminous primal-beat spark core
+    b.push_disc(0.0, 0.0, 3.4, 10, [3.15, 3.10, 2.55, 1.0], [2.95, 2.25, 0.35, 0.8]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3133,6 +3217,7 @@ pub fn init_assets(
         hell_moon_orb: meshes.add(make_hell_moon_orb_mesh()),
         amanojaku_arrow_orb: meshes.add(make_amanojaku_arrow_orb_mesh()),
         vengeful_spirit_orb: meshes.add(make_vengeful_spirit_orb_mesh()),
+        taiko_drum_orb: meshes.add(make_taiko_drum_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3177,6 +3262,7 @@ pub fn init_assets(
         boss_clownpiece: meshes.add(make_boss_clownpiece_mesh()),
         boss_seija: meshes.add(make_boss_seija_mesh()),
         boss_orin: meshes.add(make_boss_orin_mesh()),
+        boss_raiko: meshes.add(make_boss_raiko_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
