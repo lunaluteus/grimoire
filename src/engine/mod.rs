@@ -102,6 +102,7 @@ pub enum BulletKind {
     ScaleBlue,
     ScaleGreen,
     ScaleGold,
+    ScaleOrange,
     ScaleMagenta,
     ScaleRed,
     CardRed,
@@ -154,6 +155,7 @@ impl BulletKind {
             Self::ScaleBlue => assets.scale_blue.clone(),
             Self::ScaleGreen => assets.scale_green.clone(),
             Self::ScaleGold => assets.scale_gold.clone(),
+            Self::ScaleOrange => assets.scale_orange.clone(),
             Self::ScaleMagenta => assets.scale_magenta.clone(),
             Self::ScaleRed => assets.scale_red.clone(),
             Self::CardRed => assets.card_red.clone(),
@@ -187,6 +189,7 @@ impl BulletKind {
                 | Self::ScaleBlue
                 | Self::ScaleGreen
                 | Self::ScaleGold
+                | Self::ScaleOrange
                 | Self::ScaleMagenta
                 | Self::ScaleRed
                 | Self::CardRed
@@ -233,6 +236,7 @@ impl BulletKind {
             | Self::ScaleBlue
             | Self::ScaleGreen
             | Self::ScaleGold
+            | Self::ScaleOrange
             | Self::ScaleMagenta
             | Self::ScaleRed
             | Self::CardRed
@@ -890,6 +894,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            23 => assets.boss_youmu.clone(),
             22 => assets.boss_cirno.clone(),
             21 => assets.boss_marisa.clone(),
             20 => assets.boss_reimu.clone(),

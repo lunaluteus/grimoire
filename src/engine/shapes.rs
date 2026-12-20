@@ -54,6 +54,7 @@ pub struct DanmakuAssets {
     pub scale_blue: Handle<Mesh>,
     pub scale_green: Handle<Mesh>,
     pub scale_gold: Handle<Mesh>,
+    pub scale_orange: Handle<Mesh>,
     pub scale_magenta: Handle<Mesh>,
     pub scale_red: Handle<Mesh>,
     pub card_red: Handle<Mesh>,
@@ -72,6 +73,7 @@ pub struct DanmakuAssets {
     pub yinyang_orb: Handle<Mesh>,
     pub hakkero_ring: Handle<Mesh>,
     pub ice_sigil: Handle<Mesh>,
+    pub myon_phantom: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -100,6 +102,7 @@ pub struct DanmakuAssets {
     pub boss_reimu: Handle<Mesh>,
     pub boss_marisa: Handle<Mesh>,
     pub boss_cirno: Handle<Mesh>,
+    pub boss_youmu: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -936,6 +939,67 @@ fn make_ice_sigil_mesh() -> Mesh {
     b.build()
 }
 
+/// Youmu Konpaku silhouette (PCB Stage 5): silver-white bob hair, dark-green bow, white collared
+/// blouse, forest-teal pleated skirt/vest, and gleaming long katana Roukanken angled across her side.
+fn make_boss_youmu_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let teal = [0.16, 0.88, 0.72, 1.0];
+    let teal_dark = [0.09, 0.48, 0.42, 1.0];
+    let white = [2.45, 2.52, 2.65, 1.0];
+    let silver = [2.15, 2.28, 2.45, 1.0];
+    let blade = [2.75, 2.95, 3.15, 1.0];
+    let gold = [2.75, 2.15, 0.45, 1.0];
+    let ribbon_dark = [0.08, 0.24, 0.22, 1.0];
+
+    // Luminous silver-jade Netherworld aura behind Youmu
+    b.push_disc(0.0, 0.0, 38.0, 30, [0.42, 1.55, 1.42, 0.45], [0.14, 0.32, 0.48, 0.0]);
+    b.push_ring(26.5, 28.4, 32, [1.85, 2.35, 2.65, 0.55]);
+
+    // Iconic long katana Roukanken (楼观剑) sweeping diagonally from lower-left to upper-right
+    b.push_line([-22.0, -14.0], [32.0, 16.0], 2.5, blade);
+    b.push_line([-21.0, -13.5], [31.5, 15.8], 1.1, [3.2, 3.2, 3.3, 1.0]);
+    // Hilt & golden tsuba guard
+    b.push_line([-26.0, -16.2], [-15.5, -10.4], 3.0, ribbon_dark);
+    b.push_disc(-15.5, -10.4, 2.8, 10, gold, [1.4, 0.9, 0.2, 1.0]);
+
+    // Deep forest-teal pleated skirt with crisp white hem & tiny phantom-crest dots
+    b.push_tri([0.0, 7.0], [-16.0, -19.5], [16.0, -19.5], teal_dark);
+    b.push_tri([0.0, 5.5], [-13.5, -17.5], [13.5, -17.5], teal);
+    b.push_quad([-15.8, -19.5], [15.8, -19.5], [14.5, -16.8], [-14.5, -16.8], white);
+
+    // Crisp white collared blouse & forest-teal vest + black ribbon tie
+    b.push_quad([-10.5, 11.5], [10.5, 11.5], [9.0, -2.5], [-9.0, -2.5], white);
+    b.push_quad([-7.2, 10.2], [7.2, 10.2], [7.8, -2.5], [-7.8, -2.5], teal_dark);
+    b.push_tri([0.0, 9.8], [-5.2, 4.0], [5.2, 4.0], white);
+    b.push_tri([0.0, 7.6], [-2.2, 2.2], [2.2, 2.2], ribbon_dark);
+
+    // Short silver-white bob hair & face
+    b.push_disc(0.0, 15.2, 8.2, 18, silver, [1.55, 1.72, 1.92, 1.0]);
+    b.push_quad([-8.4, 15.8], [-5.4, 15.8], [-6.6, 8.5], [-9.2, 9.2], silver);
+    b.push_quad([5.4, 15.8], [8.4, 15.8], [9.2, 9.2], [6.6, 8.5], silver);
+
+    // Iconic dark-green ribbon hairband & bow on top
+    b.push_quad([-7.5, 20.0], [7.5, 20.0], [6.8, 22.0], [-6.8, 22.0], ribbon_dark);
+    b.push_tri([-2.0, 22.2], [-10.5, 26.2], [-8.8, 19.6], teal_dark);
+    b.push_tri([2.0, 22.2], [10.5, 26.2], [8.8, 19.6], teal_dark);
+    b.build()
+}
+
+/// Floating ghostly half-phantom Myon (半灵) orbiting beside Youmu Konpaku.
+fn make_myon_phantom_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let glow_outer = [1.05, 1.95, 2.35, 0.34];
+    let glow_mid = [1.85, 2.45, 2.85, 0.72];
+    let core = [3.15, 3.20, 3.30, 1.0];
+    b.push_disc(0.0, 0.0, 17.5, 22, glow_outer, [0.4, 1.2, 1.8, 0.0]);
+    // Soft wispy phantom tail curling gently upward-left
+    b.push_tri([0.0, 7.0], [-14.0, 15.0], [-5.0, 1.0], glow_mid);
+    b.push_tri([-4.0, 8.0], [-18.5, 18.5], [-10.0, 8.5], glow_outer);
+    b.push_disc(0.0, 0.0, 9.5, 20, core, glow_mid);
+    b.push_disc(0.8, -0.5, 5.2, 16, core, core);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -1468,6 +1532,7 @@ pub fn init_assets(
         scale_blue: meshes.add(make_scale_mesh([0.24, 0.48, 3.0, 1.0])),
         scale_green: meshes.add(make_scale_mesh([0.22, 2.95, 0.58, 1.0])),
         scale_gold: meshes.add(make_scale_mesh([2.95, 2.25, 0.26, 1.0])),
+        scale_orange: meshes.add(make_scale_mesh([3.0, 1.32, 0.16, 1.0])),
         scale_magenta: meshes.add(make_scale_mesh([2.95, 0.24, 2.35, 1.0])),
         scale_red: meshes.add(make_scale_mesh([3.0, 0.32, 0.14, 1.0])),
         card_red: meshes.add(make_card_mesh([3.0, 0.22, 0.28, 1.0], [1.45, 0.12, 0.18, 1.0])),
@@ -1494,6 +1559,7 @@ pub fn init_assets(
         yinyang_orb: meshes.add(make_yinyang_orb_mesh()),
         hakkero_ring: meshes.add(make_hakkero_ring_mesh()),
         ice_sigil: meshes.add(make_ice_sigil_mesh()),
+        myon_phantom: meshes.add(make_myon_phantom_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -1521,6 +1587,7 @@ pub fn init_assets(
         boss_reimu: meshes.add(make_boss_reimu_mesh()),
         boss_marisa: meshes.add(make_boss_marisa_mesh()),
         boss_cirno: meshes.add(make_boss_cirno_mesh()),
+        boss_youmu: meshes.add(make_boss_youmu_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
