@@ -83,6 +83,7 @@ pub struct DanmakuAssets {
     pub backdoor_orb: Handle<Mesh>,
     pub keystone_orb: Handle<Mesh>,
     pub yama_mirror_orb: Handle<Mesh>,
+    pub oni_chain_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -120,6 +121,7 @@ pub struct DanmakuAssets {
     pub boss_okina: Handle<Mesh>,
     pub boss_tenshi: Handle<Mesh>,
     pub boss_eiki: Handle<Mesh>,
+    pub boss_suika: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1814,6 +1816,93 @@ fn make_yama_mirror_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Suika Ibuki silhouette (TH07.5 IaMP Final Boss / StB EX-7 & EX-8, verified from 6 THBWiki images):
+/// radiant violet-crimson Oni mist halo, flowing golden-apricot wavy hair tied with white ribbon,
+/// huge crimson back bow behind her left horn & royal-purple bow on her right horn,
+/// twin massive sinuous tan-beige Oni horns (`鬼の角`) with coiled white ribbons,
+/// sleeveless white blouse with crimson collar tie, dark-plum studded waist belt, deep royal-violet
+/// flared skirt with white scroll hem, and three geometric Oni shackle charms (○ △ □) on chains!
+fn make_boss_suika_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_amber = [2.85, 1.68, 0.58, 1.0];
+    let hair_deep = [2.15, 1.02, 0.28, 1.0];
+    let horn_tan = [2.28, 1.88, 1.32, 1.0];
+    let horn_shade = [1.52, 1.15, 0.72, 1.0];
+    let bow_crimson = [2.85, 0.18, 0.22, 1.0];
+    let bow_purple = [0.68, 0.22, 2.25, 1.0];
+    let skirt_violet = [0.78, 0.16, 1.85, 1.0];
+    let white_silk = [2.65, 2.60, 2.58, 1.0];
+    let belt_plum = [0.35, 0.12, 0.26, 1.0];
+    let gourd_gold = [2.65, 1.55, 0.28, 1.0];
+
+    // Radiant violet-crimson Oni mist halo behind Suika
+    b.push_disc(0.0, 4.0, 44.0, 36, [1.85, 0.42, 2.85, 0.44], [0.22, 0.35, 1.45, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [2.75, 1.45, 0.45, 0.76]);
+
+    // Flowing golden-apricot long wavy hair cape + huge crimson bow behind left horn
+    b.push_tri([-2.0, 18.0], [-29.0, -8.0], [-10.0, -15.0], hair_amber);
+    b.push_tri([2.0, 18.0], [10.0, -15.0], [26.0, -6.0], hair_amber);
+    b.push_quad([-15.5, 16.0], [14.5, 16.0], [17.5, -13.0], [-19.5, -13.0], hair_deep);
+    b.push_tri([-5.0, 21.0], [-27.0, 29.0], [-23.0, 12.0], bow_crimson);
+    b.push_tri([-6.0, 20.0], [-24.0, 13.0], [-15.0, 4.0], bow_crimson);
+
+    // Deep royal-violet flared skirt with crisp white scroll trim
+    b.push_tri([0.0, 4.0], [-23.5, -21.0], [23.5, -21.0], skirt_violet);
+    b.push_line([-21.5, -18.5], [21.5, -18.5], 1.6, white_silk);
+
+    // Sleeveless white blouse + crimson neck tie + dark-plum studded belt
+    b.push_quad([-10.2, 10.5], [10.2, 10.5], [9.8, 0.5], [-9.8, 0.5], white_silk);
+    b.push_tri([0.0, 9.8], [-5.2, 11.2], [-3.8, 6.2], bow_crimson);
+    b.push_tri([0.0, 9.8], [3.8, 6.2], [5.2, 11.2], bow_crimson);
+    b.push_quad([-11.2, 1.5], [11.2, 1.5], [11.6, -1.8], [-11.6, -1.8], belt_plum);
+    for &bx in &[-7.5_f32, -2.5, 2.5, 7.5] {
+        b.push_disc(bx, -0.1, 1.05, 8, white_silk, belt_plum);
+    }
+
+    // Three iconic geometric Oni shackle charms (○ △ □) dangling on silver-white chains!
+    b.push_line([-12.5, 2.0], [-19.0, -11.0], 1.3, white_silk);
+    b.push_disc(-19.5, -13.5, 3.6, 14, [2.75, 0.32, 0.38, 1.0], white_silk); // Circle ○
+    b.push_line([0.0, -1.5], [0.0, -13.5], 1.3, white_silk);
+    b.push_tri([0.0, -12.0], [-4.2, -18.2], [4.2, -18.2], [0.35, 1.35, 2.95, 1.0]); // Triangle △
+    b.push_line([12.5, 2.0], [18.5, -10.5], 1.3, white_silk);
+    b.push_quad([15.5, -10.2], [22.2, -10.2], [22.2, -16.8], [15.5, -16.8], [2.85, 0.35, 0.35, 1.0]); // Square □
+
+    // Ibuki Gourd (`伊吹瓢`) tucked at viewer-right waist
+    b.push_disc(16.2, 3.8, 4.6, 14, gourd_gold, [1.85, 0.92, 0.16, 1.0]);
+    b.push_disc(17.8, 8.2, 3.0, 12, gourd_gold, [1.85, 0.92, 0.16, 1.0]);
+    b.push_line([14.2, 6.2], [20.2, 6.2], 1.4, bow_crimson);
+
+    // Head, amber eyes, golden bangs & twin massive sinuous Oni horns (`鬼の角`)
+    b.push_disc(0.0, 16.5, 7.2, 18, [2.62, 2.48, 2.34, 1.0], [2.30, 2.12, 1.98, 1.0]);
+    b.push_disc(-2.5, 15.8, 1.35, 8, [2.35, 1.15, 0.18, 1.0], [0.18, 0.08, 0.06, 1.0]);
+    b.push_disc(2.5, 15.8, 1.35, 8, [2.35, 1.15, 0.18, 1.0], [0.18, 0.08, 0.06, 1.0]);
+    b.push_disc(0.0, 19.6, 8.6, 18, hair_amber, hair_deep);
+
+    // Left sinuous horn (coiled with white ribbons)
+    b.push_line([-5.5, 22.0], [-12.5, 29.5], 4.2, horn_tan);
+    b.push_line([-12.5, 29.5], [-19.5, 36.5], 2.8, horn_shade);
+    b.push_line([-7.5, 25.0], [-10.8, 27.2], 1.5, white_silk);
+    b.push_line([-12.2, 29.8], [-15.2, 32.2], 1.5, white_silk);
+    // Right sinuous horn (tied with royal-purple bow!)
+    b.push_line([5.5, 22.0], [13.5, 28.8], 4.2, horn_tan);
+    b.push_line([13.5, 28.8], [20.0, 35.8], 2.8, horn_shade);
+    b.push_tri([14.0, 31.2], [8.5, 35.5], [10.5, 28.5], bow_purple);
+    b.push_tri([14.8, 31.2], [20.5, 33.0], [18.5, 28.2], bow_purple);
+    b.build()
+}
+
+/// Orbiting Mini-Suika Oni Chain & Mist Orb familiar (`鬼群・鎖玉`).
+fn make_oni_chain_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Swirling blue-violet Oni mist aura
+    b.push_disc(0.0, 0.0, 16.0, 24, [1.55, 0.52, 2.95, 0.52], [0.22, 0.45, 1.85, 0.0]);
+    b.push_ring(10.2, 12.6, 24, [2.75, 1.65, 0.48, 0.90]);
+    // Geometric inner triangle-in-circle charm
+    b.push_tri([0.0, 9.2], [-8.0, -5.2], [8.0, -5.2], [2.85, 0.35, 0.42, 0.95]);
+    b.push_disc(0.0, 0.0, 4.2, 14, [3.05, 2.95, 3.15, 1.0], [0.45, 1.45, 2.95, 0.95]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2383,6 +2472,7 @@ pub fn init_assets(
         backdoor_orb: meshes.add(make_backdoor_orb_mesh()),
         keystone_orb: meshes.add(make_keystone_orb_mesh()),
         yama_mirror_orb: meshes.add(make_yama_mirror_orb_mesh()),
+        oni_chain_orb: meshes.add(make_oni_chain_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2419,6 +2509,7 @@ pub fn init_assets(
         boss_okina: meshes.add(make_boss_okina_mesh()),
         boss_tenshi: meshes.add(make_boss_tenshi_mesh()),
         boss_eiki: meshes.add(make_boss_eiki_mesh()),
+        boss_suika: meshes.add(make_boss_suika_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

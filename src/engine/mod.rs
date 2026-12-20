@@ -899,6 +899,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            32 => assets.boss_suika.clone(),
             31 => assets.boss_eiki.clone(),
             30 => assets.boss_tenshi.clone(),
             29 => assets.boss_okina.clone(),
