@@ -98,6 +98,7 @@ pub struct DanmakuAssets {
     pub pagoda_orb: Handle<Mesh>,
     pub sunflower_orb: Handle<Mesh>,
     pub kappa_water_orb: Handle<Mesh>,
+    pub sagume_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -150,6 +151,7 @@ pub struct DanmakuAssets {
     pub boss_shou: Handle<Mesh>,
     pub boss_yuuka: Handle<Mesh>,
     pub boss_nitori: Handle<Mesh>,
+    pub boss_sagume: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3171,6 +3173,73 @@ fn make_kappa_water_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Sagume Kishin silhouette (LoLK Stage 4 Boss, verified from THBWiki `sagume_6.png`):
+/// single feathered silver-white angel wing extending strictly from her right shoulder, short
+/// silver-white bob hair & crimson eyes, cream-beige tailored open blazer with black shoulder/lapel
+/// swirl accents, deep plum-magenta dress with jagged black flame-hemmed skirt, and bright scarlet
+/// bow tie with gold-rimmed dark button clasp!
+fn make_boss_sagume_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let wing_silver = [2.85, 2.92, 3.05, 0.94];
+    let wing_shadow = [1.85, 1.92, 2.10, 0.88];
+    let hair_silver = [2.45, 2.52, 2.68, 1.0];
+    let blazer_cream = [2.45, 2.38, 2.05, 1.0];
+    let plum_dress = [1.55, 0.14, 0.62, 1.0];
+    let hem_black = [0.10, 0.05, 0.12, 1.0];
+    let bow_red = [3.05, 0.18, 0.26, 1.0];
+    let gold_clasp = [2.95, 2.45, 0.35, 1.0];
+    let skin = [2.82, 2.74, 2.56, 1.0];
+
+    // Luminous crimson-silver Lunarian fate-reversal aura behind Sagume
+    b.push_disc(0.0, 2.0, 44.0, 36, [2.15, 0.32, 0.95, 0.34], [0.85, 0.12, 0.45, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [2.95, 0.38, 0.55, 0.80]);
+
+    // Iconic SINGLE feathered silver-white heron/angel wing on her right (viewer's left!)
+    b.push_tri([-4.0, 12.0], [-44.0, 18.0], [-24.0, 4.0], wing_silver);
+    b.push_tri([-5.0, 9.0], [-36.0, 6.0], [-18.0, -4.0], wing_shadow);
+    b.push_tri([-4.0, 6.0], [-26.0, -3.0], [-11.0, -10.0], wing_silver);
+    b.push_line([-6.0, 11.5], [-40.0, 16.5], 1.2, [3.15, 3.15, 3.20, 0.95]);
+
+    // Deep plum-magenta dress with jagged black flame-scalloped lower hem (`sagume_6.png`!)
+    b.push_tri([0.0, 6.0], [-17.5, -20.5], [17.5, -20.5], plum_dress);
+    for idx in 0..4 {
+        let sx = -12.0 + (idx as f32) * 8.0;
+        b.push_tri([sx, -13.0], [sx - 4.2, -22.5], [sx + 4.2, -21.0], hem_black);
+    }
+
+    // Plum inner blouse + cream-beige tailored open blazer lapels with black shoulder swirls
+    b.push_quad([-8.8, 12.2], [8.8, 12.2], [8.2, 1.0], [-8.2, 1.0], plum_dress);
+    b.push_quad([-12.5, 11.8], [-3.2, 11.8], [-4.5, -2.5], [-10.5, -2.5], blazer_cream);
+    b.push_quad([3.2, 11.8], [12.5, 11.8], [10.5, -2.5], [4.5, -2.5], blazer_cream);
+    b.push_line([-11.2, 10.6], [-5.5, 9.2], 1.3, hem_black);
+    b.push_line([-9.5, -1.8], [-5.2, -1.8], 1.1, hem_black);
+    b.push_line([5.2, -1.8], [9.5, -1.8], 1.1, hem_black);
+
+    // Bright scarlet bow tie + gold-rimmed dark clasp at collar (`sagume_6.png`!)
+    b.push_tri([0.0, 11.0], [-5.2, 13.0], [-4.8, 9.0], bow_red);
+    b.push_tri([0.0, 11.0], [5.2, 13.0], [4.8, 9.0], bow_red);
+    b.push_disc(0.0, 11.0, 1.9, 10, gold_clasp, hem_black);
+
+    // Head, short silver-white bob hair & crimson eyes!
+    b.push_disc(0.0, 18.8, 8.2, 18, hair_silver, wing_shadow);
+    b.push_disc(0.0, 18.0, 6.8, 18, skin, [2.46, 2.38, 2.22, 1.0]);
+    b.push_quad([-7.4, 23.6], [7.4, 23.6], [6.4, 20.4], [-6.4, 20.4], hair_silver);
+    b.push_disc(-2.5, 17.8, 1.65, 10, bow_red, hem_black);
+    b.push_disc(2.5, 17.8, 1.65, 10, bow_red, hem_black);
+    b.build()
+}
+
+/// Orbiting crimson-haloed Lunar Yin-Yang Orb (`sagume_orb`, LoLK Stage 4).
+fn make_sagume_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 18.0, 24, [3.05, 0.28, 0.42, 0.55], [1.45, 0.08, 0.22, 0.0]);
+    b.push_disc(0.0, 0.0, 9.4, 20, [3.15, 3.15, 3.20, 1.0], [2.75, 2.75, 2.85, 0.98]);
+    b.push_disc(0.0, 4.4, 4.4, 14, [2.65, 0.16, 0.28, 1.0], [1.95, 0.08, 0.18, 1.0]);
+    b.push_disc(0.0, 4.4, 1.7, 10, [3.15, 3.15, 3.20, 1.0], [2.95, 2.95, 3.05, 1.0]);
+    b.push_disc(0.0, -4.4, 1.7, 10, [2.65, 0.16, 0.28, 1.0], [1.95, 0.08, 0.18, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -3755,6 +3824,7 @@ pub fn init_assets(
         pagoda_orb: meshes.add(make_pagoda_orb_mesh()),
         sunflower_orb: meshes.add(make_sunflower_orb_mesh()),
         kappa_water_orb: meshes.add(make_kappa_water_orb_mesh()),
+        sagume_orb: meshes.add(make_sagume_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -3806,6 +3876,7 @@ pub fn init_assets(
         boss_shou: meshes.add(make_boss_shou_mesh()),
         boss_yuuka: meshes.add(make_boss_yuuka_mesh()),
         boss_nitori: meshes.add(make_boss_nitori_mesh()),
+        boss_sagume: meshes.add(make_boss_sagume_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
