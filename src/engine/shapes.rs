@@ -81,6 +81,7 @@ pub struct DanmakuAssets {
     pub onbashira_orb: Handle<Mesh>,
     pub taoist_wheel_orb: Handle<Mesh>,
     pub backdoor_orb: Handle<Mesh>,
+    pub keystone_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -116,6 +117,7 @@ pub struct DanmakuAssets {
     pub boss_kanako: Handle<Mesh>,
     pub boss_miko: Handle<Mesh>,
     pub boss_okina: Handle<Mesh>,
+    pub boss_tenshi: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1584,6 +1586,132 @@ fn make_backdoor_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Tenshi Hinanawi silhouette (TH10.5 SWR Final Boss, verified from THBWiki SWR/AoCF portraits & spell screenshots):
+/// blazing Scarlet Weather crimson-gold celestial halo, flowing cerulean-cobalt wavy long hair,
+/// big sky-blue waist bow, royal blue flaring skirt under a crisp white apron with black wave-scroll
+/// calligraphy & floating pleated 7-color rainbow ribbon sash, white puff-sleeve blouse with charcoal-gold
+/// cuffs, vertical charcoal button placket & crimson neck ribbon, Sword of Hisou (`緋想の剣`) glowing
+/// golden-scarlet energy blade with crimson tassel, and charcoal boater hat topped with twin pink-coral
+/// heavenly peaches & vivid emerald peach leaves!
+fn make_boss_tenshi_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_cobalt = [0.05, 0.48, 2.25, 1.0];
+    let hair_cerulean = [0.16, 1.15, 2.75, 1.0];
+    let skirt_royal = [0.12, 0.36, 2.15, 1.0];
+    let bow_sky = [0.42, 1.55, 2.55, 1.0];
+    let white_silk = [2.65, 2.58, 2.52, 1.0];
+    let ink_dark = [0.10, 0.10, 0.16, 1.0];
+    let crimson_bow = [2.75, 0.18, 0.24, 1.0];
+    let hat_charcoal = [0.18, 0.16, 0.22, 1.0];
+    let peach_warm = [2.95, 1.48, 1.18, 1.0];
+    let peach_blush = [2.65, 0.82, 0.78, 1.0];
+    let leaf_green = [0.35, 2.35, 0.45, 1.0];
+    let gold_trim = [2.75, 2.15, 0.42, 1.0];
+
+    // Radiant Scarlet Weather temperament halo behind Tenshi
+    b.push_disc(0.0, 4.0, 44.0, 36, [2.75, 0.42, 0.58, 0.44], [0.45, 0.12, 0.85, 0.0]);
+    b.push_ring(28.5, 31.2, 36, [0.48, 1.75, 2.95, 0.72]);
+
+    // Flowing cerulean-cobalt long wavy hair back cape
+    b.push_tri([-4.0, 16.0], [-28.0, -8.0], [-11.0, -14.0], hair_cobalt);
+    b.push_tri([4.0, 16.0], [11.0, -14.0], [28.0, -8.0], hair_cobalt);
+    b.push_quad([-15.0, 16.0], [15.0, 16.0], [19.5, -13.0], [-19.5, -13.0], hair_cobalt);
+    b.push_quad([-11.5, 14.0], [11.5, 14.0], [14.5, -10.0], [-14.5, -10.0], hair_cerulean);
+
+    // Big sky-blue back waist bow (`水色リボン`)
+    b.push_tri([-8.0, 0.0], [-26.0, 6.5], [-22.5, -8.5], bow_sky);
+    b.push_tri([8.0, 0.0], [22.5, -8.5], [26.0, 6.5], bow_sky);
+
+    // Royal blue flaring skirt
+    b.push_tri([0.0, 4.5], [-23.5, -21.0], [23.5, -21.0], skirt_royal);
+
+    // Crisp white apron with black wave-scroll calligraphy motifs (`波紋・唐草`)
+    b.push_quad([-12.0, 1.5], [12.0, 1.5], [14.8, -17.5], [-14.8, -17.5], white_silk);
+    b.push_line([-11.2, -13.2], [-4.5, -15.4], 1.5, ink_dark);
+    b.push_line([-4.5, -15.4], [2.5, -13.0], 1.5, ink_dark);
+    b.push_line([2.5, -13.0], [10.5, -15.2], 1.5, ink_dark);
+    for &(dx, dy) in &[(-7.5_f32, -11.5_f32), (0.0, -10.8), (7.5, -11.8)] {
+        b.push_disc(dx, dy, 1.35, 8, ink_dark, ink_dark);
+    }
+
+    // Floating pleated 7-color rainbow ribbon sash along the apron hem!
+    let rainbow: [[f32; 4]; 7] = [
+        [2.85, 0.25, 0.25, 1.0], // red
+        [2.95, 1.25, 0.15, 1.0], // orange
+        [2.95, 2.55, 0.22, 1.0], // yellow
+        [0.32, 2.45, 0.55, 1.0], // green
+        [0.25, 2.35, 2.85, 1.0], // cyan
+        [0.35, 0.78, 2.95, 1.0], // blue
+        [2.05, 0.45, 2.85, 1.0], // violet
+    ];
+    for (idx, &col) in rainbow.iter().enumerate() {
+        let x0: f32 = -17.5 + (idx as f32) * 5.0;
+        let x1: f32 = x0 + 4.8;
+        let y_mid: f32 = -15.8 - ((idx as f32 - 3.0).abs() * 0.65);
+        b.push_quad([x0, y_mid + 2.4], [x1, y_mid + 2.4], [x1, y_mid - 2.4], [x0, y_mid - 2.4], col);
+    }
+
+    // White puff-sleeve blouse + charcoal-gold cuffs + vertical charcoal button placket + crimson neck bow
+    b.push_quad([-10.5, 10.5], [10.5, 10.5], [9.5, 1.0], [-9.5, 1.0], white_silk);
+    b.push_disc(-12.2, 7.6, 4.4, 12, white_silk, [2.25, 2.15, 2.18, 1.0]);
+    b.push_disc(12.2, 7.6, 4.4, 12, white_silk, [2.25, 2.15, 2.18, 1.0]);
+    b.push_line([-15.5, 4.8], [-9.5, 4.8], 2.2, ink_dark);
+    b.push_line([-15.0, 5.4], [-10.0, 5.4], 0.9, gold_trim);
+    b.push_line([9.5, 4.8], [15.5, 4.8], 2.2, ink_dark);
+    b.push_line([10.0, 5.4], [15.0, 5.4], 0.9, gold_trim);
+    b.push_quad([-2.2, 10.0], [2.2, 10.0], [2.2, 1.2], [-2.2, 1.2], ink_dark);
+    for &by in &[8.0_f32, 5.6, 3.2] {
+        b.push_disc(0.0, by, 0.95, 8, white_silk, white_silk);
+    }
+    b.push_tri([0.0, 9.6], [-5.8, 11.4], [-4.4, 6.2], crimson_bow);
+    b.push_tri([0.0, 9.6], [4.4, 6.2], [5.8, 11.4], crimson_bow);
+
+    // Sword of Hisou (`緋想の剣`): dark-bronze hilt + blazing golden-scarlet energy blade + crimson tassel
+    b.push_line([15.0, 3.5], [19.5, -2.5], 2.2, [0.55, 0.36, 0.28, 1.0]);
+    b.push_line([19.5, -2.5], [30.5, 24.5], 4.8, [2.95, 0.45, 0.25, 0.92]);
+    b.push_line([19.8, -1.8], [30.0, 24.0], 2.5, [3.15, 2.85, 0.72, 1.0]);
+    b.push_line([30.5, 24.5], [35.5, 19.0], 1.8, crimson_bow);
+
+    // Head, cerulean bangs & charcoal boater hat topped with twin pink-coral peaches + emerald leaves
+    b.push_disc(0.0, 16.5, 7.2, 18, [2.62, 2.48, 2.34, 1.0], [2.30, 2.12, 1.98, 1.0]);
+    b.push_disc(-2.5, 15.8, 1.25, 8, [2.55, 0.18, 0.28, 1.0], ink_dark);
+    b.push_disc(2.5, 15.8, 1.25, 8, [2.55, 0.18, 0.28, 1.0], ink_dark);
+    b.push_disc(0.0, 19.6, 8.6, 18, hair_cerulean, hair_cobalt);
+    b.push_quad([-8.8, 18.5], [-5.2, 18.5], [-7.2, 6.5], [-10.4, 7.5], hair_cerulean);
+    b.push_quad([5.2, 18.5], [8.8, 18.5], [10.4, 7.5], [7.2, 6.5], hair_cerulean);
+
+    // Charcoal boater hat + brim
+    b.push_quad([-14.5, 23.8], [13.5, 22.0], [12.5, 19.6], [-15.2, 21.4], hat_charcoal);
+    b.push_disc(-0.5, 25.0, 8.8, 18, hat_charcoal, [0.34, 0.30, 0.40, 1.0]);
+    // Emerald peach leaves sprouting on both sides
+    b.push_tri([-11.5, 25.5], [-19.5, 29.5], [-14.0, 23.0], leaf_green);
+    b.push_tri([-9.0, 28.5], [-14.5, 35.5], [-7.5, 31.0], leaf_green);
+    b.push_tri([6.5, 26.8], [15.5, 34.5], [11.5, 25.2], leaf_green);
+    b.push_tri([9.5, 25.8], [17.5, 29.0], [11.8, 23.2], leaf_green);
+    // Twin heavenly peaches (`天界の桃`) on left of hat
+    b.push_disc(-8.2, 26.8, 4.6, 14, peach_warm, peach_blush);
+    b.push_disc(-3.6, 25.2, 3.0, 12, peach_warm, peach_blush);
+    b.build()
+}
+
+/// Orbiting Celestial Keystone (`要石`) familiar surrounding Tenshi Hinanawi (matching DS Kaname Funnel).
+fn make_keystone_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    // Glowing Scarlet Weather crimson-gold aura ring around the floating stone
+    b.push_disc(0.0, 0.0, 16.5, 24, [2.75, 0.38, 0.52, 0.52], [0.45, 0.14, 1.25, 0.0]);
+    b.push_ring(10.8, 12.8, 24, [2.85, 1.85, 0.55, 0.85]);
+    // Chiseled faceted dark-granite Keystone monolith (diamond/hexagonal boulder)
+    let stone_dark = [0.22, 0.24, 0.30, 1.0];
+    let stone_mid = [0.56, 0.60, 0.68, 1.0];
+    let stone_lit = [1.05, 1.10, 1.22, 1.0];
+    b.push_tri([0.0, 11.5], [-9.2, 1.5], [0.0, -11.5], stone_mid);
+    b.push_tri([0.0, 11.5], [0.0, -11.5], [9.2, 1.5], stone_dark);
+    b.push_tri([0.0, 11.5], [-6.0, 3.2], [6.0, 3.2], stone_lit);
+    // Carved glowing scarlet celestial seal in center of the Keystone
+    b.push_disc(0.0, 0.5, 2.8, 12, [3.05, 0.55, 0.62, 1.0], [2.45, 0.25, 0.35, 0.85]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -2151,6 +2279,7 @@ pub fn init_assets(
         onbashira_orb: meshes.add(make_onbashira_orb_mesh()),
         taoist_wheel_orb: meshes.add(make_taoist_wheel_orb_mesh()),
         backdoor_orb: meshes.add(make_backdoor_orb_mesh()),
+        keystone_orb: meshes.add(make_keystone_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -2185,6 +2314,7 @@ pub fn init_assets(
         boss_kanako: meshes.add(make_boss_kanako_mesh()),
         boss_miko: meshes.add(make_boss_miko_mesh()),
         boss_okina: meshes.add(make_boss_okina_mesh()),
+        boss_tenshi: meshes.add(make_boss_tenshi_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
