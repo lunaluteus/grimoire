@@ -104,6 +104,7 @@ pub struct DanmakuAssets {
     pub saki_wing_orb: Handle<Mesh>,
     pub yuugi_sake_orb: Handle<Mesh>,
     pub seiga_tao_orb: Handle<Mesh>,
+    pub momoyo_centipede_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -162,6 +163,7 @@ pub struct DanmakuAssets {
     pub boss_saki: Handle<Mesh>,
     pub boss_yuugi: Handle<Mesh>,
     pub boss_seiga: Handle<Mesh>,
+    pub boss_momoyo: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3617,6 +3619,86 @@ fn make_seiga_tao_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Momoyo Himemushi silhouette (TH18 Unconnected Marketeers Extra Boss, verified from THBWiki
+/// `07_姬虫百百世（虹龙洞立绘）.png`): steel-blue spiky hair with curled top ahoge & long sweeping
+/// ponytail, charcoal-black short-sleeved miner top & flared skirt dotted with bright lemon-yellow
+/// centipede-hook sigils, jade-emerald linked chain rings trimming collar/sleeves/waist/hem,
+/// tangerine-orange back waist bow & forearm/leg laced bows, raised silver-handled golden-chartreuse
+/// shovel & sweeping golden-chartreuse pickaxe!
+fn make_boss_momoyo_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_steel = [1.05, 1.38, 1.85, 1.0];
+    let hair_dark = [0.48, 0.66, 0.96, 1.0];
+    let cloth_black = [0.10, 0.10, 0.13, 1.0];
+    let cloth_shade = [0.22, 0.23, 0.28, 1.0];
+    let sigil_yellow = [3.10, 2.85, 0.22, 1.0];
+    let ring_emerald = [0.18, 2.75, 1.48, 1.0];
+    let bow_orange = [3.05, 1.28, 0.18, 1.0];
+    let tool_gold = [2.45, 2.68, 0.26, 1.0];
+    let shaft_silver = [2.25, 2.32, 2.45, 1.0];
+    let skin = [2.82, 2.64, 2.38, 1.0];
+    let eye_slate = [0.18, 0.26, 0.42, 1.0];
+
+    // Vivid violet-magenta & emerald Rainbow Dragon Cave Extra aura
+    b.push_disc(0.0, 2.0, 47.0, 36, [2.15, 0.24, 2.45, 0.40], [0.20, 1.35, 0.65, 0.0]);
+    b.push_ring(30.5, 33.2, 36, [2.65, 0.38, 2.35, 0.85]);
+
+    // Sweeping steel-blue long back hair flowing down-right (`portrait.png`!)
+    b.push_tri([2.0, 21.0], [21.0, -7.0], [6.0, -5.0], hair_dark);
+    b.push_tri([0.0, 19.0], [16.5, -5.0], [4.0, -3.0], hair_steel);
+
+    // Raised right-hand silver-handled golden-chartreuse shovel (angled up-right!)
+    b.push_line([-16.0, 14.0], [12.0, 44.0], 2.2, shaft_silver);
+    b.push_quad([2.0, 34.0], [19.0, 42.0], [15.5, 51.0], [4.5, 47.5], tool_gold);
+    // Left-hand sweeping golden-chartreuse pickaxe (angled down-left!)
+    b.push_line([-25.0, -9.0], [18.0, -5.0], 2.2, shaft_silver);
+    b.push_tri([-24.0, -8.5], [-10.0, 5.0], [-29.0, -24.0], tool_gold);
+
+    // Large warm tangerine-orange waist bow behind hips
+    b.push_tri([-11.0, -1.0], [-21.0, 5.0], [-18.5, -7.0], bow_orange);
+    b.push_tri([11.0, -1.0], [21.0, 5.0], [18.5, -7.0], bow_orange);
+
+    // Bare miner legs with tangerine-orange laced ribbons down lower left leg
+    b.push_quad([-8.0, -15.0], [-2.5, -15.0], [-3.5, -26.5], [-9.0, -25.5], skin);
+    b.push_quad([3.0, -14.5], [8.5, -15.5], [16.5, -28.0], [11.5, -29.5], skin);
+    b.push_line([5.5, -18.0], [11.5, -19.5], 2.0, bow_orange);
+    b.push_line([8.0, -21.5], [14.0, -23.0], 2.0, bow_orange);
+    b.push_line([10.5, -25.0], [16.5, -26.5], 2.0, bow_orange);
+
+    // Charcoal-black flared skirt with bright lemon-yellow centipede hooks & emerald hem rings!
+    b.push_tri([0.0, 3.0], [-19.5, -17.5], [19.5, -17.5], cloth_black);
+    b.push_tri([0.0, 1.0], [-14.0, -16.5], [14.0, -16.5], cloth_shade);
+    b.push_disc(-6.5, -9.5, 2.2, 10, sigil_yellow, sigil_yellow);
+    b.push_disc(5.5, -11.5, 2.2, 10, sigil_yellow, sigil_yellow);
+    b.push_line([-17.5, -17.0], [17.5, -17.0], 2.6, ring_emerald);
+
+    // Emerald waist chain belt & charcoal-black short-sleeved miner top with yellow hook sigils
+    b.push_line([-10.5, -1.5], [10.5, -1.5], 2.8, ring_emerald);
+    b.push_quad([-10.2, 12.2], [10.2, 12.2], [9.5, -1.2], [-9.5, -1.2], cloth_black);
+    b.push_disc(-2.5, 5.5, 2.1, 10, sigil_yellow, sigil_yellow);
+    b.push_disc(3.8, 7.2, 1.8, 10, sigil_yellow, sigil_yellow);
+    b.push_line([-10.0, 11.8], [10.0, 11.8], 2.4, ring_emerald);
+
+    // Head, steel-blue spiky hair + upward curled ahoge tuft + bright smile!
+    b.push_tri([-2.0, 24.5], [-6.5, 34.5], [3.5, 27.0], hair_steel);
+    b.push_disc(0.0, 18.6, 8.8, 18, hair_steel, hair_dark);
+    b.push_disc(0.0, 17.6, 6.6, 18, skin, [2.46, 2.34, 2.14, 1.0]);
+    b.push_disc(-2.4, 17.8, 1.65, 10, eye_slate, [0.05, 0.08, 0.16, 1.0]);
+    b.push_disc(2.4, 17.8, 1.65, 10, eye_slate, [0.05, 0.08, 0.16, 1.0]);
+    b.push_disc(0.0, 14.4, 1.3, 8, [2.85, 0.22, 0.24, 1.0], [2.45, 0.18, 0.20, 1.0]);
+    b.build()
+}
+
+/// Orbiting emerald-gold & violet Centipede Swarm Familiar (`momoyo_centipede_orb`, UM Extra).
+fn make_momoyo_centipede_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.5, 24, [0.28, 2.85, 0.72, 0.45], [2.45, 2.25, 0.20, 0.0]);
+    b.push_ring(9.2, 12.2, 22, [2.95, 2.65, 0.22, 0.96]);
+    b.push_ring(5.8, 8.2, 18, [0.22, 2.95, 0.78, 0.95]);
+    b.push_disc(0.0, 0.0, 4.4, 14, [2.85, 0.35, 2.95, 1.0], [3.20, 3.15, 2.85, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4207,6 +4289,7 @@ pub fn init_assets(
         saki_wing_orb: meshes.add(make_saki_wing_orb_mesh()),
         yuugi_sake_orb: meshes.add(make_yuugi_sake_orb_mesh()),
         seiga_tao_orb: meshes.add(make_seiga_tao_orb_mesh()),
+        momoyo_centipede_orb: meshes.add(make_momoyo_centipede_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4264,6 +4347,7 @@ pub fn init_assets(
         boss_saki: meshes.add(make_boss_saki_mesh()),
         boss_yuugi: meshes.add(make_boss_yuugi_mesh()),
         boss_seiga: meshes.add(make_boss_seiga_mesh()),
+        boss_momoyo: meshes.add(make_boss_momoyo_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

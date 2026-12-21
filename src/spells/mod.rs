@@ -50,6 +50,7 @@ pub mod s49_omiwa_legend;
 pub mod s50_shoutoku_pegasus;
 pub mod s51_three_steps_ooe;
 pub mod s52_wicked_hermit_tao;
+pub mod s53_dragon_eater;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -64,6 +65,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        53 => SpellMeta {
+            base_hp: 13400.0,
+            time_limit: 106.0,
+            base_bonus: 18_500_000,
+            is_survival: false,
+        },
         52 => SpellMeta {
             base_hp: 12400.0,
             time_limit: 100.0,
@@ -391,6 +398,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        53 => s53_dragon_eater::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         52 => s52_wicked_hermit_tao::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         51 => s51_three_steps_ooe::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         50 => s50_shoutoku_pegasus::step(commands, state, assets, player_pos, boss_pos, e_bullets),
