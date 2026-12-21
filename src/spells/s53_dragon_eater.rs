@@ -200,9 +200,9 @@ pub fn step(
                         spawn_enemy_bullet(
                             commands,
                             assets,
+                            kind,
                             origin,
                             Vec2::new(a.cos(), a.sin()) * spd,
-                            kind,
                             TAG_CAVE_SWARM,
                         );
                     }
@@ -211,13 +211,13 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
-                        origin,
-                        Vec2::new(core_ang.cos(), core_ang.sin()) * (112.0 * sp),
                         if is_gold {
                             BulletKind::OrbYellow
                         } else {
                             BulletKind::OrbGreen
                         },
+                        origin,
+                        Vec2::new(core_ang.cos(), core_ang.sin()) * (112.0 * sp),
                         0,
                     );
                 }
@@ -248,13 +248,13 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
-                        pos,
-                        dir * spd,
                         if lane == 0 {
                             BulletKind::OrbYellow
                         } else {
                             BulletKind::RiceGold
                         },
+                        pos,
+                        dir * spd,
                         0,
                     );
                 }
@@ -285,13 +285,13 @@ pub fn step(
                         spawn_enemy_bullet(
                             commands,
                             assets,
-                            Vec2::new(sx, sy - seg as f32 * 9.0),
-                            Vec2::new(base_vx * spd_scale, -142.0 * spd_scale),
                             if seg == 0 {
                                 BulletKind::RiceWhite
                             } else {
                                 BulletKind::RiceCyan
                             },
+                            Vec2::new(sx, sy - seg as f32 * 9.0),
+                            Vec2::new(base_vx * spd_scale, -142.0 * spd_scale),
                             TAG_SKY_SCYTHE,
                         );
                     }
@@ -328,25 +328,25 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        core_kind,
                         Vec2::new(x, 266.0),
                         Vec2::new(vx, vy),
-                        core_kind,
                         TAG_SNAKE_RIBBON,
                     );
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        edge_kind,
                         Vec2::new(x - 10.0, 268.0),
                         Vec2::new(vx, vy),
-                        edge_kind,
                         TAG_SNAKE_RIBBON,
                     );
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        edge_kind,
                         Vec2::new(x + 10.0, 268.0),
                         Vec2::new(vx, vy),
-                        edge_kind,
                         TAG_SNAKE_RIBBON,
                     );
                 }
@@ -370,13 +370,13 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
-                        boss_pos,
-                        Vec2::new(a.cos(), a.sin()) * (124.0 * sp),
                         if k % 2 == 0 {
                             BulletKind::RiceGold
                         } else {
                             BulletKind::RiceWhite
                         },
+                        boss_pos,
+                        Vec2::new(a.cos(), a.sin()) * (124.0 * sp),
                         0,
                     );
                 }
@@ -416,25 +416,25 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::ScaleRed,
                         boss_pos + perp * 6.0,
                         dir * spd,
-                        BulletKind::ScaleRed,
                         0,
                     );
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::ScaleRed,
                         boss_pos - perp * 6.0,
                         dir * spd,
-                        BulletKind::ScaleRed,
                         0,
                     );
                     spawn_enemy_bullet(
                         commands,
                         assets,
+                        BulletKind::RiceWhite,
                         boss_pos,
                         dir * (spd * 0.96),
-                        BulletKind::RiceWhite,
                         0,
                     );
                 }
@@ -461,13 +461,13 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
-                        vent,
-                        Vec2::new(a.cos(), a.sin()) * spd,
                         if k % 3 == 0 {
                             BulletKind::ButterflyPurple
                         } else {
                             BulletKind::ScaleMagenta
                         },
+                        vent,
+                        Vec2::new(a.cos(), a.sin()) * spd,
                         TAG_DRAGON_ERUPT,
                     );
                 }
@@ -490,13 +490,13 @@ pub fn step(
                     spawn_enemy_bullet(
                         commands,
                         assets,
-                        boss_pos,
-                        Vec2::new(a.cos(), a.sin()) * (148.0 * sp),
                         if j == 0 {
                             BulletKind::BigOrbViolet
                         } else {
                             BulletKind::OrbRed
                         },
+                        boss_pos,
+                        Vec2::new(a.cos(), a.sin()) * (148.0 * sp),
                         0,
                     );
                 }
