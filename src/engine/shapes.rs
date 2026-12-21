@@ -102,6 +102,7 @@ pub struct DanmakuAssets {
     pub murasa_anchor_orb: Handle<Mesh>,
     pub futo_plate_orb: Handle<Mesh>,
     pub saki_wing_orb: Handle<Mesh>,
+    pub yuugi_sake_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -158,6 +159,7 @@ pub struct DanmakuAssets {
     pub boss_murasa: Handle<Mesh>,
     pub boss_futo: Handle<Mesh>,
     pub boss_saki: Handle<Mesh>,
+    pub boss_yuugi: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3463,6 +3465,88 @@ fn make_saki_wing_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Yuugi Hoshiguma silhouette (TH11 Subterranean Animism Stage 3 Boss, verified from `portrait.png`):
+/// single tall scarlet-vermilion forehead oni horn bearing a bright golden star, flowing wavy
+/// golden-olive hair, crimson eyes & vermilion cheek blushes, white short-sleeved tunic with
+/// deep maroon collar/cuffs/hem, red lacquer Hoshiguma sake dish with golden star, iron shackles
+/// & broken chain links on wrists & ankles, and periwinkle floral pleated skirt with vertical
+/// burgundy stripes & sawtooth coral-magenta hem!
+fn make_boss_yuugi_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_gold = [2.15, 1.92, 0.85, 1.0];
+    let hair_shade = [1.45, 1.28, 0.45, 1.0];
+    let horn_red = [3.15, 0.24, 0.18, 1.0];
+    let star_gold = [3.20, 2.65, 0.30, 1.0];
+    let shirt_white = [2.85, 2.82, 2.86, 1.0];
+    let trim_maroon = [1.45, 0.14, 0.36, 1.0];
+    let skirt_blue = [1.22, 1.38, 2.18, 1.0];
+    let hem_magenta = [2.65, 0.34, 0.95, 1.0];
+    let iron = [1.55, 1.62, 1.75, 1.0];
+    let sake_red = [2.85, 0.22, 0.24, 1.0];
+    let sake_pale = [2.95, 2.45, 2.20, 0.95];
+    let skin = [2.80, 2.74, 2.46, 1.0];
+    let eye_red = [3.15, 0.16, 0.22, 1.0];
+
+    // Blazing crimson-amber Four Devas oni aura + subterranean pentagram ring
+    b.push_disc(0.0, 2.0, 47.0, 36, [2.75, 0.28, 0.38, 0.42], [1.10, 0.10, 0.22, 0.0]);
+    b.push_ring(30.5, 33.2, 36, [3.05, 0.45, 0.35, 0.85]);
+
+    // Flowing golden-olive wavy hair behind back (`portrait.png`!)
+    b.push_disc(-8.0, 8.0, 12.5, 20, hair_gold, hair_shade);
+    b.push_tri([-2.0, 20.0], [-22.0, 1.0], [-5.0, -3.0], hair_shade);
+
+    // Periwinkle pleated skirt with vertical burgundy stripes & coral-magenta sawtooth hem!
+    b.push_quad([-10.5, -1.5], [10.5, -1.5], [19.5, -20.5], [-19.5, -20.5], skirt_blue);
+    for idx in -3_i32..=3_i32 {
+        let tx = (idx as f32) * 3.0;
+        let bx = (idx as f32) * 5.6;
+        b.push_line([tx, -1.5], [bx, -20.2], 1.5, trim_maroon);
+    }
+    // Sawtooth magenta-coral hem triangles along skirt bottom
+    for idx in -3_i32..=3_i32 {
+        let cx = (idx as f32) * 5.4;
+        b.push_tri([cx - 2.6, -19.8], [cx + 2.6, -19.8], [cx, -24.2], hem_magenta);
+    }
+    // Silver ankle shackles + broken chains below skirt
+    b.push_quad([-9.2, -23.5], [-4.8, -23.5], [-4.8, -26.5], [-9.2, -26.5], iron);
+    b.push_quad([4.8, -23.5], [9.2, -23.5], [9.2, -26.5], [4.8, -26.5], iron);
+
+    // Short-sleeved white tunic with deep maroon collar, cuffs & hem trim
+    b.push_quad([-9.8, 12.0], [9.8, 12.0], [11.0, -2.0], [-11.0, -2.0], shirt_white);
+    b.push_line([-10.8, -1.8], [10.8, -1.8], 2.2, trim_maroon);
+    b.push_line([-5.8, 12.0], [5.8, 12.0], 2.2, trim_maroon);
+    b.push_line([-2.5, 11.5], [-4.0, -1.5], 2.0, trim_maroon);
+
+    // Raised right hand with iconic red lacquer Hoshiguma sake dish (`星熊杯`) & iron wrist chains!
+    b.push_quad([10.0, 9.0], [14.0, 9.0], [14.0, 6.0], [10.0, 6.0], iron);
+    b.push_line([13.2, 6.2], [15.5, -1.5], 1.7, iron);
+    b.push_disc(15.2, 13.5, 8.2, 18, sake_red, [1.85, 0.12, 0.16, 1.0]);
+    b.push_disc(15.2, 14.0, 5.8, 16, sake_pale, sake_red);
+    b.push_disc(19.5, 15.2, 2.0, 10, star_gold, sake_red);
+
+    // Head, golden hair bangs, crimson eyes, vermilion cheek blushes & tall single scarlet horn!
+    b.push_disc(0.0, 18.4, 8.4, 18, hair_gold, hair_shade);
+    b.push_disc(0.0, 17.5, 6.6, 18, skin, [2.46, 2.40, 2.16, 1.0]);
+    b.push_disc(-2.5, 17.6, 1.6, 10, eye_red, [0.12, 0.04, 0.06, 1.0]);
+    b.push_disc(2.5, 17.6, 1.6, 10, eye_red, [0.12, 0.04, 0.06, 1.0]);
+    b.push_disc(-4.2, 15.6, 1.2, 8, horn_red, skin);
+    b.push_disc(4.2, 15.6, 1.2, 8, horn_red, skin);
+    // Tall single curving scarlet forehead oni horn + bright yellow star (`portrait.png`!)
+    b.push_tri([-3.0, 22.8], [3.2, 22.2], [6.5, 36.8], horn_red);
+    b.push_disc(2.2, 27.6, 2.4, 10, star_gold, horn_red);
+    b.build()
+}
+
+/// Orbiting crimson-gold Hoshiguma Sake Dish Spirit Orb (`yuugi_sake_orb`, SA Stage 3).
+fn make_yuugi_sake_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [2.85, 0.30, 0.25, 0.50], [0.95, 0.08, 0.12, 0.0]);
+    b.push_disc(0.0, 0.0, 10.2, 20, [2.55, 0.18, 0.20, 1.0], [1.45, 0.08, 0.12, 1.0]);
+    b.push_ring(7.8, 10.0, 20, [3.15, 2.55, 0.40, 0.96]);
+    b.push_disc(0.0, 0.0, 5.2, 14, [3.05, 2.65, 2.15, 1.0], [2.85, 0.32, 0.28, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4051,6 +4135,7 @@ pub fn init_assets(
         murasa_anchor_orb: meshes.add(make_murasa_anchor_orb_mesh()),
         futo_plate_orb: meshes.add(make_futo_plate_orb_mesh()),
         saki_wing_orb: meshes.add(make_saki_wing_orb_mesh()),
+        yuugi_sake_orb: meshes.add(make_yuugi_sake_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4106,6 +4191,7 @@ pub fn init_assets(
         boss_murasa: meshes.add(make_boss_murasa_mesh()),
         boss_futo: meshes.add(make_boss_futo_mesh()),
         boss_saki: meshes.add(make_boss_saki_mesh()),
+        boss_yuugi: meshes.add(make_boss_yuugi_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

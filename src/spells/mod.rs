@@ -48,6 +48,7 @@ pub mod s47_wheel_of_fortune;
 pub mod s48_captain_murasa;
 pub mod s49_omiwa_legend;
 pub mod s50_shoutoku_pegasus;
+pub mod s51_three_steps_ooe;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -62,6 +63,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        51 => SpellMeta {
+            base_hp: 12600.0,
+            time_limit: 102.0,
+            base_bonus: 16_800_000,
+            is_survival: false,
+        },
         50 => SpellMeta {
             base_hp: 13200.0,
             time_limit: 105.0,
@@ -377,6 +384,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        51 => s51_three_steps_ooe::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         50 => s50_shoutoku_pegasus::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         49 => s49_omiwa_legend::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         48 => s48_captain_murasa::step(commands, state, assets, player_pos, boss_pos, e_bullets),
