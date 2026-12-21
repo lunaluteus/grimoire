@@ -103,6 +103,7 @@ pub struct DanmakuAssets {
     pub futo_plate_orb: Handle<Mesh>,
     pub saki_wing_orb: Handle<Mesh>,
     pub yuugi_sake_orb: Handle<Mesh>,
+    pub seiga_tao_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -160,6 +161,7 @@ pub struct DanmakuAssets {
     pub boss_futo: Handle<Mesh>,
     pub boss_saki: Handle<Mesh>,
     pub boss_yuugi: Handle<Mesh>,
+    pub boss_seiga: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3547,6 +3549,74 @@ fn make_yuugi_sake_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Seiga Kaku silhouette (TH13 Ten Desires Stage 4 Boss, verified from `portrait.png`):
+/// deep cerulean wavy bob & twin top hair loops pierced diagonally by her bronze-gold
+/// wall-piercing hairpin with golden tassel, pale floating hagoromo scarf, mint-turquoise
+/// ruffled floral dress, cream-ivory open Taoist vest with dark-indigo border trim, and
+/// emerald-green waist bow with a red-white camellia clasp!
+fn make_boss_seiga_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_blue = [0.22, 0.85, 1.75, 1.0];
+    let hair_dark = [0.10, 0.42, 0.96, 1.0];
+    let dress_mint = [1.55, 2.45, 2.38, 1.0];
+    let dress_shade = [1.05, 1.85, 1.82, 1.0];
+    let vest_cream = [2.75, 2.68, 2.42, 1.0];
+    let trim_indigo = [0.24, 0.42, 1.25, 1.0];
+    let scarf_pale = [2.45, 2.55, 2.68, 0.68];
+    let bow_green = [0.35, 2.35, 0.95, 1.0];
+    let clasp_red = [2.95, 0.28, 0.38, 1.0];
+    let pin_gold = [2.85, 2.05, 0.38, 1.0];
+    let skin = [2.80, 2.75, 2.45, 1.0];
+
+    // Luminous cyan-jade & crimson Taoist spirit-mandala aura behind Seiga
+    b.push_disc(0.0, 2.0, 47.0, 36, [0.32, 2.35, 2.55, 0.38], [0.85, 0.14, 0.32, 0.0]);
+    b.push_ring(30.5, 33.0, 36, [0.55, 2.75, 2.95, 0.82]);
+
+    // Floating sheer silver-white celestial hagoromo scarf drifting behind arms (`portrait.png`!)
+    b.push_line([-28.0, 6.0], [-12.0, 12.0], 4.5, scarf_pale);
+    b.push_line([12.0, 12.0], [28.0, 16.0], 4.5, scarf_pale);
+    b.push_line([-24.0, -8.0], [-10.0, -2.0], 3.8, scarf_pale);
+
+    // Mint-turquoise ruffled floral skirt (`portrait.png`!)
+    b.push_quad([-10.0, -1.0], [10.0, -1.0], [19.5, -20.5], [-19.5, -20.5], dress_mint);
+    b.push_line([-19.2, -20.0], [19.2, -20.0], 2.6, dress_shade);
+    // Mint puff-sleeve dress bodice + cream-ivory open Taoist vest with dark-indigo trim!
+    b.push_quad([-10.5, 11.8], [10.5, 11.8], [9.5, -1.5], [-9.5, -1.5], dress_mint);
+    b.push_quad([-10.2, 11.6], [-2.5, 11.6], [-3.2, -1.2], [-11.5, -1.2], vest_cream);
+    b.push_quad([2.5, 11.6], [10.2, 11.6], [11.5, -1.2], [3.2, -1.2], vest_cream);
+    b.push_line([-11.2, -0.8], [-3.0, -0.8], 2.0, trim_indigo);
+    b.push_line([3.0, -0.8], [11.2, -0.8], 2.0, trim_indigo);
+    b.push_line([-2.8, 11.6], [-3.2, -0.8], 1.6, trim_indigo);
+    b.push_line([2.8, 11.6], [3.2, -0.8], 1.6, trim_indigo);
+
+    // Emerald waist bow + red-white camellia flower clasp at belt (`portrait.png`!)
+    b.push_tri([-1.0, -1.2], [-7.0, -4.8], [-5.2, 1.2], bow_green);
+    b.push_tri([1.0, -1.2], [7.0, -4.8], [5.2, 1.2], bow_green);
+    b.push_disc(0.0, -1.2, 2.6, 12, [2.95, 2.95, 2.95, 1.0], clasp_red);
+    b.push_disc(0.0, -1.2, 1.2, 8, clasp_red, clasp_red);
+
+    // Head, cerulean wavy bob, twin top hair loops & diagonal wall-piercing golden hairpin!
+    b.push_disc(-4.2, 27.6, 4.6, 14, hair_blue, hair_dark);
+    b.push_disc(5.0, 26.2, 4.4, 14, hair_blue, hair_dark);
+    b.push_line([-16.5, 28.5], [15.0, 21.5], 2.0, pin_gold);
+    b.push_disc(-16.5, 28.5, 3.0, 10, pin_gold, [2.95, 2.95, 2.75, 1.0]);
+    b.push_disc(0.0, 18.2, 8.8, 18, hair_blue, hair_dark);
+    b.push_disc(0.0, 17.4, 6.5, 18, skin, [2.46, 2.40, 2.16, 1.0]);
+    b.push_disc(-2.4, 17.5, 1.6, 10, hair_dark, [0.06, 0.12, 0.25, 1.0]);
+    b.push_disc(2.4, 17.5, 1.6, 10, hair_dark, [0.06, 0.12, 0.25, 1.0]);
+    b.build()
+}
+
+/// Orbiting obsidian-crimson white-core Taoist Spirit Orb (`seiga_tao_orb`, TD Stage 4).
+fn make_seiga_tao_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 20.0, 24, [1.85, 0.15, 0.25, 0.45], [0.05, 0.02, 0.04, 0.0]);
+    b.push_disc(0.0, 0.0, 11.5, 20, [0.04, 0.03, 0.06, 0.98], [0.18, 0.04, 0.08, 0.96]);
+    b.push_ring(10.0, 11.6, 20, [0.42, 2.65, 2.95, 0.85]);
+    b.push_disc(0.0, 0.0, 5.4, 16, [3.20, 3.25, 3.30, 1.0], [1.45, 2.85, 3.10, 0.95]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4136,6 +4206,7 @@ pub fn init_assets(
         futo_plate_orb: meshes.add(make_futo_plate_orb_mesh()),
         saki_wing_orb: meshes.add(make_saki_wing_orb_mesh()),
         yuugi_sake_orb: meshes.add(make_yuugi_sake_orb_mesh()),
+        seiga_tao_orb: meshes.add(make_seiga_tao_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4192,6 +4263,7 @@ pub fn init_assets(
         boss_futo: meshes.add(make_boss_futo_mesh()),
         boss_saki: meshes.add(make_boss_saki_mesh()),
         boss_yuugi: meshes.add(make_boss_yuugi_mesh()),
+        boss_seiga: meshes.add(make_boss_seiga_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
