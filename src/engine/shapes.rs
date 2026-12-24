@@ -105,6 +105,7 @@ pub struct DanmakuAssets {
     pub yuugi_sake_orb: Handle<Mesh>,
     pub seiga_tao_orb: Handle<Mesh>,
     pub momoyo_centipede_orb: Handle<Mesh>,
+    pub letty_crystal_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -164,6 +165,7 @@ pub struct DanmakuAssets {
     pub boss_yuugi: Handle<Mesh>,
     pub boss_seiga: Handle<Mesh>,
     pub boss_momoyo: Handle<Mesh>,
+    pub boss_letty: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3699,6 +3701,74 @@ fn make_momoyo_centipede_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Letty Whiterock silhouette (`boss_letty`, Touhou 7 PCB Stage 1 Boss — What Winter Left Behind):
+/// short wavy lavender hair & lavender eyes, crisp white mob-cap with icy sky-blue ribbon bow,
+/// translucent frost-white sheer cape, white puffy sleeves, deep winter-cobalt dress with crisp
+/// white apron tabard, ruffled snow-white hem, and golden alchemical silver crescent brooch!
+fn make_boss_letty_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_lav = [1.82, 1.48, 2.58, 1.0];
+    let hair_shade = [1.10, 0.84, 1.88, 1.0];
+    let dress_cobalt = [0.24, 0.48, 1.58, 1.0];
+    let dress_deep = [0.14, 0.28, 1.02, 1.0];
+    let snow_white = [2.95, 3.05, 3.22, 1.0];
+    let frost_sheer = [2.35, 2.68, 3.10, 0.48];
+    let ribbon_ice = [0.85, 2.15, 3.05, 1.0];
+    let brooch_gold = [3.12, 2.52, 0.62, 1.0];
+    let skin = [2.84, 2.68, 2.48, 1.0];
+    let eye_lav = [1.22, 0.76, 2.18, 1.0];
+
+    // Cool silvery-blue winter frost halo & crystalline snow-ring aura
+    b.push_disc(0.0, 2.0, 46.5, 36, [1.55, 2.25, 3.10, 0.38], [0.75, 1.45, 2.65, 0.0]);
+    b.push_ring(30.0, 32.6, 36, [2.45, 2.85, 3.25, 0.82]);
+
+    // Translucent sheer frost-white winter cape fanning gracefully behind Letty
+    b.push_tri([0.0, 14.0], [-25.5, -21.0], [25.5, -21.0], frost_sheer);
+
+    // Deep winter-cobalt full skirt with crisp white front apron tabard & snow-white ruffled hem
+    b.push_tri([0.0, 4.0], [-21.0, -21.5], [21.0, -21.5], dress_deep);
+    b.push_tri([0.0, 3.0], [-18.0, -20.0], [18.0, -20.0], dress_cobalt);
+    b.push_quad([-7.2, 2.5], [7.2, 2.5], [10.5, -18.5], [-10.5, -18.5], snow_white);
+    b.push_line([-20.0, -20.8], [20.0, -20.8], 2.8, snow_white);
+
+    // White puffy sleeves & winter-cobalt bodice
+    b.push_disc(-12.2, 8.2, 5.2, 14, snow_white, [2.30, 2.48, 2.82, 1.0]);
+    b.push_disc(12.2, 8.2, 5.2, 14, snow_white, [2.30, 2.48, 2.82, 1.0]);
+    b.push_quad([-9.6, 12.6], [9.6, 12.6], [8.6, 0.5], [-8.6, 0.5], dress_cobalt);
+    b.push_line([-8.8, 1.0], [8.8, 1.0], 2.4, snow_white);
+
+    // Iconic golden alchemical silver crescent brooch (`☽`) on Letty's dress front!
+    b.push_disc(0.0, 5.8, 3.4, 14, brooch_gold, [2.65, 1.95, 0.35, 1.0]);
+    b.push_disc(1.2, 6.2, 2.4, 12, dress_cobalt, dress_cobalt);
+
+    // Short wavy lavender hair, crisp white mob-cap with icy sky-blue ribbon, lavender eyes
+    b.push_disc(0.0, 23.8, 9.6, 18, snow_white, [2.35, 2.52, 2.88, 1.0]);
+    b.push_line([-9.0, 22.0], [9.0, 22.0], 2.2, ribbon_ice);
+    b.push_tri([-5.5, 22.5], [-11.5, 26.0], [-10.5, 19.5], ribbon_ice);
+    b.push_disc(0.0, 18.2, 8.6, 18, hair_lav, hair_shade);
+    b.push_disc(0.0, 17.3, 6.4, 18, skin, [2.52, 2.38, 2.24, 1.0]);
+    b.push_disc(-2.3, 17.6, 1.6, 10, eye_lav, [0.42, 0.24, 0.92, 1.0]);
+    b.push_disc(2.3, 17.6, 1.6, 10, eye_lav, [0.42, 0.24, 0.92, 1.0]);
+    b.push_disc(0.0, 14.3, 1.15, 8, [2.75, 0.52, 0.62, 1.0], [2.45, 0.42, 0.52, 1.0]);
+    b.build()
+}
+
+/// Orbiting six-pointed silver-cyan Crystal Snowflake Familiar (`letty_crystal_orb`, PCB Stage 1).
+fn make_letty_crystal_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [1.45, 2.35, 3.20, 0.44], [0.65, 1.65, 3.00, 0.0]);
+    b.push_ring(9.0, 11.4, 24, [2.75, 2.98, 3.28, 0.94]);
+    let spoke_col = [2.95, 3.10, 3.30, 0.98];
+    for k in 0..3_usize {
+        let a = (k as f32 / 3.0) * std::f32::consts::PI;
+        let dx = a.cos() * 13.5;
+        let dy = a.sin() * 13.5;
+        b.push_line([-dx, -dy], [dx, dy], 1.8, spoke_col);
+    }
+    b.push_disc(0.0, 0.0, 4.2, 14, [1.35, 2.65, 3.25, 1.0], [3.20, 3.22, 3.30, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4290,6 +4360,7 @@ pub fn init_assets(
         yuugi_sake_orb: meshes.add(make_yuugi_sake_orb_mesh()),
         seiga_tao_orb: meshes.add(make_seiga_tao_orb_mesh()),
         momoyo_centipede_orb: meshes.add(make_momoyo_centipede_orb_mesh()),
+        letty_crystal_orb: meshes.add(make_letty_crystal_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4348,6 +4419,7 @@ pub fn init_assets(
         boss_yuugi: meshes.add(make_boss_yuugi_mesh()),
         boss_seiga: meshes.add(make_boss_seiga_mesh()),
         boss_momoyo: meshes.add(make_boss_momoyo_mesh()),
+        boss_letty: meshes.add(make_boss_letty_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

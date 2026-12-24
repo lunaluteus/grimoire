@@ -899,6 +899,7 @@ pub fn reset_spell_if_needed(
     if let Ok((mut bt, mut bmesh)) = boss_q.single_mut() {
         bt.translation = Vec3::new(state.boss_target.x, state.boss_target.y, 6.0);
         *bmesh = Mesh2d(match state.spell_id {
+            54 => assets.boss_letty.clone(),
             53 => assets.boss_momoyo.clone(),
             52 => assets.boss_seiga.clone(),
             51 => assets.boss_yuugi.clone(),
@@ -1378,6 +1379,8 @@ pub fn fixed_simulation_step(
             85.0
         } else if (190..=195).contains(&eb.tag) {
             90.0
+        } else if (196..=199).contains(&eb.tag) {
+            96.0
         } else if (200..=206).contains(&eb.tag) {
             92.0
         } else if (210..=249).contains(&eb.tag) {
