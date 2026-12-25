@@ -108,6 +108,7 @@ pub struct DanmakuAssets {
     pub letty_crystal_orb: Handle<Mesh>,
     pub chen_oni_orb: Handle<Mesh>,
     pub prismriver_ensemble_orb: Handle<Mesh>,
+    pub rumia_dusk_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -170,6 +171,7 @@ pub struct DanmakuAssets {
     pub boss_letty: Handle<Mesh>,
     pub boss_chen: Handle<Mesh>,
     pub boss_prismriver: Handle<Mesh>,
+    pub boss_rumia: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3918,6 +3920,63 @@ fn make_prismriver_ensemble_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Rumia silhouette (`boss_rumia`, Touhou 6 EoSD Stage 1 Boss — Youkai of the Dusk):
+/// iconic outstretched dusk T-pose arms, sunny golden-blond bob hair with crimson ofuda ribbon
+/// on the left, crisp white blouse with scarlet neck ribbon, pitch-black waistcoat & pleated
+/// skirt, and deep nocturnal indigo-crimson eclipse halo!
+fn make_boss_rumia_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let dress_black = [0.14, 0.14, 0.22, 1.0];
+    let vest_dark = [0.22, 0.20, 0.30, 1.0];
+    let blouse_white = [2.95, 2.95, 3.05, 1.0];
+    let ribbon_red = [2.75, 0.28, 0.36, 1.0];
+    let hair_blond = [2.85, 2.38, 0.88, 1.0];
+    let hair_shade = [2.15, 1.62, 0.44, 1.0];
+    let skin = [2.90, 2.68, 2.48, 1.0];
+    let eclipse_violet = [0.82, 0.45, 2.85, 0.85];
+
+    // Deep nocturnal dusk eclipse aura behind Rumia
+    b.push_disc(0.0, 2.0, 46.0, 36, [0.42, 0.22, 1.25, 0.44], [0.10, 0.08, 0.25, 0.0]);
+    b.push_ring(28.5, 31.2, 36, eclipse_violet);
+    b.push_ring(33.2, 34.6, 36, [2.75, 0.32, 0.42, 0.72]);
+
+    // Iconic outstretched dusk-pose white sleeves & hands!
+    b.push_line([-25.0, 9.2], [25.0, 9.2], 5.0, blouse_white);
+    b.push_disc(-25.8, 9.2, 2.8, 10, skin, [2.52, 2.32, 2.12, 1.0]);
+    b.push_disc(25.8, 9.2, 2.8, 10, skin, [2.52, 2.32, 2.12, 1.0]);
+
+    // Pitch-black pleated skirt with crisp white petticoat hem
+    b.push_tri([0.0, 5.5], [-19.0, -19.5], [19.0, -19.5], dress_black);
+    b.push_tri([0.0, 4.5], [-16.4, -18.2], [16.4, -18.2], vest_dark);
+    b.push_line([-17.2, -18.6], [17.2, -18.6], 2.0, blouse_white);
+
+    // Black waistcoat over crisp white blouse with scarlet neck ribbon bow
+    b.push_quad([-8.2, 12.2], [8.2, 12.2], [7.2, 0.8], [-7.2, 0.8], dress_black);
+    b.push_tri([-3.8, 12.2], [3.8, 12.2], [0.0, 5.2], blouse_white);
+    b.push_tri([-4.5, 11.4], [0.0, 9.6], [-3.8, 7.6], ribbon_red);
+    b.push_tri([4.5, 11.4], [0.0, 9.6], [3.8, 7.6], ribbon_red);
+    b.push_disc(0.0, 9.6, 1.6, 8, ribbon_red, [1.85, 0.16, 0.24, 1.0]);
+
+    // Sunny blond bob hair, bright crimson ofuda hair ribbon on the left, crimson dusk eyes
+    b.push_disc(0.0, 18.2, 8.6, 18, hair_blond, hair_shade);
+    b.push_tri([-6.5, 22.8], [-13.2, 26.8], [-11.4, 20.2], ribbon_red);
+    b.push_tri([-6.5, 22.8], [-3.8, 27.6], [-8.8, 27.8], ribbon_red);
+    b.push_disc(0.0, 17.0, 6.1, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.2, 17.3, 1.55, 10, ribbon_red, [1.35, 0.12, 0.18, 1.0]);
+    b.push_disc(2.2, 17.3, 1.55, 10, ribbon_red, [1.35, 0.12, 0.18, 1.0]);
+    b.build()
+}
+
+/// Orbiting Darkness Eclipse Sphere Familiar (`rumia_dusk_orb`, EoSD Stage 1).
+fn make_rumia_dusk_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 18.5, 24, [0.95, 0.42, 2.65, 0.45], [0.20, 0.10, 0.55, 0.0]);
+    b.push_ring(9.2, 11.6, 24, [2.85, 0.42, 0.58, 0.90]);
+    b.push_disc(0.0, 0.0, 8.2, 18, [0.08, 0.06, 0.14, 1.0], [0.28, 0.14, 0.55, 1.0]);
+    b.push_disc(-2.2, 2.2, 2.2, 10, [3.10, 2.95, 2.15, 0.95], [1.85, 1.55, 2.95, 0.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4512,6 +4571,7 @@ pub fn init_assets(
         letty_crystal_orb: meshes.add(make_letty_crystal_orb_mesh()),
         chen_oni_orb: meshes.add(make_chen_oni_orb_mesh()),
         prismriver_ensemble_orb: meshes.add(make_prismriver_ensemble_orb_mesh()),
+        rumia_dusk_orb: meshes.add(make_rumia_dusk_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4573,6 +4633,7 @@ pub fn init_assets(
         boss_letty: meshes.add(make_boss_letty_mesh()),
         boss_chen: meshes.add(make_boss_chen_mesh()),
         boss_prismriver: meshes.add(make_boss_prismriver_mesh()),
+        boss_rumia: meshes.add(make_boss_rumia_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
