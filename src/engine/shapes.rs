@@ -107,6 +107,7 @@ pub struct DanmakuAssets {
     pub momoyo_centipede_orb: Handle<Mesh>,
     pub letty_crystal_orb: Handle<Mesh>,
     pub chen_oni_orb: Handle<Mesh>,
+    pub prismriver_ensemble_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -168,6 +169,7 @@ pub struct DanmakuAssets {
     pub boss_momoyo: Handle<Mesh>,
     pub boss_letty: Handle<Mesh>,
     pub boss_chen: Handle<Mesh>,
+    pub boss_prismriver: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3846,6 +3848,76 @@ fn make_chen_oni_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Prismriver Sisters lead silhouette (`boss_prismriver`, Touhou 7 PCB Stage 4 Boss — Lunasa
+/// Prismriver leading the Poltergeist Ensemble): chestnut-blond bob, dark charcoal peaked
+/// conductor's cap with silver crescent trim, ivory blouse beneath a black waistcoat, pleated
+/// charcoal skirt, mahogany-and-gold violin with drawn silver bow, and tri-color prism aura!
+fn make_boss_prismriver_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let vest_dark = [0.24, 0.24, 0.34, 1.0];
+    let skirt_charcoal = [0.16, 0.16, 0.24, 1.0];
+    let blouse_ivory = [2.92, 2.90, 2.96, 1.0];
+    let hair_blond = [2.38, 1.88, 1.12, 1.0];
+    let hair_shade = [1.56, 1.14, 0.62, 1.0];
+    let skin = [2.88, 2.66, 2.48, 1.0];
+    let violin_wood = [1.98, 0.82, 0.28, 1.0];
+    let gold_trim = [3.10, 2.38, 0.56, 1.0];
+    let lunasa_indigo = [0.78, 0.62, 2.95, 0.86];
+    let lyrica_crimson = [2.85, 0.36, 0.48, 0.82];
+
+    // Tri-voice musical prism aura (indigo Lunasa + golden Merlin + crimson Lyrica rings)
+    b.push_disc(0.0, 2.0, 46.0, 36, [0.95, 0.72, 2.45, 0.36], [2.35, 0.55, 0.85, 0.0]);
+    b.push_ring(28.5, 30.8, 36, lunasa_indigo);
+    b.push_ring(32.5, 34.0, 36, gold_trim);
+    b.push_ring(35.6, 36.8, 36, lyrica_crimson);
+
+    // Charcoal pleated poltergeist concert skirt with silver-white hem trim
+    b.push_tri([0.0, 5.5], [-19.5, -19.5], [19.5, -19.5], skirt_charcoal);
+    b.push_tri([0.0, 4.5], [-16.8, -18.2], [16.8, -18.2], vest_dark);
+    b.push_line([-17.6, -18.5], [17.6, -18.5], 2.0, blouse_ivory);
+    b.push_line([-14.5, -14.8], [14.5, -14.8], 1.4, gold_trim);
+
+    // Ivory blouse sleeves & tailored black waistcoat with golden buttons
+    b.push_disc(-11.2, 8.8, 4.4, 14, blouse_ivory, [2.35, 2.35, 2.48, 1.0]);
+    b.push_disc(11.2, 8.8, 4.4, 14, blouse_ivory, [2.35, 2.35, 2.48, 1.0]);
+    b.push_quad([-8.4, 12.2], [8.4, 12.2], [7.4, 0.8], [-7.4, 0.8], vest_dark);
+    b.push_tri([-3.4, 12.0], [3.4, 12.0], [0.0, 5.2], blouse_ivory);
+    b.push_disc(0.0, 3.6, 1.2, 8, gold_trim, gold_trim);
+    b.push_disc(0.0, 1.0, 1.2, 8, gold_trim, gold_trim);
+
+    // Mahogany violin angled across Lunasa's left shoulder + gleaming silver bow
+    b.push_disc(-13.5, 5.8, 4.4, 14, violin_wood, [1.22, 0.42, 0.14, 1.0]);
+    b.push_disc(-16.2, 9.5, 3.4, 12, violin_wood, [1.22, 0.42, 0.14, 1.0]);
+    b.push_line([-18.2, 12.0], [-23.2, 18.0], 1.9, [0.45, 0.22, 0.12, 1.0]);
+    b.push_line([-19.5, 0.5], [16.5, 13.5], 1.35, [2.95, 2.98, 3.10, 0.96]);
+
+    // Dark charcoal conductor's cap with silver crescent trim
+    b.push_disc(0.0, 24.4, 8.8, 18, vest_dark, skirt_charcoal);
+    b.push_line([-10.4, 21.8], [10.4, 21.8], 2.4, skirt_charcoal);
+    b.push_disc(0.0, 24.2, 2.6, 12, [2.95, 2.95, 3.10, 1.0], [2.10, 2.15, 2.65, 1.0]);
+    b.push_disc(1.1, 24.5, 2.0, 12, vest_dark, vest_dark);
+
+    // Warm blond bob hair, composed face, calm twilight-blue eyes
+    b.push_disc(0.0, 17.8, 8.2, 18, hair_blond, hair_shade);
+    b.push_disc(0.0, 16.9, 6.0, 18, skin, [2.56, 2.34, 2.14, 1.0]);
+    b.push_disc(-2.2, 17.2, 1.5, 10, [0.72, 1.15, 2.85, 1.0], [0.24, 0.42, 1.25, 1.0]);
+    b.push_disc(2.2, 17.2, 1.5, 10, [0.72, 1.15, 2.85, 1.0], [0.24, 0.42, 1.25, 1.0]);
+    b.build()
+}
+
+/// Orbiting Musical-Prism Ensemble Familiar (`prismriver_ensemble_orb`, PCB Stage 4):
+/// glowing iridescent eighth-note crest ringed by the trio's indigo/gold/crimson prism halo.
+fn make_prismriver_ensemble_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [1.35, 0.95, 2.85, 0.42], [2.85, 0.65, 1.15, 0.0]);
+    b.push_ring(10.0, 12.2, 24, [3.10, 2.42, 0.62, 0.92]);
+    // Stylized luminous eighth-note glyph inside the prism ring
+    b.push_disc(-2.6, -4.4, 3.4, 14, [3.15, 3.12, 3.25, 1.0], [1.45, 1.15, 3.05, 1.0]);
+    b.push_line([0.2, -4.0], [0.2, 6.8], 2.1, [3.15, 3.12, 3.25, 1.0]);
+    b.push_line([0.2, 6.8], [5.8, 3.4], 2.2, [3.15, 2.48, 0.68, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4439,6 +4511,7 @@ pub fn init_assets(
         momoyo_centipede_orb: meshes.add(make_momoyo_centipede_orb_mesh()),
         letty_crystal_orb: meshes.add(make_letty_crystal_orb_mesh()),
         chen_oni_orb: meshes.add(make_chen_oni_orb_mesh()),
+        prismriver_ensemble_orb: meshes.add(make_prismriver_ensemble_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4499,6 +4572,7 @@ pub fn init_assets(
         boss_momoyo: meshes.add(make_boss_momoyo_mesh()),
         boss_letty: meshes.add(make_boss_letty_mesh()),
         boss_chen: meshes.add(make_boss_chen_mesh()),
+        boss_prismriver: meshes.add(make_boss_prismriver_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
