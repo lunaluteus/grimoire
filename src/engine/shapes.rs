@@ -110,6 +110,8 @@ pub struct DanmakuAssets {
     pub prismriver_ensemble_orb: Handle<Mesh>,
     pub rumia_dusk_orb: Handle<Mesh>,
     pub wriggle_firefly_orb: Handle<Mesh>,
+    pub mystia_song_orb: Handle<Mesh>,
+    pub keine_history_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -174,6 +176,8 @@ pub struct DanmakuAssets {
     pub boss_prismriver: Handle<Mesh>,
     pub boss_rumia: Handle<Mesh>,
     pub boss_wriggle: Handle<Mesh>,
+    pub boss_mystia: Handle<Mesh>,
+    pub boss_keine: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -4041,6 +4045,122 @@ fn make_wriggle_firefly_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Mystia Lorelei silhouette (`boss_mystia`, Touhou 8 IN Stage 2 Boss — Night Sparrow Apparition):
+/// rose-violet acoustic halo, wide feathered night-sparrow wings, ruffled white mob-cap with pink
+/// ribbon over rose-pink hair, plum bodice & coral-pink layered skirt, and warm rose-gold eyes!
+fn make_boss_mystia_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let wing_plum = [0.68, 0.24, 0.78, 0.95];
+    let wing_rose = [2.45, 0.85, 1.55, 0.86];
+    let dress_plum = [0.52, 0.16, 0.46, 1.0];
+    let dress_coral = [2.55, 0.78, 1.22, 1.0];
+    let white_frill = [2.98, 2.92, 3.00, 1.0];
+    let hair_rose = [2.85, 1.18, 1.72, 1.0];
+    let hair_shade = [1.85, 0.56, 1.02, 1.0];
+    let ribbon_gold = [2.95, 2.48, 0.88, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    // Acoustic twilight halo behind Mystia
+    b.push_disc(0.0, 2.0, 48.0, 36, [2.15, 0.68, 1.85, 0.36], [0.22, 0.08, 0.32, 0.0]);
+    b.push_ring(29.0, 31.4, 36, [2.65, 0.78, 1.85, 0.84]);
+    b.push_ring(33.4, 34.8, 36, [1.25, 2.65, 2.95, 0.68]);
+
+    // Wide feathered night-sparrow wings
+    b.push_tri([-5.0, 8.5], [-34.0, 21.5], [-26.5, 1.5], wing_plum);
+    b.push_tri([5.0, 8.5], [34.0, 21.5], [26.5, 1.5], wing_plum);
+    b.push_tri([-4.5, 6.5], [-28.5, 14.5], [-21.5, -5.0], wing_rose);
+    b.push_tri([4.5, 6.5], [28.5, 14.5], [21.5, -5.0], wing_rose);
+
+    // Layered coral-pink & plum skirt with crisp white ruffled hem
+    b.push_tri([0.0, 6.5], [-20.5, -19.5], [20.5, -19.5], dress_coral);
+    b.push_tri([0.0, 5.2], [-15.2, -16.8], [15.2, -16.8], dress_plum);
+    b.push_line([-19.2, -18.8], [19.2, -18.8], 2.2, white_frill);
+
+    // Plum bodice with coral sleeves & gold musical ribbon tie
+    b.push_quad([-8.4, 12.2], [8.4, 12.2], [7.4, 0.6], [-7.4, 0.6], dress_plum);
+    b.push_tri([-3.6, 12.0], [3.6, 12.0], [0.0, 5.5], white_frill);
+    b.push_disc(0.0, 9.6, 1.8, 8, ribbon_gold, [2.15, 1.52, 0.35, 1.0]);
+
+    // Ruffled white mob-cap bonnet, rose-pink bob hair, & bright rose-amber eyes
+    b.push_disc(0.0, 23.2, 9.6, 20, white_frill, [2.35, 2.20, 2.45, 1.0]);
+    b.push_line([-8.2, 21.6], [8.2, 21.6], 2.2, dress_coral);
+    b.push_disc(0.0, 18.0, 8.4, 18, hair_rose, hair_shade);
+    b.push_disc(0.0, 16.8, 6.1, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.2, 17.1, 1.55, 10, [2.65, 0.65, 1.25, 1.0], [1.45, 0.25, 0.65, 1.0]);
+    b.push_disc(2.2, 17.1, 1.55, 10, [2.65, 0.65, 1.25, 1.0], [1.45, 0.25, 0.65, 1.0]);
+    b.build()
+}
+
+/// Orbiting Night-Sparrow Chorus Familiar (`mystia_song_orb`, IN Stage 2).
+fn make_mystia_song_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [2.55, 0.72, 1.95, 0.45], [0.28, 0.10, 0.42, 0.0]);
+    b.push_tri([-3.5, 2.0], [-15.0, 10.5], [-11.5, -1.5], [2.45, 0.88, 1.65, 0.75]);
+    b.push_tri([3.5, 2.0], [15.0, 10.5], [11.5, -1.5], [2.45, 0.88, 1.65, 0.75]);
+    b.push_ring(8.6, 10.8, 24, [1.35, 2.75, 3.05, 0.88]);
+    b.push_disc(0.0, 0.0, 7.2, 18, [3.15, 2.65, 2.95, 1.0], [2.25, 0.62, 1.55, 1.0]);
+    b.build()
+}
+
+/// Keine Kamishirasawa silhouette (`boss_keine`, Touhou 8 IN Stage 3 Boss — Half-Beast of Knowledge
+/// and History): full-moon silver-azure & gold Hakutaku halo, iconic tall navy temple-roof hat
+/// with crimson-gold bow, flowing silver-blue long hair, crisp white blouse with scarlet bow tie,
+/// royal-blue scholar pinafore dress with pleated white apron hem, and ruby-amber scholar eyes!
+fn make_boss_keine_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let dress_navy = [0.24, 0.38, 1.48, 1.0];
+    let dress_deep = [0.14, 0.22, 0.96, 1.0];
+    let blouse_white = [2.98, 2.98, 3.08, 1.0];
+    let ribbon_red = [2.75, 0.32, 0.40, 1.0];
+    let trim_gold = [2.98, 2.45, 0.78, 1.0];
+    let hair_silver = [2.15, 2.48, 2.95, 1.0];
+    let hair_shade = [1.18, 1.52, 2.15, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    // Full-moon Hakutaku celestial aura & twin sacred rings
+    b.push_disc(0.0, 2.0, 48.0, 36, [0.95, 1.68, 2.85, 0.36], [0.12, 0.22, 0.55, 0.0]);
+    b.push_ring(29.2, 31.6, 36, [2.95, 2.42, 0.82, 0.84]);
+    b.push_ring(33.6, 35.0, 36, [0.75, 2.25, 2.95, 0.74]);
+
+    // Flowing long silver-azure hair cascade behind shoulders
+    b.push_quad([-11.5, 18.0], [11.5, 18.0], [15.5, -14.0], [-15.5, -14.0], hair_shade);
+    b.push_quad([-9.5, 18.5], [9.5, 18.5], [12.5, -11.0], [-12.5, -11.0], hair_silver);
+
+    // Royal-blue scholar dress with white pleated hem and gold-red ribbon trim
+    b.push_tri([0.0, 7.0], [-21.5, -19.8], [21.5, -19.8], dress_navy);
+    b.push_tri([0.0, 5.2], [-15.5, -17.2], [15.5, -17.2], dress_deep);
+    b.push_line([-20.2, -19.2], [20.2, -19.2], 2.4, blouse_white);
+    b.push_line([-17.8, -16.6], [17.8, -16.6], 1.6, trim_gold);
+
+    // Crisp white blouse sleeves & navy pinafore bodice with scarlet ribbon bow
+    b.push_quad([-11.8, 11.2], [11.8, 11.2], [10.4, 3.6], [-10.4, 3.6], blouse_white);
+    b.push_quad([-8.2, 12.2], [8.2, 12.2], [7.2, 0.6], [-7.2, 0.6], dress_navy);
+    b.push_tri([-3.8, 12.2], [3.8, 12.2], [0.0, 5.4], blouse_white);
+    b.push_tri([-4.5, 11.4], [0.0, 9.6], [-3.8, 7.6], ribbon_red);
+    b.push_tri([4.5, 11.4], [0.0, 9.6], [3.8, 7.6], ribbon_red);
+    b.push_disc(0.0, 9.6, 1.65, 8, trim_gold, [2.05, 1.48, 0.32, 1.0]);
+
+    // Iconic tall royal-blue temple-roof hat (Eboshi) with crimson-gold ribbon & silver hair
+    b.push_quad([-9.2, 22.8], [9.2, 22.8], [13.2, 31.8], [-13.2, 31.8], dress_navy);
+    b.push_line([-13.5, 31.8], [13.5, 31.8], 2.2, trim_gold);
+    b.push_line([-9.6, 23.0], [9.6, 23.0], 2.2, ribbon_red);
+    b.push_disc(0.0, 17.8, 8.2, 18, hair_silver, hair_shade);
+    b.push_disc(0.0, 16.6, 6.1, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.2, 16.9, 1.55, 10, ribbon_red, [1.45, 0.18, 0.26, 1.0]);
+    b.push_disc(2.2, 16.9, 1.55, 10, ribbon_red, [1.45, 0.18, 0.26, 1.0]);
+    b.build()
+}
+
+/// Orbiting Sacred-History Mirror / Hakutaku Seal Familiar (`keine_history_orb`, IN Stage 3).
+fn make_keine_history_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.5, 24, [0.95, 1.85, 2.95, 0.44], [0.14, 0.26, 0.65, 0.0]);
+    b.push_ring(9.2, 11.8, 8, [2.98, 2.48, 0.82, 0.92]);
+    b.push_disc(0.0, 0.0, 7.6, 18, [2.95, 3.05, 3.20, 1.0], [0.58, 1.55, 2.85, 1.0]);
+    b.push_disc(0.0, 0.0, 3.0, 10, [0.55, 2.75, 1.65, 0.95], [0.18, 1.45, 0.72, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4637,6 +4757,8 @@ pub fn init_assets(
         prismriver_ensemble_orb: meshes.add(make_prismriver_ensemble_orb_mesh()),
         rumia_dusk_orb: meshes.add(make_rumia_dusk_orb_mesh()),
         wriggle_firefly_orb: meshes.add(make_wriggle_firefly_orb_mesh()),
+        mystia_song_orb: meshes.add(make_mystia_song_orb_mesh()),
+        keine_history_orb: meshes.add(make_keine_history_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4700,6 +4822,8 @@ pub fn init_assets(
         boss_prismriver: meshes.add(make_boss_prismriver_mesh()),
         boss_rumia: meshes.add(make_boss_rumia_mesh()),
         boss_wriggle: meshes.add(make_boss_wriggle_mesh()),
+        boss_mystia: meshes.add(make_boss_mystia_mesh()),
+        boss_keine: meshes.add(make_boss_keine_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
