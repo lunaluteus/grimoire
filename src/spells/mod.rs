@@ -55,6 +55,7 @@ pub mod s54_crystallized_silver;
 pub mod s55_phoenix_spread_wings;
 pub mod s56_phantom_ensemble;
 pub mod s57_moonlight_demarcation;
+pub mod s58_firefly_phenomenon;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -69,6 +70,12 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        58 => SpellMeta {
+            base_hp: 11200.0,
+            time_limit: 96.0,
+            base_bonus: 15_400_000,
+            is_survival: false,
+        },
         57 => SpellMeta {
             base_hp: 11000.0,
             time_limit: 96.0,
@@ -426,6 +433,7 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        58 => s58_firefly_phenomenon::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         57 => s57_moonlight_demarcation::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         56 => s56_phantom_ensemble::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         55 => s55_phoenix_spread_wings::step(commands, state, assets, player_pos, boss_pos, e_bullets),

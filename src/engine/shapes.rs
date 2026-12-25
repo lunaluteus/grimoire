@@ -109,6 +109,7 @@ pub struct DanmakuAssets {
     pub chen_oni_orb: Handle<Mesh>,
     pub prismriver_ensemble_orb: Handle<Mesh>,
     pub rumia_dusk_orb: Handle<Mesh>,
+    pub wriggle_firefly_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -172,6 +173,7 @@ pub struct DanmakuAssets {
     pub boss_chen: Handle<Mesh>,
     pub boss_prismriver: Handle<Mesh>,
     pub boss_rumia: Handle<Mesh>,
+    pub boss_wriggle: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3977,6 +3979,68 @@ fn make_rumia_dusk_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Wriggle Nightbug silhouette (`boss_wriggle`, Touhou 8 IN Stage 1 Boss — A Bug of Light Wriggling
+/// in the Dark): luminous emerald-gold firefly aura, translucent insect wings, nocturnal indigo
+/// cloak lined in bioluminescent emerald, crisp white blouse & dark shorts, short jade-green hair
+/// with twin curved firefly antennae, and vivid emerald eyes!
+fn make_boss_wriggle_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let cape_dark = [0.16, 0.22, 0.36, 1.0];
+    let cape_emerald = [0.32, 1.85, 1.15, 0.95];
+    let blouse_white = [2.95, 2.98, 2.90, 1.0];
+    let shorts_dark = [0.14, 0.16, 0.24, 1.0];
+    let hair_jade = [0.58, 2.48, 1.38, 1.0];
+    let hair_shade = [0.24, 1.48, 0.76, 1.0];
+    let firefly_gold = [3.05, 2.85, 0.85, 0.95];
+    let wing_translucent = [1.85, 2.95, 2.05, 0.58];
+    let skin = [2.90, 2.70, 2.48, 1.0];
+
+    // Bioluminescent nocturnal firefly aura & glowing harvest ring
+    b.push_disc(0.0, 2.0, 48.0, 36, [1.25, 2.55, 0.65, 0.38], [0.10, 0.35, 0.15, 0.0]);
+    b.push_ring(29.0, 31.4, 36, [1.45, 2.85, 0.95, 0.82]);
+    b.push_ring(33.4, 34.8, 36, [2.95, 2.75, 0.78, 0.72]);
+
+    // Translucent fluttering firefly insect wings behind shoulders
+    b.push_tri([-4.0, 8.5], [-31.0, 20.0], [-25.5, 4.0], wing_translucent);
+    b.push_tri([4.0, 8.5], [31.0, 20.0], [25.5, 4.0], wing_translucent);
+    b.push_tri([-3.5, 4.0], [-24.0, 2.5], [-19.0, -9.5], [1.45, 2.65, 1.65, 0.46]);
+    b.push_tri([3.5, 4.0], [24.0, 2.5], [19.0, -9.5], [1.45, 2.65, 1.65, 0.46]);
+
+    // Nocturnal indigo cape with glowing emerald inner lining
+    b.push_tri([0.0, 12.0], [-20.5, -18.5], [20.5, -18.5], cape_dark);
+    b.push_tri([0.0, 9.8], [-15.8, -16.8], [15.8, -16.8], cape_emerald);
+    b.push_line([-19.2, -18.2], [19.2, -18.2], 1.8, firefly_gold);
+
+    // Dark shorts & crisp white blouse with emerald ribbon collar
+    b.push_quad([-8.2, 0.5], [8.2, 0.5], [9.6, -12.8], [-9.6, -12.8], shorts_dark);
+    b.push_quad([-8.0, 12.2], [8.0, 12.2], [7.2, 0.2], [-7.2, 0.2], blouse_white);
+    b.push_tri([-4.2, 11.8], [0.0, 8.6], [4.2, 11.8], cape_emerald);
+    b.push_disc(0.0, 9.4, 1.65, 8, firefly_gold, [2.20, 1.80, 0.35, 1.0]);
+
+    // Short emerald-jade bob hair, twin curved golden-green antennae, & bright jade eyes
+    b.push_disc(0.0, 18.4, 8.8, 18, hair_jade, hair_shade);
+    b.push_line([-4.0, 25.0], [-10.5, 32.5], 1.8, firefly_gold);
+    b.push_line([4.0, 25.0], [10.5, 32.5], 1.8, firefly_gold);
+    b.push_disc(-10.8, 32.8, 2.2, 10, firefly_gold, [1.55, 2.85, 0.65, 1.0]);
+    b.push_disc(10.8, 32.8, 2.2, 10, firefly_gold, [1.55, 2.85, 0.65, 1.0]);
+    b.push_disc(0.0, 17.0, 6.1, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.2, 17.3, 1.55, 10, hair_jade, [0.18, 1.15, 0.45, 1.0]);
+    b.push_disc(2.2, 17.3, 1.55, 10, hair_jade, [0.18, 1.15, 0.45, 1.0]);
+    b.build()
+}
+
+/// Orbiting Bioluminescent Firefly-Lantern Familiar (`wriggle_firefly_orb`, IN Stage 1).
+fn make_wriggle_firefly_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [1.65, 2.95, 0.72, 0.45], [0.15, 0.55, 0.20, 0.0]);
+    // Tiny twin translucent firefly wings
+    b.push_tri([-3.0, 2.5], [-14.5, 10.0], [-11.5, 0.5], [1.85, 2.95, 2.05, 0.68]);
+    b.push_tri([3.0, 2.5], [14.5, 10.0], [11.5, 0.5], [1.85, 2.95, 2.05, 0.68]);
+    b.push_ring(8.5, 10.6, 24, [1.35, 2.95, 0.95, 0.88]);
+    b.push_disc(0.0, 0.0, 7.2, 18, [3.20, 3.05, 1.25, 1.0], [1.25, 2.55, 0.45, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4572,6 +4636,7 @@ pub fn init_assets(
         chen_oni_orb: meshes.add(make_chen_oni_orb_mesh()),
         prismriver_ensemble_orb: meshes.add(make_prismriver_ensemble_orb_mesh()),
         rumia_dusk_orb: meshes.add(make_rumia_dusk_orb_mesh()),
+        wriggle_firefly_orb: meshes.add(make_wriggle_firefly_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4634,6 +4699,7 @@ pub fn init_assets(
         boss_chen: meshes.add(make_boss_chen_mesh()),
         boss_prismriver: meshes.add(make_boss_prismriver_mesh()),
         boss_rumia: meshes.add(make_boss_rumia_mesh()),
+        boss_wriggle: meshes.add(make_boss_wriggle_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
