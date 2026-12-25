@@ -106,6 +106,7 @@ pub struct DanmakuAssets {
     pub seiga_tao_orb: Handle<Mesh>,
     pub momoyo_centipede_orb: Handle<Mesh>,
     pub letty_crystal_orb: Handle<Mesh>,
+    pub chen_oni_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -166,6 +167,7 @@ pub struct DanmakuAssets {
     pub boss_seiga: Handle<Mesh>,
     pub boss_momoyo: Handle<Mesh>,
     pub boss_letty: Handle<Mesh>,
+    pub boss_chen: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -3769,6 +3771,81 @@ fn make_letty_crystal_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Chen silhouette (`boss_chen`, Touhou 7 PCB Stage 2 Boss & Extra Midboss — Bakeneko of Mayohiga):
+/// short chestnut-brown bob hair with perky triangular nekomata cat ears, tiny golden bell earring,
+/// crisp white mob-cap with crimson ribbon bow, white puffed blouse, crimson sleeveless sundress
+/// with golden trim, and twin curling black-tipped cat tails!
+fn make_boss_chen_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_brown = [1.32, 0.72, 0.34, 1.0];
+    let hair_dark = [0.68, 0.32, 0.14, 1.0];
+    let ear_pink = [2.75, 1.48, 1.56, 1.0];
+    let dress_red = [2.42, 0.24, 0.24, 1.0];
+    let dress_deep = [1.45, 0.12, 0.16, 1.0];
+    let blouse_white = [2.95, 2.95, 3.02, 1.0];
+    let bell_gold = [3.18, 2.48, 0.42, 1.0];
+    let oni_blue = [0.42, 1.38, 3.05, 0.82];
+    let skin = [2.88, 2.64, 2.40, 1.0];
+    let eye_amber = [1.62, 0.86, 0.24, 1.0];
+
+    // Energetic vermilion-gold shikigami aura with twin Red/Blue Oni accent ring
+    b.push_disc(0.0, 2.0, 45.0, 36, [2.65, 0.78, 0.32, 0.36], [1.95, 0.28, 0.18, 0.0]);
+    b.push_ring(29.0, 31.4, 36, [2.85, 1.85, 0.48, 0.78]);
+    b.push_ring(33.0, 34.4, 36, oni_blue);
+
+    // Twin curling chestnut-brown nekomata tails with dark tips behind Chen
+    b.push_line([-8.0, -10.0], [-21.0, -4.0], 3.2, hair_brown);
+    b.push_line([-21.0, -4.0], [-25.5, 7.5], 2.8, hair_dark);
+    b.push_line([8.0, -10.0], [21.0, -4.0], 3.2, hair_brown);
+    b.push_line([21.0, -4.0], [25.5, 7.5], 2.8, hair_dark);
+
+    // Crimson sleeveless sundress skirt with golden lower trim & white petticoat hem
+    b.push_tri([0.0, 5.0], [-19.5, -19.5], [19.5, -19.5], dress_deep);
+    b.push_tri([0.0, 4.0], [-17.2, -18.2], [17.2, -18.2], dress_red);
+    b.push_line([-17.8, -18.6], [17.8, -18.6], 2.2, blouse_white);
+    b.push_line([-15.8, -15.5], [15.8, -15.5], 1.6, bell_gold);
+
+    // Crisp white short puffed sleeves & crimson bodice with golden neck trim
+    b.push_disc(-11.4, 8.6, 4.6, 14, blouse_white, [2.38, 2.38, 2.52, 1.0]);
+    b.push_disc(11.4, 8.6, 4.6, 14, blouse_white, [2.38, 2.38, 2.52, 1.0]);
+    b.push_quad([-8.8, 12.2], [8.8, 12.2], [7.8, 0.8], [-7.8, 0.8], dress_red);
+    b.push_line([-6.8, 11.4], [6.8, 11.4], 1.8, bell_gold);
+    b.push_disc(0.0, 10.6, 2.2, 10, [0.35, 1.88, 0.72, 1.0], [0.18, 1.25, 0.45, 1.0]);
+
+    // White mob-cap with bright crimson ribbon, perky triangular cat ears, golden bell earring
+    b.push_disc(0.0, 23.4, 9.0, 18, blouse_white, [2.42, 2.40, 2.52, 1.0]);
+    b.push_line([-8.2, 21.6], [8.2, 21.6], 2.2, dress_red);
+    b.push_tri([-5.0, 22.0], [-11.0, 25.5], [-10.0, 19.2], dress_red);
+
+    // Perky triangular nekomata ears poking cleanly out beside the mob-cap
+    b.push_tri([-10.2, 21.0], [-4.2, 23.5], [-9.2, 30.8], hair_brown);
+    b.push_tri([-9.2, 22.2], [-5.8, 23.8], [-8.8, 28.4], ear_pink);
+    b.push_tri([10.2, 21.0], [4.2, 23.5], [9.2, 30.8], hair_brown);
+    b.push_tri([9.2, 22.2], [5.8, 23.8], [8.8, 28.4], ear_pink);
+
+    // Tiny golden bell earring dangling from Chen's left ear
+    b.push_disc(-10.2, 20.0, 1.9, 10, bell_gold, [2.45, 1.65, 0.22, 1.0]);
+
+    // Chestnut-brown bob hair, cheerful face, warm amber-hazel eyes
+    b.push_disc(0.0, 17.8, 8.2, 18, hair_brown, hair_dark);
+    b.push_disc(0.0, 17.0, 6.1, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.2, 17.3, 1.55, 10, eye_amber, [0.58, 0.24, 0.08, 1.0]);
+    b.push_disc(2.2, 17.3, 1.55, 10, eye_amber, [0.58, 0.24, 0.08, 1.0]);
+    b.push_disc(0.0, 14.2, 1.15, 8, [2.75, 0.48, 0.56, 1.0], [2.35, 0.36, 0.44, 1.0]);
+    b.build()
+}
+
+/// Orbiting dual-tone Crimson/Azure Oni Spirit-Bell Familiar (`chen_oni_orb`, PCB Stage 2).
+fn make_chen_oni_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 18.5, 24, [2.65, 0.65, 0.42, 0.42], [0.45, 1.15, 2.95, 0.0]);
+    b.push_ring(8.8, 11.4, 24, [3.15, 2.45, 0.55, 0.94]);
+    b.push_tri([0.0, 9.2], [-7.6, -4.6], [7.6, -4.6], [2.75, 0.32, 0.32, 0.88]);
+    b.push_tri([0.0, -9.2], [-7.6, 4.6], [7.6, 4.6], [0.38, 1.32, 3.05, 0.88]);
+    b.push_disc(0.0, 0.0, 3.8, 14, [3.22, 2.92, 1.65, 1.0], [2.95, 2.15, 0.42, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4361,6 +4438,7 @@ pub fn init_assets(
         seiga_tao_orb: meshes.add(make_seiga_tao_orb_mesh()),
         momoyo_centipede_orb: meshes.add(make_momoyo_centipede_orb_mesh()),
         letty_crystal_orb: meshes.add(make_letty_crystal_orb_mesh()),
+        chen_oni_orb: meshes.add(make_chen_oni_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4420,6 +4498,7 @@ pub fn init_assets(
         boss_seiga: meshes.add(make_boss_seiga_mesh()),
         boss_momoyo: meshes.add(make_boss_momoyo_mesh()),
         boss_letty: meshes.add(make_boss_letty_mesh()),
+        boss_chen: meshes.add(make_boss_chen_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
