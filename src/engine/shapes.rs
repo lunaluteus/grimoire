@@ -113,6 +113,7 @@ pub struct DanmakuAssets {
     pub mystia_song_orb: Handle<Mesh>,
     pub keine_history_orb: Handle<Mesh>,
     pub aki_maple_orb: Handle<Mesh>,
+    pub hina_misfortune_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -180,6 +181,7 @@ pub struct DanmakuAssets {
     pub boss_mystia: Handle<Mesh>,
     pub boss_keine: Handle<Mesh>,
     pub boss_aki: Handle<Mesh>,
+    pub boss_hina: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -4234,6 +4236,65 @@ fn make_aki_maple_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Hina Kagiyama silhouette (`boss_hina`, Touhou 10 MoF Stage 2 Boss — Goddess of Misfortune):
+/// crimson-violet misfortune vortex aura, flowing emerald-jade wavy hair with iconic wide scarlet
+/// ribbon bow, frilled teal-jade gothic dress with scarlet ribbon lacing & crimson pleated hem!
+fn make_boss_hina_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let dress_teal = [0.22, 1.42, 1.28, 1.0];
+    let dress_deep = [0.12, 0.88, 0.82, 1.0];
+    let ribbon_red = [2.85, 0.24, 0.34, 1.0];
+    let lace_white = [2.95, 2.92, 2.98, 1.0];
+    let hair_jade = [0.32, 1.98, 1.52, 1.0];
+    let hair_shade = [0.16, 1.18, 0.92, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    // Crimson-violet misfortune absorption halo & spinning dual rings
+    b.push_disc(0.0, 2.0, 48.0, 36, [1.85, 0.35, 2.35, 0.36], [0.55, 0.08, 0.45, 0.0]);
+    b.push_ring(29.0, 31.4, 36, [2.85, 0.28, 0.42, 0.82]);
+    b.push_ring(33.4, 34.8, 36, [0.36, 2.28, 1.82, 0.72]);
+
+    // Flowing emerald-jade wavy hair cascade behind shoulders
+    b.push_quad([-11.5, 18.0], [11.5, 18.0], [15.0, -10.5], [-15.0, -10.5], hair_shade);
+    b.push_quad([-9.2, 18.2], [9.2, 18.2], [11.8, -8.0], [-11.8, -8.0], hair_jade);
+
+    // Wide frilled teal-jade gothic skirt with crimson-white layered hem
+    b.push_tri([0.0, 7.2], [-22.5, -19.8], [22.5, -19.8], dress_teal);
+    b.push_tri([0.0, 5.2], [-16.2, -17.4], [16.2, -17.4], dress_deep);
+    b.push_line([-21.2, -19.4], [21.2, -19.4], 2.6, ribbon_red);
+    b.push_line([-18.4, -16.8], [18.4, -16.8], 1.8, lace_white);
+
+    // Frilled sleeves, laced gothic bodice & scarlet waist ribbon
+    b.push_quad([-12.2, 11.2], [12.2, 11.2], [10.6, 3.6], [-10.6, 3.6], lace_white);
+    b.push_quad([-8.0, 12.0], [8.0, 12.0], [7.0, 0.8], [-7.0, 0.8], dress_teal);
+    b.push_line([-4.2, 10.6], [4.2, 6.4], 1.5, ribbon_red);
+    b.push_line([4.2, 10.6], [-4.2, 6.4], 1.5, ribbon_red);
+    b.push_tri([-4.8, 2.6], [0.0, 1.2], [-4.0, -0.8], ribbon_red);
+    b.push_tri([4.8, 2.6], [0.0, 1.2], [4.0, -0.8], ribbon_red);
+
+    // Iconic wide scarlet ribbon headband crowning emerald-jade hair
+    b.push_tri([-12.8, 24.8], [-1.5, 22.8], [-10.2, 19.6], ribbon_red);
+    b.push_tri([12.8, 24.8], [1.5, 22.8], [10.2, 19.6], ribbon_red);
+    b.push_disc(0.0, 22.8, 2.2, 10, ribbon_red, [1.55, 0.14, 0.22, 1.0]);
+
+    // Face & deep ruby-crimson eyes
+    b.push_disc(0.0, 17.8, 8.0, 18, hair_jade, hair_shade);
+    b.push_disc(0.0, 16.6, 6.0, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.9, 1.5, 10, ribbon_red, [1.35, 0.14, 0.22, 1.0]);
+    b.push_disc(2.1, 16.9, 1.5, 10, ribbon_red, [1.35, 0.14, 0.22, 1.0]);
+    b.build()
+}
+
+/// Orbiting Spinning Misfortune-Wheel Familiar (`hina_misfortune_orb`, MoF Stage 2 — Hina Kagiyama).
+fn make_hina_misfortune_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.5, 24, [1.95, 0.36, 2.65, 0.44], [0.55, 0.08, 0.72, 0.0]);
+    b.push_ring(9.0, 11.6, 6, [2.85, 0.30, 0.44, 0.92]);
+    b.push_disc(0.0, 0.0, 7.2, 18, [0.35, 2.45, 1.98, 1.0], [0.16, 1.25, 1.05, 1.0]);
+    b.push_disc(0.0, 0.0, 3.0, 10, [3.05, 2.85, 3.15, 1.0], [2.25, 0.38, 2.75, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4833,6 +4894,7 @@ pub fn init_assets(
         mystia_song_orb: meshes.add(make_mystia_song_orb_mesh()),
         keine_history_orb: meshes.add(make_keine_history_orb_mesh()),
         aki_maple_orb: meshes.add(make_aki_maple_orb_mesh()),
+        hina_misfortune_orb: meshes.add(make_hina_misfortune_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4899,6 +4961,7 @@ pub fn init_assets(
         boss_mystia: meshes.add(make_boss_mystia_mesh()),
         boss_keine: meshes.add(make_boss_keine_mesh()),
         boss_aki: meshes.add(make_boss_aki_mesh()),
+        boss_hina: meshes.add(make_boss_hina_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

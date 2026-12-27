@@ -10,10 +10,6 @@
 //!   Plenty Sign "Owotoshi Harvester" (豊符「オヲトシハーベスター」 — Minoriko Aki)
 //!   Bumper Crop "Promise of the Wheat God" (豊年「穀物神の約束」 — Minoriko Aki)
 //!
-//! Milestone Note:
-//!   #61 completes 100% of Touhou 10: Mountain of Faith (Shizuha & Minoriko, Hina, Nitori, Aya,
-//!   Sanae, Kanako, Suwako)!
-//!
 //! Faithful Visuals & Patterns:
 //!   - Minoriko Aki silhouette (`boss_aki`: warm autumn-gold halo, crimson-amber mobcap adorned
 //!     with ruby grapes and maple leaves, golden-blonde bob hair, burgundy-crimson harvest dress
