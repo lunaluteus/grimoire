@@ -60,6 +60,8 @@ pub mod s59_night_sparrow_chorus;
 pub mod s60_plain_asia;
 pub mod s61_autumn_harvest;
 pub mod s62_dark_side_of_fate;
+pub mod s63_capture_web;
+pub mod s64_green_eyed_jealousy;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -74,6 +76,18 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        64 => SpellMeta {
+            base_hp: 12200.0,
+            time_limit: 100.0,
+            base_bonus: 17_200_000,
+            is_survival: false,
+        },
+        63 => SpellMeta {
+            base_hp: 11600.0,
+            time_limit: 98.0,
+            base_bonus: 16_000_000,
+            is_survival: false,
+        },
         62 => SpellMeta {
             base_hp: 12000.0,
             time_limit: 100.0,
@@ -461,6 +475,8 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        64 => s64_green_eyed_jealousy::step(commands, state, assets, player_pos, boss_pos, e_bullets),
+        63 => s63_capture_web::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         62 => s62_dark_side_of_fate::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         61 => s61_autumn_harvest::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         60 => s60_plain_asia::step(commands, state, assets, player_pos, boss_pos, e_bullets),

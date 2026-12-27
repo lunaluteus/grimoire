@@ -114,6 +114,8 @@ pub struct DanmakuAssets {
     pub keine_history_orb: Handle<Mesh>,
     pub aki_maple_orb: Handle<Mesh>,
     pub hina_misfortune_orb: Handle<Mesh>,
+    pub yamame_web_orb: Handle<Mesh>,
+    pub parsee_jealousy_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -182,6 +184,8 @@ pub struct DanmakuAssets {
     pub boss_keine: Handle<Mesh>,
     pub boss_aki: Handle<Mesh>,
     pub boss_hina: Handle<Mesh>,
+    pub boss_yamame: Handle<Mesh>,
+    pub boss_parsee: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -4295,6 +4299,127 @@ fn make_hina_misfortune_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Yamame Kurodani silhouette (`boss_yamame`, Touhou 11 SA Stage 1 Boss — Tsuchigumo):
+/// warm amber-ochre subterranean web halo, braided honey-blonde hair with crimson-gold bow,
+/// black-and-ochre horizontal spider-silk dress with golden web trim & amber eyes!
+fn make_boss_yamame_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let dress_dark = [0.16, 0.11, 0.14, 1.0];
+    let stripe_ochre = [2.65, 1.68, 0.36, 1.0];
+    let trim_gold = [2.98, 2.32, 0.68, 1.0];
+    let ribbon_red = [2.72, 0.34, 0.28, 1.0];
+    let hair_honey = [2.88, 2.08, 0.72, 1.0];
+    let hair_shade = [1.95, 1.24, 0.34, 1.0];
+    let skin = [2.92, 2.70, 2.48, 1.0];
+
+    // Subterranean amber-ochre spider-web halo & octagonal web ring
+    b.push_disc(0.0, 2.0, 47.0, 36, [2.55, 1.52, 0.38, 0.34], [0.65, 0.28, 0.06, 0.0]);
+    b.push_ring(28.8, 31.2, 8, [2.92, 2.18, 0.56, 0.82]);
+    b.push_ring(33.2, 34.4, 8, [2.65, 1.42, 0.34, 0.68]);
+
+    // Honey-blonde hair with twin side-braids
+    b.push_disc(0.0, 15.6, 10.0, 18, hair_shade, hair_shade);
+    b.push_quad([-10.4, 16.5], [-6.8, 16.5], [-8.4, 2.5], [-11.8, 2.5], hair_honey);
+    b.push_quad([6.8, 16.5], [10.4, 16.5], [11.8, 2.5], [8.4, 2.5], hair_honey);
+
+    // Black-and-ochre striped spider-silk skirt
+    b.push_tri([0.0, 7.2], [-21.5, -19.5], [21.5, -19.5], dress_dark);
+    b.push_line([-11.5, -5.0], [11.5, -5.0], 2.4, stripe_ochre);
+    b.push_line([-15.8, -11.5], [15.8, -11.5], 2.4, stripe_ochre);
+    b.push_line([-20.0, -18.2], [20.0, -18.2], 2.6, trim_gold);
+
+    // Ochre puff sleeves, dark spider-laced bodice & crimson bow
+    b.push_quad([-12.0, 11.2], [12.0, 11.2], [10.2, 3.6], [-10.2, 3.6], stripe_ochre);
+    b.push_quad([-7.8, 12.0], [7.8, 12.0], [6.8, 0.8], [-6.8, 0.8], dress_dark);
+    b.push_tri([-4.6, 10.6], [0.0, 9.0], [-3.8, 7.2], ribbon_red);
+    b.push_tri([4.6, 10.6], [0.0, 9.0], [3.8, 7.2], ribbon_red);
+    b.push_disc(0.0, 9.0, 1.5, 8, trim_gold, ribbon_red);
+
+    // Head, ribbon bow & bright amber eyes
+    b.push_tri([-8.2, 24.4], [-1.2, 22.8], [-6.8, 20.0], ribbon_red);
+    b.push_tri([8.2, 24.4], [1.2, 22.8], [6.8, 20.0], ribbon_red);
+    b.push_disc(0.0, 17.8, 8.0, 18, hair_honey, hair_shade);
+    b.push_disc(0.0, 16.6, 6.0, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.9, 1.5, 10, stripe_ochre, [1.45, 0.65, 0.14, 1.0]);
+    b.push_disc(2.1, 16.9, 1.5, 10, stripe_ochre, [1.45, 0.65, 0.14, 1.0]);
+    b.build()
+}
+
+/// Orbiting Golden Spider-Web Familiar (`yamame_web_orb`, SA Stage 1 — Yamame Kurodani).
+fn make_yamame_web_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [2.85, 1.85, 0.42, 0.42], [0.75, 0.32, 0.06, 0.0]);
+    b.push_ring(9.0, 11.4, 8, [2.98, 2.48, 0.85, 0.92]);
+    for k in 0..4_usize {
+        let a = (k as f32 / 4.0) * std::f32::consts::PI;
+        b.push_line(
+            [-a.cos() * 9.8, -a.sin() * 9.8],
+            [a.cos() * 9.8, a.sin() * 9.8],
+            1.2,
+            [2.98, 2.85, 2.25, 0.88],
+        );
+    }
+    b.push_disc(0.0, 0.0, 3.4, 10, [2.15, 0.42, 2.85, 1.0], [1.15, 0.14, 1.75, 1.0]);
+    b.build()
+}
+
+/// Parsee Mizuhashi silhouette (`boss_parsee`, Touhou 11 SA Stage 2 Boss — Bridge Princess):
+/// emerald-green jealousy aura, pointed elf ears, golden-blonde short hair, olive-emerald &
+/// coral-crimson layered hashihime dress with white lace ribbons & floating crimson shawl!
+fn make_boss_parsee_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let dress_olive = [0.34, 1.52, 0.56, 1.0];
+    let dress_deep = [0.18, 0.92, 0.34, 1.0];
+    let shawl_coral = [2.85, 0.46, 0.52, 1.0];
+    let lace_white = [2.98, 2.98, 3.04, 1.0];
+    let hair_gold = [2.98, 2.42, 0.82, 1.0];
+    let hair_shade = [2.18, 1.62, 0.38, 1.0];
+    let eye_emerald = [0.24, 2.95, 0.72, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    // Eerie emerald-green jealousy halo & twilight bridge rings
+    b.push_disc(0.0, 2.0, 48.0, 36, [0.32, 2.55, 0.85, 0.36], [0.06, 0.62, 0.24, 0.0]);
+    b.push_ring(29.0, 31.4, 36, [0.34, 2.88, 0.82, 0.84]);
+    b.push_ring(33.4, 34.8, 36, [2.82, 0.44, 0.54, 0.72]);
+
+    // Floating crimson-coral bridge shawl arcing behind shoulders
+    b.push_line([-25.0, 6.0], [-11.0, 11.5], 3.2, shawl_coral);
+    b.push_line([25.0, 6.0], [11.0, 11.5], 3.2, shawl_coral);
+    b.push_line([-25.0, 6.0], [-28.5, -8.0], 2.6, shawl_coral);
+    b.push_line([25.0, 6.0], [28.5, -8.0], 2.6, shawl_coral);
+
+    // Layered olive-emerald hashihime skirt with white lace & coral trim
+    b.push_tri([0.0, 7.4], [-21.5, -19.8], [21.5, -19.8], dress_olive);
+    b.push_tri([0.0, 5.2], [-15.4, -17.2], [15.4, -17.2], dress_deep);
+    b.push_line([-20.2, -19.2], [20.2, -19.2], 2.4, lace_white);
+    b.push_line([-17.4, -16.6], [17.4, -16.6], 1.8, shawl_coral);
+
+    // White puff blouse, olive bodice & emerald-coral waist bow
+    b.push_quad([-11.6, 11.2], [11.6, 11.2], [10.0, 3.6], [-10.0, 3.6], lace_white);
+    b.push_quad([-7.8, 12.0], [7.8, 12.0], [6.8, 0.8], [-6.8, 0.8], dress_olive);
+    b.push_tri([-4.5, 10.6], [0.0, 9.0], [-3.8, 7.2], shawl_coral);
+    b.push_tri([4.5, 10.6], [0.0, 9.0], [3.8, 7.2], shawl_coral);
+
+    // Pointed elf ears, golden-blonde short hair & glowing green eyes!
+    b.push_tri([-6.0, 17.0], [-11.4, 18.6], [-6.2, 15.0], skin);
+    b.push_tri([6.0, 17.0], [11.4, 18.6], [6.2, 15.0], skin);
+    b.push_disc(0.0, 17.8, 8.0, 18, hair_gold, hair_shade);
+    b.push_disc(0.0, 16.6, 6.0, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.9, 1.65, 10, eye_emerald, [0.12, 1.55, 0.36, 1.0]);
+    b.push_disc(2.1, 16.9, 1.65, 10, eye_emerald, [0.12, 1.55, 0.36, 1.0]);
+    b.build()
+}
+
+/// Orbiting Green-Eyed Jealousy Flame Familiar (`parsee_jealousy_orb`, SA Stage 2 — Parsee Mizuhashi).
+fn make_parsee_jealousy_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.5, 24, [0.28, 2.85, 0.82, 0.48], [0.06, 0.72, 0.22, 0.0]);
+    b.push_ring(9.0, 11.4, 24, [2.85, 0.44, 0.56, 0.88]);
+    b.push_disc(0.0, 0.0, 7.4, 18, [0.42, 3.05, 1.05, 1.0], [0.14, 1.65, 0.42, 1.0]);
+    b.push_disc(0.0, 0.0, 2.8, 10, [3.05, 3.15, 2.95, 1.0], [0.35, 2.95, 0.85, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4895,6 +5020,8 @@ pub fn init_assets(
         keine_history_orb: meshes.add(make_keine_history_orb_mesh()),
         aki_maple_orb: meshes.add(make_aki_maple_orb_mesh()),
         hina_misfortune_orb: meshes.add(make_hina_misfortune_orb_mesh()),
+        yamame_web_orb: meshes.add(make_yamame_web_orb_mesh()),
+        parsee_jealousy_orb: meshes.add(make_parsee_jealousy_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4962,6 +5089,8 @@ pub fn init_assets(
         boss_keine: meshes.add(make_boss_keine_mesh()),
         boss_aki: meshes.add(make_boss_aki_mesh()),
         boss_hina: meshes.add(make_boss_hina_mesh()),
+        boss_yamame: meshes.add(make_boss_yamame_mesh()),
+        boss_parsee: meshes.add(make_boss_parsee_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
