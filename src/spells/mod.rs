@@ -62,6 +62,9 @@ pub mod s61_autumn_harvest;
 pub mod s62_dark_side_of_fate;
 pub mod s63_capture_web;
 pub mod s64_green_eyed_jealousy;
+pub mod s65_little_dowser;
+pub mod s66_forgotten_umbrella;
+pub mod s67_sky_splitting_fist;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -76,6 +79,24 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        67 => SpellMeta {
+            base_hp: 12600.0,
+            time_limit: 102.0,
+            base_bonus: 17_800_000,
+            is_survival: false,
+        },
+        66 => SpellMeta {
+            base_hp: 12000.0,
+            time_limit: 98.0,
+            base_bonus: 16_600_000,
+            is_survival: false,
+        },
+        65 => SpellMeta {
+            base_hp: 11600.0,
+            time_limit: 98.0,
+            base_bonus: 16_000_000,
+            is_survival: false,
+        },
         64 => SpellMeta {
             base_hp: 12200.0,
             time_limit: 100.0,
@@ -475,6 +496,9 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        67 => s67_sky_splitting_fist::step(commands, state, assets, player_pos, boss_pos, e_bullets),
+        66 => s66_forgotten_umbrella::step(commands, state, assets, player_pos, boss_pos, e_bullets),
+        65 => s65_little_dowser::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         64 => s64_green_eyed_jealousy::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         63 => s63_capture_web::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         62 => s62_dark_side_of_fate::step(commands, state, assets, player_pos, boss_pos, e_bullets),

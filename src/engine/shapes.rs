@@ -116,6 +116,9 @@ pub struct DanmakuAssets {
     pub hina_misfortune_orb: Handle<Mesh>,
     pub yamame_web_orb: Handle<Mesh>,
     pub parsee_jealousy_orb: Handle<Mesh>,
+    pub nazrin_pendulum_orb: Handle<Mesh>,
+    pub kogasa_umbrella_orb: Handle<Mesh>,
+    pub ichirin_cloud_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -186,6 +189,9 @@ pub struct DanmakuAssets {
     pub boss_hina: Handle<Mesh>,
     pub boss_yamame: Handle<Mesh>,
     pub boss_parsee: Handle<Mesh>,
+    pub boss_nazrin: Handle<Mesh>,
+    pub boss_kogasa: Handle<Mesh>,
+    pub boss_ichirin: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -4420,6 +4426,155 @@ fn make_parsee_jealousy_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Nazrin silhouette (`boss_nazrin`, Touhou 12 UFO Stage 1 Boss — Little Dowser General):
+/// warm treasure-gold halo, silver mouse ears & bob hair, twin golden L-shaped dowsing rods,
+/// charcoal-slate vest over white blouse and navy pleated skirt!
+fn make_boss_nazrin_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let skirt_navy = [0.24, 0.34, 0.92, 1.0];
+    let vest_slate = [0.36, 0.40, 0.52, 1.0];
+    let blouse_white = [2.96, 2.96, 3.04, 1.0];
+    let rod_gold = [2.98, 2.42, 0.62, 1.0];
+    let hair_silver = [1.85, 1.98, 2.25, 1.0];
+    let hair_shade = [1.05, 1.15, 1.42, 1.0];
+    let ear_pink = [2.65, 1.45, 1.65, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    b.push_disc(0.0, 2.0, 46.0, 36, [2.85, 2.15, 0.52, 0.34], [0.65, 0.42, 0.08, 0.0]);
+    b.push_ring(28.6, 31.0, 36, [2.98, 2.38, 0.62, 0.82]);
+    b.push_ring(33.0, 34.4, 36, [0.42, 2.35, 2.85, 0.70]);
+
+    // Twin golden dowsing rods held left and right
+    b.push_line([-12.5, 4.5], [-24.0, 4.5], 2.0, rod_gold);
+    b.push_line([-24.0, 4.5], [-24.0, 16.5], 1.8, rod_gold);
+    b.push_line([12.5, 4.5], [24.0, 4.5], 2.0, rod_gold);
+    b.push_line([24.0, 4.5], [24.0, 16.5], 1.8, rod_gold);
+
+    // Navy pleated skirt & charcoal dowser vest over crisp blouse
+    b.push_tri([0.0, 7.2], [-20.5, -19.2], [20.5, -19.2], skirt_navy);
+    b.push_line([-19.2, -18.8], [19.2, -18.8], 2.0, rod_gold);
+    b.push_quad([-11.4, 11.2], [11.4, 11.2], [9.8, 3.8], [-9.8, 3.8], blouse_white);
+    b.push_quad([-7.8, 12.0], [7.8, 12.0], [6.8, 0.8], [-6.8, 0.8], vest_slate);
+    b.push_disc(0.0, 7.6, 1.4, 8, rod_gold, vest_slate);
+    b.push_disc(0.0, 4.2, 1.4, 8, rod_gold, vest_slate);
+
+    // Iconic round silver mouse ears, bob hair & ruby-amber eyes
+    b.push_disc(-6.8, 23.6, 4.2, 14, hair_silver, hair_shade);
+    b.push_disc(-6.8, 23.6, 2.2, 10, ear_pink, hair_shade);
+    b.push_disc(6.8, 23.6, 4.2, 14, hair_silver, hair_shade);
+    b.push_disc(6.8, 23.6, 2.2, 10, ear_pink, hair_shade);
+    b.push_disc(0.0, 17.6, 7.8, 18, hair_silver, hair_shade);
+    b.push_disc(0.0, 16.5, 6.0, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.8, 1.5, 10, [2.45, 0.42, 0.48, 1.0], [1.25, 0.16, 0.22, 1.0]);
+    b.push_disc(2.1, 16.8, 1.5, 10, [2.45, 0.42, 0.48, 1.0], [1.25, 0.16, 0.22, 1.0]);
+    b.build()
+}
+
+/// Orbiting Golden Pendulum Familiar (`nazrin_pendulum_orb`, UFO Stage 1 — Nazrin).
+fn make_nazrin_pendulum_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [2.95, 2.35, 0.56, 0.44], [0.85, 0.52, 0.08, 0.0]);
+    b.push_ring(8.8, 11.4, 4, [2.98, 2.48, 0.72, 0.92]);
+    b.push_tri([0.0, 9.5], [-6.2, 0.0], [6.2, 0.0], [2.98, 2.45, 0.68, 1.0]);
+    b.push_tri([0.0, -9.5], [-6.2, 0.0], [6.2, 0.0], [0.45, 2.45, 2.98, 1.0]);
+    b.build()
+}
+
+/// Kogasa Tatara silhouette (`boss_kogasa`, Touhou 12 UFO Stage 2 Boss — Karakasa):
+/// giant violet-crimson karakasa umbrella canopy with glowing amber eye, turquoise wavy hair,
+/// ruby/sapphire heterochromia eyes, and periwinkle-violet apron dress!
+fn make_boss_kogasa_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let umb_violet = [1.45, 0.36, 2.25, 1.0];
+    let umb_crimson = [2.45, 0.32, 0.62, 1.0];
+    let dress_peri = [0.68, 0.84, 2.25, 1.0];
+    let trim_white = [2.96, 2.96, 3.06, 1.0];
+    let hair_cyan = [0.36, 2.25, 2.65, 1.0];
+    let hair_shade = [0.16, 1.32, 1.75, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    b.push_disc(0.0, 4.0, 48.0, 36, [0.42, 1.98, 2.85, 0.34], [0.22, 0.14, 0.65, 0.0]);
+    b.push_ring(29.2, 31.6, 36, [0.48, 2.45, 2.95, 0.80]);
+
+    // Giant arched karakasa umbrella canopy with amber cyclops eye above her
+    b.push_tri([0.0, 36.0], [-25.0, 22.0], [25.0, 22.0], umb_violet);
+    b.push_tri([0.0, 34.0], [-14.0, 22.5], [14.0, 22.5], umb_crimson);
+    b.push_line([-25.0, 22.0], [25.0, 22.0], 2.0, trim_white);
+    b.push_disc(0.0, 27.6, 3.2, 14, [3.05, 2.95, 2.85, 1.0], [2.95, 1.65, 0.28, 1.0]);
+    b.push_disc(0.0, 27.6, 1.4, 8, [0.18, 0.08, 0.24, 1.0], [0.18, 0.08, 0.24, 1.0]);
+
+    // Periwinkle-violet dress with crimson-white hem & turquoise hair
+    b.push_tri([0.0, 7.0], [-21.0, -19.5], [21.0, -19.5], dress_peri);
+    b.push_line([-19.8, -19.0], [19.8, -19.0], 2.4, trim_white);
+    b.push_line([-17.2, -16.4], [17.2, -16.4], 1.8, umb_crimson);
+    b.push_quad([-11.2, 11.0], [11.2, 11.0], [9.6, 3.6], [-9.6, 3.6], trim_white);
+    b.push_quad([-7.8, 11.8], [7.8, 11.8], [6.8, 0.8], [-6.8, 0.8], dress_peri);
+
+    // Face & iconic heterochromia eyes (left ruby-red, right sapphire-blue)
+    b.push_disc(0.0, 17.6, 8.0, 18, hair_cyan, hair_shade);
+    b.push_disc(0.0, 16.5, 6.0, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.8, 1.6, 10, [2.85, 0.28, 0.38, 1.0], [1.45, 0.14, 0.20, 1.0]);
+    b.push_disc(2.1, 16.8, 1.6, 10, [0.28, 1.45, 2.95, 1.0], [0.14, 0.65, 1.65, 1.0]);
+    b.build()
+}
+
+/// Orbiting Mini-Umbrella Familiar (`kogasa_umbrella_orb`, UFO Stage 2 — Kogasa Tatara).
+fn make_kogasa_umbrella_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [0.45, 2.15, 2.95, 0.44], [0.28, 0.14, 0.72, 0.0]);
+    b.push_ring(8.8, 11.4, 24, [2.25, 0.48, 2.65, 0.90]);
+    b.push_tri([0.0, 9.2], [-8.8, -1.5], [8.8, -1.5], [1.65, 0.42, 2.45, 1.0]);
+    b.push_line([0.0, -1.5], [0.0, -8.5], 1.8, [2.98, 2.65, 1.45, 1.0]);
+    b.build()
+}
+
+/// Ichirin Kumoi & Unzan silhouette (`boss_ichirin`, Touhou 12 UFO Stage 3 Boss):
+/// towering fluffy rose-pink Unzan cloud aura with twin golden Buddhist wheel rings behind
+/// Ichirin's pale-violet headscarf, white nun sleeves, and deep cobalt-indigo robe!
+fn make_boss_ichirin_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let unzan_pink = [2.65, 1.18, 1.68, 0.92];
+    let unzan_shade = [1.85, 0.62, 1.12, 0.85];
+    let robe_cobalt = [0.26, 0.44, 1.62, 1.0];
+    let robe_deep = [0.14, 0.24, 1.05, 1.0];
+    let sleeve_white = [2.96, 2.96, 3.06, 1.0];
+    let ring_gold = [2.98, 2.38, 0.64, 1.0];
+    let hair_lilac = [1.85, 1.52, 2.65, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    // Unzan's towering rose-pink cloud silhouette & golden wheel rings
+    b.push_disc(0.0, 8.0, 48.0, 36, [2.75, 1.12, 1.72, 0.36], [0.85, 0.18, 0.48, 0.0]);
+    b.push_disc(-16.0, 18.0, 14.0, 18, unzan_pink, unzan_shade);
+    b.push_disc(16.0, 18.0, 14.0, 18, unzan_pink, unzan_shade);
+    b.push_disc(0.0, 24.0, 15.0, 18, unzan_pink, unzan_shade);
+    b.push_ring(29.2, 31.6, 36, ring_gold);
+
+    // Ichirin's cobalt-indigo robe, white sleeves & golden wheel emblem
+    b.push_tri([0.0, 7.2], [-21.0, -19.8], [21.0, -19.8], robe_cobalt);
+    b.push_tri([0.0, 5.0], [-15.0, -17.2], [15.0, -17.2], robe_deep);
+    b.push_line([-19.8, -19.2], [19.8, -19.2], 2.2, sleeve_white);
+    b.push_quad([-12.0, 11.0], [12.0, 11.0], [10.4, 3.6], [-10.4, 3.6], sleeve_white);
+    b.push_quad([-7.8, 11.8], [7.8, 11.8], [6.8, 0.8], [-6.8, 0.8], robe_cobalt);
+    b.push_ring(2.8, 4.2, 16, ring_gold);
+
+    // Pale-violet nun headscarf, lilac bangs & crimson-amber eyes
+    b.push_disc(0.0, 18.2, 8.8, 18, sleeve_white, hair_lilac);
+    b.push_disc(0.0, 16.5, 6.0, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.8, 1.5, 10, [2.55, 0.38, 0.45, 1.0], [1.35, 0.16, 0.22, 1.0]);
+    b.push_disc(2.1, 16.8, 1.5, 10, [2.55, 0.38, 0.45, 1.0], [1.35, 0.16, 0.22, 1.0]);
+    b.build()
+}
+
+/// Orbiting Rose Cloud-Fist Familiar (`ichirin_cloud_orb`, UFO Stage 3 — Ichirin & Unzan).
+fn make_ichirin_cloud_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.5, 24, [2.85, 1.05, 1.65, 0.48], [0.95, 0.22, 0.48, 0.0]);
+    b.push_ring(9.2, 11.6, 24, [2.98, 2.42, 0.68, 0.92]);
+    b.push_disc(0.0, 0.0, 7.6, 18, [2.98, 1.75, 2.15, 1.0], [2.45, 0.82, 1.35, 1.0]);
+    b.push_disc(0.0, 0.0, 3.0, 10, [3.10, 2.95, 2.45, 1.0], [2.95, 2.25, 0.62, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -5022,6 +5177,9 @@ pub fn init_assets(
         hina_misfortune_orb: meshes.add(make_hina_misfortune_orb_mesh()),
         yamame_web_orb: meshes.add(make_yamame_web_orb_mesh()),
         parsee_jealousy_orb: meshes.add(make_parsee_jealousy_orb_mesh()),
+        nazrin_pendulum_orb: meshes.add(make_nazrin_pendulum_orb_mesh()),
+        kogasa_umbrella_orb: meshes.add(make_kogasa_umbrella_orb_mesh()),
+        ichirin_cloud_orb: meshes.add(make_ichirin_cloud_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -5091,6 +5249,9 @@ pub fn init_assets(
         boss_hina: meshes.add(make_boss_hina_mesh()),
         boss_yamame: meshes.add(make_boss_yamame_mesh()),
         boss_parsee: meshes.add(make_boss_parsee_mesh()),
+        boss_nazrin: meshes.add(make_boss_nazrin_mesh()),
+        boss_kogasa: meshes.add(make_boss_kogasa_mesh()),
+        boss_ichirin: meshes.add(make_boss_ichirin_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
