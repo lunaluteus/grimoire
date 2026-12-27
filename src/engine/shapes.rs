@@ -112,6 +112,7 @@ pub struct DanmakuAssets {
     pub wriggle_firefly_orb: Handle<Mesh>,
     pub mystia_song_orb: Handle<Mesh>,
     pub keine_history_orb: Handle<Mesh>,
+    pub aki_maple_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -178,6 +179,7 @@ pub struct DanmakuAssets {
     pub boss_wriggle: Handle<Mesh>,
     pub boss_mystia: Handle<Mesh>,
     pub boss_keine: Handle<Mesh>,
+    pub boss_aki: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -4161,6 +4163,77 @@ fn make_keine_history_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Minoriko Aki silhouette (`boss_aki`, Touhou 10 MoF Stage 1 Boss — Goddess of Harvest):
+/// warm autumn-gold harvest halo, crimson-gold mobcap adorned with ruby grapes & autumn leaves,
+/// sunny golden-blonde bob hair, burgundy-crimson dress with pleated cream harvest apron, and
+/// warm amber eyes!
+fn make_boss_aki_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let dress_crimson = [1.85, 0.24, 0.28, 1.0];
+    let dress_deep = [1.18, 0.14, 0.20, 1.0];
+    let apron_cream = [2.96, 2.84, 2.52, 1.0];
+    let trim_gold = [2.98, 2.28, 0.56, 1.0];
+    let leaf_orange = [2.95, 1.18, 0.22, 1.0];
+    let grape_violet = [1.72, 0.36, 1.92, 1.0];
+    let hair_gold = [2.96, 2.18, 0.72, 1.0];
+    let hair_shade = [2.15, 1.38, 0.32, 1.0];
+    let skin = [2.92, 2.70, 2.48, 1.0];
+
+    // Warm autumn-gold harvest aura & twin maple-amber rings
+    b.push_disc(0.0, 2.0, 47.0, 36, [2.85, 1.55, 0.38, 0.38], [0.85, 0.22, 0.08, 0.0]);
+    b.push_ring(28.8, 31.2, 36, [2.98, 2.15, 0.48, 0.84]);
+    b.push_ring(33.2, 34.6, 36, [2.85, 0.78, 0.24, 0.72]);
+
+    // Golden-blonde bob hair behind shoulders
+    b.push_disc(0.0, 15.2, 10.2, 18, hair_shade, hair_shade);
+    b.push_quad([-9.8, 17.0], [9.8, 17.0], [11.6, 6.2], [-11.6, 6.2], hair_gold);
+
+    // Burgundy-crimson harvest dress & pleated cream apron
+    b.push_tri([0.0, 7.5], [-21.0, -19.5], [21.0, -19.5], dress_crimson);
+    b.push_tri([0.0, 5.5], [-15.2, -17.0], [15.2, -17.0], dress_deep);
+    b.push_tri([0.0, 5.2], [-11.0, -18.2], [11.0, -18.2], apron_cream);
+    b.push_line([-19.8, -19.0], [19.8, -19.0], 2.2, trim_gold);
+    b.push_line([-10.5, -18.0], [10.5, -18.0], 1.6, leaf_orange);
+
+    // Cream puff sleeves, crimson bodice & autumn ribbon bow
+    b.push_quad([-11.6, 11.0], [11.6, 11.0], [10.0, 3.6], [-10.0, 3.6], apron_cream);
+    b.push_quad([-7.8, 11.8], [7.8, 11.8], [6.8, 0.8], [-6.8, 0.8], dress_crimson);
+    b.push_tri([-4.4, 10.6], [0.0, 9.0], [-3.6, 7.2], trim_gold);
+    b.push_tri([4.4, 10.6], [0.0, 9.0], [3.6, 7.2], trim_gold);
+    b.push_disc(0.0, 9.0, 1.5, 8, leaf_orange, dress_crimson);
+
+    // Iconic crimson-gold harvest mobcap with grape cluster & maple leaf accents
+    b.push_disc(0.0, 22.8, 9.6, 18, dress_crimson, dress_deep);
+    b.push_line([-10.2, 21.8], [10.2, 21.8], 2.2, trim_gold);
+    b.push_disc(-6.2, 24.4, 2.2, 10, grape_violet, [0.92, 0.16, 1.25, 1.0]);
+    b.push_disc(-4.4, 25.8, 1.9, 10, grape_violet, [0.92, 0.16, 1.25, 1.0]);
+    b.push_tri([4.5, 22.4], [9.4, 26.2], [6.2, 28.4], leaf_orange);
+
+    // Face & warm golden-amber eyes
+    b.push_disc(0.0, 17.6, 7.8, 18, hair_gold, hair_shade);
+    b.push_disc(0.0, 16.5, 6.0, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.8, 1.5, 10, leaf_orange, [1.55, 0.42, 0.12, 1.0]);
+    b.push_disc(2.1, 16.8, 1.5, 10, leaf_orange, [1.55, 0.42, 0.12, 1.0]);
+    b.build()
+}
+
+/// Orbiting Crimson Maple-Leaf Familiar (`aki_maple_orb`, MoF Stage 1 — Shizuha & Minoriko Aki).
+fn make_aki_maple_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [2.95, 0.98, 0.24, 0.46], [0.95, 0.14, 0.06, 0.0]);
+    b.push_ring(8.8, 11.4, 5, [2.98, 2.25, 0.56, 0.92]);
+    // 5-pointed crimson-orange maple leaf core
+    for k in 0..5_usize {
+        let a = (k as f32 / 5.0) * TAU + std::f32::consts::FRAC_PI_2;
+        let tip = [a.cos() * 9.2, a.sin() * 9.2];
+        let l = [(a - 0.35).cos() * 3.8, (a - 0.35).sin() * 3.8];
+        let r = [(a + 0.35).cos() * 3.8, (a + 0.35).sin() * 3.8];
+        b.push_tri(tip, l, r, [2.92, 0.42, 0.20, 1.0]);
+    }
+    b.push_disc(0.0, 0.0, 3.2, 10, [3.05, 2.65, 1.25, 1.0], [2.85, 1.45, 0.28, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -4759,6 +4832,7 @@ pub fn init_assets(
         wriggle_firefly_orb: meshes.add(make_wriggle_firefly_orb_mesh()),
         mystia_song_orb: meshes.add(make_mystia_song_orb_mesh()),
         keine_history_orb: meshes.add(make_keine_history_orb_mesh()),
+        aki_maple_orb: meshes.add(make_aki_maple_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -4824,6 +4898,7 @@ pub fn init_assets(
         boss_wriggle: meshes.add(make_boss_wriggle_mesh()),
         boss_mystia: meshes.add(make_boss_mystia_mesh()),
         boss_keine: meshes.add(make_boss_keine_mesh()),
+        boss_aki: meshes.add(make_boss_aki_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),
