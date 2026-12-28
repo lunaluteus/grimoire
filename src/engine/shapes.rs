@@ -79,20 +79,12 @@ pub struct DanmakuAssets {
     pub lunar_seal: Handle<Mesh>,
     pub third_eye_orb: Handle<Mesh>,
     pub onbashira_orb: Handle<Mesh>,
-    pub taoist_wheel_orb: Handle<Mesh>,
-    pub backdoor_orb: Handle<Mesh>,
-    pub keystone_orb: Handle<Mesh>,
     pub yama_mirror_orb: Handle<Mesh>,
-    pub oni_chain_orb: Handle<Mesh>,
     pub haniwa_idol_orb: Handle<Mesh>,
-    pub mallet_orb: Handle<Mesh>,
     pub market_card_orb: Handle<Mesh>,
     pub tengu_leaf_orb: Handle<Mesh>,
     pub hell_moon_orb: Handle<Mesh>,
-    pub amanojaku_arrow_orb: Handle<Mesh>,
     pub vengeful_spirit_orb: Handle<Mesh>,
-    pub taiko_drum_orb: Handle<Mesh>,
-    pub tanuki_leaf_orb: Handle<Mesh>,
     pub dragon_star_orb: Handle<Mesh>,
     pub dream_soul_orb: Handle<Mesh>,
     pub pagoda_orb: Handle<Mesh>,
@@ -100,10 +92,8 @@ pub struct DanmakuAssets {
     pub kappa_water_orb: Handle<Mesh>,
     pub sagume_orb: Handle<Mesh>,
     pub murasa_anchor_orb: Handle<Mesh>,
-    pub futo_plate_orb: Handle<Mesh>,
     pub saki_wing_orb: Handle<Mesh>,
     pub yuugi_sake_orb: Handle<Mesh>,
-    pub seiga_tao_orb: Handle<Mesh>,
     pub momoyo_centipede_orb: Handle<Mesh>,
     pub letty_crystal_orb: Handle<Mesh>,
     pub chen_oni_orb: Handle<Mesh>,
@@ -119,9 +109,6 @@ pub struct DanmakuAssets {
     pub nazrin_pendulum_orb: Handle<Mesh>,
     pub kogasa_umbrella_orb: Handle<Mesh>,
     pub ichirin_cloud_orb: Handle<Mesh>,
-    pub kyouko_echo_orb: Handle<Mesh>,
-    pub yoshika_talisman_orb: Handle<Mesh>,
-    pub tojiko_thunder_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -155,20 +142,12 @@ pub struct DanmakuAssets {
     pub boss_eirin: Handle<Mesh>,
     pub boss_satori: Handle<Mesh>,
     pub boss_kanako: Handle<Mesh>,
-    pub boss_miko: Handle<Mesh>,
-    pub boss_okina: Handle<Mesh>,
-    pub boss_tenshi: Handle<Mesh>,
     pub boss_eiki: Handle<Mesh>,
-    pub boss_suika: Handle<Mesh>,
     pub boss_keiki: Handle<Mesh>,
-    pub boss_shinmyoumaru: Handle<Mesh>,
     pub boss_chimata: Handle<Mesh>,
     pub boss_aya: Handle<Mesh>,
     pub boss_clownpiece: Handle<Mesh>,
-    pub boss_seija: Handle<Mesh>,
     pub boss_orin: Handle<Mesh>,
-    pub boss_raiko: Handle<Mesh>,
-    pub boss_mamizou: Handle<Mesh>,
     pub boss_meiling: Handle<Mesh>,
     pub boss_doremy: Handle<Mesh>,
     pub boss_shou: Handle<Mesh>,
@@ -176,10 +155,8 @@ pub struct DanmakuAssets {
     pub boss_nitori: Handle<Mesh>,
     pub boss_sagume: Handle<Mesh>,
     pub boss_murasa: Handle<Mesh>,
-    pub boss_futo: Handle<Mesh>,
     pub boss_saki: Handle<Mesh>,
     pub boss_yuugi: Handle<Mesh>,
-    pub boss_seiga: Handle<Mesh>,
     pub boss_momoyo: Handle<Mesh>,
     pub boss_letty: Handle<Mesh>,
     pub boss_chen: Handle<Mesh>,
@@ -195,9 +172,6 @@ pub struct DanmakuAssets {
     pub boss_nazrin: Handle<Mesh>,
     pub boss_kogasa: Handle<Mesh>,
     pub boss_ichirin: Handle<Mesh>,
-    pub boss_kyouko: Handle<Mesh>,
-    pub boss_yoshika: Handle<Mesh>,
-    pub boss_tojiko: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -1486,312 +1460,6 @@ fn make_onbashira_orb_mesh() -> Mesh {
     b.build()
 }
 
-/// Toyosatomimi no Miko silhouette (TH13 Ten Desires Stage 6 Final Boss):
-/// blazing golden-orange fiery aura, ash-blonde wavy hair with twin swept-up owl-ear tufts,
-/// deep royal-purple earmuff headphones with golden `和` highlight, cream-to-salmon sleeveless tunic
-/// with black collar, purple bow & pink-indigo seal-script central sash, deep royal-purple pleated
-/// underskirt with black-and-white patterned lace hem, upright golden Shaku (笏) in right hand,
-/// and diagonal black scabbard Seven-Star Sword (七星剑) with radiant sun-ray golden hilt!
-fn make_boss_miko_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let flame_hi = [3.05, 2.15, 0.45, 0.68];
-    let flame_lo = [2.35, 0.62, 0.10, 0.0];
-    let hair_hi = [2.05, 1.88, 1.48, 1.0];
-    let hair_lo = [1.28, 1.12, 0.84, 1.0];
-    let purple_deep = [0.68, 0.14, 1.32, 1.0];
-    let purple_hi = [1.18, 0.36, 1.95, 1.0];
-    let cream = [2.52, 2.38, 2.02, 1.0];
-    let salmon = [2.48, 1.32, 1.38, 1.0];
-    let sash_pink = [2.35, 1.05, 1.42, 1.0];
-    let indigo = [0.22, 0.18, 0.56, 1.0];
-    let gold = [2.95, 2.32, 0.48, 1.0];
-    let shaku_hi = [2.72, 2.35, 1.25, 1.0];
-    let shaku_lo = [1.82, 1.28, 0.25, 1.0];
-    let dark = [0.10, 0.08, 0.14, 1.0];
-    let white = [2.78, 2.78, 2.86, 0.96];
-
-    // Iconic blazing golden-orange Ten Desires fiery halo (`光背`) behind Miko
-    b.push_disc(0.0, 5.0, 45.0, 34, flame_hi, flame_lo);
-    b.push_tri([0.0, 44.0], [-14.0, 12.0], [14.0, 12.0], [2.85, 1.55, 0.22, 0.58]);
-    b.push_tri([-15.0, 34.0], [-24.0, 4.0], [-4.0, 8.0], [2.65, 1.15, 0.15, 0.48]);
-    b.push_tri([15.0, 34.0], [4.0, 8.0], [24.0, 4.0], [2.65, 1.15, 0.15, 0.48]);
-
-    // Deep royal-purple pleated underskirt + black-and-white frill hem
-    b.push_tri([0.0, 2.0], [-21.5, -22.5], [21.5, -22.5], dark);
-    b.push_quad([-21.2, -22.5], [21.2, -22.5], [19.6, -19.2], [-19.6, -19.2], white);
-    b.push_tri([0.0, 4.5], [-19.8, -19.6], [19.8, -19.6], purple_deep);
-
-    // Cream-to-salmon flared overskirt & sleeveless tunic
-    b.push_tri([0.0, 6.0], [-17.6, -14.8], [17.6, -14.8], salmon);
-    b.push_tri([0.0, 8.0], [-15.8, -11.2], [15.8, -11.2], cream);
-    b.push_quad([-8.8, 10.8], [8.8, 10.8], [10.0, -3.2], [-10.0, -3.2], cream);
-    // Vertical pink central seal-script sash (`垂带`)
-    b.push_quad([-3.4, 9.8], [3.4, 9.8], [4.2, -16.0], [-4.2, -16.0], sash_pink);
-    b.push_line([0.0, 8.0], [0.0, -14.5], 1.2, indigo);
-    // Black high collar, purple bow & black belt with gold flower clasps
-    b.push_quad([-10.2, 11.4], [10.2, 11.4], [8.6, 8.6], [-8.6, 8.6], dark);
-    b.push_tri([0.0, 9.2], [-5.2, 7.2], [-4.2, 11.2], purple_hi);
-    b.push_tri([0.0, 9.2], [5.2, 7.2], [4.2, 11.2], purple_hi);
-    b.push_line([-10.2, -2.5], [10.2, -2.5], 2.2, dark);
-    b.push_disc(-3.6, -3.6, 2.2, 10, gold, shaku_lo);
-    b.push_disc(3.6, -3.6, 2.2, 10, gold, shaku_lo);
-
-    // Upright golden wooden Shaku (`笏`) held on her left/viewer-left side
-    b.push_quad([-17.2, 15.8], [-12.6, 16.4], [-10.6, -1.8], [-14.0, -2.2], shaku_hi);
-    b.push_line([-13.8, -1.8], [-12.4, 15.8], 1.4, shaku_lo);
-
-    // Diagonal black scabbard Seven-Star Sword (`七星剑`) with radiant sun-ray golden hilt
-    b.push_line([-23.0, -4.5], [24.5, -13.5], 2.5, dark);
-    b.push_disc(-23.0, -4.5, 3.6, 12, gold, shaku_lo);
-    for k in 0..6 {
-        let a: f32 = (k as f32 / 6.0) * std::f32::consts::TAU;
-        b.push_line(
-            [-23.0, -4.5],
-            [-23.0 + a.cos() * 6.8, -4.5 + a.sin() * 6.8],
-            1.0,
-            gold,
-        );
-    }
-    b.push_disc(24.5, -13.5, 1.8, 8, gold, shaku_lo);
-
-    // Head, ash-blonde wavy hair + iconic twin swept-up owl-ear tufts (`枭耳`)
-    b.push_disc(0.0, 16.4, 7.4, 18, [2.58, 2.48, 2.34, 1.0], [2.25, 2.12, 1.98, 1.0]);
-    b.push_disc(0.0, 19.2, 8.8, 18, hair_hi, hair_lo);
-    b.push_tri([-2.5, 21.0], [-14.5, 32.5], [-10.8, 19.5], hair_hi);
-    b.push_tri([2.5, 21.0], [14.5, 32.5], [10.8, 19.5], hair_hi);
-    // Deep royal-purple earmuff headphones (`耳罩`) with golden `和` highlight
-    b.push_disc(-9.6, 16.5, 4.4, 14, purple_hi, purple_deep);
-    b.push_disc(9.6, 16.5, 4.4, 14, purple_hi, purple_deep);
-    b.push_disc(-9.6, 16.5, 1.8, 10, gold, shaku_lo);
-    b.push_disc(9.6, 16.5, 1.8, 10, gold, shaku_lo);
-    b.build()
-}
-
-/// Orbiting teal-cyan Taoist octagonal bagua/wheel familiar (Futo & Tojiko clan spirits in TH13).
-fn make_taoist_wheel_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let teal_glow = [0.45, 2.55, 2.65, 0.52];
-    let teal_rim = [0.35, 2.45, 2.55, 0.96];
-    let spoke = [2.25, 2.95, 3.05, 0.92];
-    b.push_disc(0.0, 0.0, 16.5, 24, teal_glow, [0.10, 0.72, 0.88, 0.0]);
-    b.push_ring(10.5, 13.4, 8, teal_rim);
-    for k in 0..8 {
-        let a: f32 = (k as f32 / 8.0) * std::f32::consts::TAU;
-        b.push_line([0.0, 0.0], [a.cos() * 11.8, a.sin() * 11.8], 1.3, spoke);
-    }
-    b.push_disc(0.0, 0.0, 4.6, 14, [3.05, 2.95, 2.45, 1.0], [0.45, 2.25, 2.35, 0.95]);
-    b.build()
-}
-
-/// Okina Matara silhouette (TH16 Hidden Star in Four Seasons Stage 6 Final Boss):
-/// four vibrant seasonal flame wings behind her open Backdoor (`后户`: spring pink, summer emerald,
-/// winter ice-cyan, autumn orange), dark purple-trimmed hinged double Backdoor panels & stone throne,
-/// deep emerald-green skirt, saffron-gold central tabard embroidered with golden-green Big Dipper
-/// stars, fluffy blonde wavy hair under a dark indigo pointed court cap with brown brim, and
-/// crimson-rimmed hand drum (`鼓`) held aloft!
-fn make_boss_okina_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let flame_pink = [2.85, 0.65, 1.95, 0.85];
-    let flame_green = [0.25, 2.65, 0.45, 0.85];
-    let flame_cyan = [0.35, 2.55, 3.05, 0.85];
-    let flame_orange = [2.95, 1.15, 0.12, 0.85];
-    let door_dark = [0.16, 0.12, 0.24, 0.98];
-    let door_panel = [0.42, 0.30, 0.56, 0.96];
-    let skirt_green = [0.14, 1.25, 0.48, 1.0];
-    let gold_tabard = [2.45, 1.62, 0.18, 1.0];
-    let star_glow = [2.75, 2.95, 0.85, 1.0];
-    let hair_blonde = [2.65, 2.35, 1.38, 1.0];
-    let hair_shade = [2.05, 1.72, 0.88, 1.0];
-    let cap_indigo = [0.14, 0.18, 0.44, 1.0];
-    let cap_brim = [1.45, 1.12, 0.76, 1.0];
-    let drum_red = [2.55, 0.24, 0.28, 1.0];
-    let dark = [0.08, 0.07, 0.12, 1.0];
-
-    // Four iconic seasonal flames flaring behind Okina's Backdoor
-    b.push_tri([-16.0, -6.0], [-42.0, 14.0], [-20.0, 12.0], flame_pink);
-    b.push_tri([-14.0, 10.0], [-20.0, 42.0], [-5.0, 22.0], flame_green);
-    b.push_tri([4.0, 14.0], [16.0, 44.0], [19.0, 16.0], flame_cyan);
-    b.push_tri([16.0, -6.0], [42.0, 20.0], [22.0, 10.0], flame_orange);
-
-    // Open hinged double Backdoor panels (`后户`) + slate throne back
-    b.push_quad([-25.0, 16.0], [-14.0, 12.0], [-14.0, -18.0], [-25.0, -15.0], door_dark);
-    b.push_quad([-23.5, 13.5], [-15.5, 10.5], [-15.5, -16.0], [-23.5, -13.5], door_panel);
-    b.push_quad([14.0, 12.0], [25.0, 16.0], [25.0, -15.0], [14.0, -18.0], door_dark);
-    b.push_quad([15.5, 10.5], [23.5, 13.5], [23.5, -13.5], [15.5, -16.0], door_panel);
-    b.push_quad([-13.0, 14.0], [13.0, 14.0], [13.0, -19.0], [-13.0, -19.0], door_dark);
-
-    // Emerald-green full skirt + dark boots
-    b.push_tri([0.0, 2.0], [-20.0, -18.5], [20.0, -18.5], skirt_green);
-    b.push_quad([-10.5, -18.0], [-5.5, -18.0], [-6.5, -24.5], [-11.5, -24.5], dark);
-    b.push_quad([5.5, -18.0], [10.5, -18.0], [11.5, -24.5], [6.5, -24.5], dark);
-
-    // Saffron-gold imperial tabard (`前垂`) with Big Dipper stars & black border
-    b.push_quad([-13.0, 9.5], [13.0, 9.5], [12.5, -2.0], [-12.5, -2.0], gold_tabard);
-    b.push_quad([-7.2, 10.5], [7.2, 10.5], [7.6, -20.5], [-7.6, -20.5], dark);
-    b.push_quad([-5.8, 9.6], [5.8, 9.6], [6.2, -19.4], [-6.2, -19.4], gold_tabard);
-    // Big Dipper (`北斗七星`) golden-green stars down the tabard
-    for &(sx, sy) in &[(-2.2_f32, 6.2_f32), (1.8, 2.8), (-1.4, -1.2), (2.2, -5.8), (-1.8, -10.5), (1.6, -15.2)] {
-        b.push_disc(sx, sy, 1.9, 10, star_glow, skirt_green);
-    }
-
-    // Crimson-rimmed hand drum (`鼓`) held aloft on her right/viewer-right side
-    b.push_disc(17.2, 12.2, 7.2, 18, drum_red, dark);
-    b.push_disc(17.2, 12.2, 5.6, 18, [2.45, 2.15, 2.15, 1.0], [1.95, 1.15, 1.55, 1.0]);
-    b.push_line([17.2, 5.2], [15.5, -2.0], 1.4, drum_red);
-    b.push_line([18.4, 5.2], [20.0, -1.5], 1.4, drum_red);
-
-    // Head, blonde wavy shoulder hair & dark indigo pointed court cap with brown brim
-    b.push_disc(0.0, 16.0, 7.4, 18, [2.58, 2.46, 2.28, 1.0], [2.25, 2.10, 1.95, 1.0]);
-    b.push_disc(-9.2, 13.8, 5.2, 14, hair_blonde, hair_shade);
-    b.push_disc(9.2, 13.8, 5.2, 14, hair_blonde, hair_shade);
-    b.push_disc(0.0, 18.8, 8.6, 18, hair_blonde, hair_shade);
-    // Court cap (angled slightly like portrait.png!)
-    b.push_tri([-2.0, 31.5], [-12.5, 21.2], [9.5, 23.0], cap_indigo);
-    b.push_quad([-11.5, 22.8], [9.8, 24.4], [9.0, 20.6], [-12.2, 19.0], cap_brim);
-    b.build()
-}
-
-/// Orbiting Four-Seasons Backdoor Portal familiar surrounding Okina Matara.
-fn make_backdoor_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    b.push_disc(0.0, 0.0, 16.0, 24, [1.45, 0.62, 2.85, 0.56], [0.22, 0.14, 0.95, 0.0]);
-    b.push_quad([-7.2, 9.6], [7.2, 9.6], [7.2, -9.6], [-7.2, -9.6], [0.16, 0.12, 0.30, 0.96]);
-    b.push_ring(10.5, 13.0, 24, [2.75, 2.15, 0.65, 0.92]);
-    // 4 seasonal sparks at cardinal points
-    b.push_disc(-11.8, 0.0, 2.8, 10, [2.95, 0.72, 2.05, 1.0], [1.85, 0.22, 1.10, 0.0]);
-    b.push_disc(0.0, 11.8, 2.8, 10, [0.30, 2.75, 0.55, 1.0], [0.10, 1.25, 0.25, 0.0]);
-    b.push_disc(11.8, 0.0, 2.8, 10, [2.95, 1.20, 0.18, 1.0], [1.65, 0.42, 0.05, 0.0]);
-    b.push_disc(0.0, -11.8, 2.8, 10, [0.42, 2.65, 3.05, 1.0], [0.15, 1.15, 1.85, 0.0]);
-    b.push_disc(0.0, 0.0, 4.4, 14, [3.05, 2.95, 3.15, 1.0], [1.15, 0.52, 2.85, 0.95]);
-    b.build()
-}
-
-/// Tenshi Hinanawi silhouette (TH10.5 SWR Final Boss, verified from THBWiki SWR/AoCF portraits & spell screenshots):
-/// blazing Scarlet Weather crimson-gold celestial halo, flowing cerulean-cobalt wavy long hair,
-/// big sky-blue waist bow, royal blue flaring skirt under a crisp white apron with black wave-scroll
-/// calligraphy & floating pleated 7-color rainbow ribbon sash, white puff-sleeve blouse with charcoal-gold
-/// cuffs, vertical charcoal button placket & crimson neck ribbon, Sword of Hisou (`緋想の剣`) glowing
-/// golden-scarlet energy blade with crimson tassel, and charcoal boater hat topped with twin pink-coral
-/// heavenly peaches & vivid emerald peach leaves!
-fn make_boss_tenshi_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let hair_cobalt = [0.05, 0.48, 2.25, 1.0];
-    let hair_cerulean = [0.16, 1.15, 2.75, 1.0];
-    let skirt_royal = [0.12, 0.36, 2.15, 1.0];
-    let bow_sky = [0.42, 1.55, 2.55, 1.0];
-    let white_silk = [2.65, 2.58, 2.52, 1.0];
-    let ink_dark = [0.10, 0.10, 0.16, 1.0];
-    let crimson_bow = [2.75, 0.18, 0.24, 1.0];
-    let hat_charcoal = [0.18, 0.16, 0.22, 1.0];
-    let peach_warm = [2.95, 1.48, 1.18, 1.0];
-    let peach_blush = [2.65, 0.82, 0.78, 1.0];
-    let leaf_green = [0.35, 2.35, 0.45, 1.0];
-    let gold_trim = [2.75, 2.15, 0.42, 1.0];
-
-    // Radiant Scarlet Weather temperament halo behind Tenshi
-    b.push_disc(0.0, 4.0, 44.0, 36, [2.75, 0.42, 0.58, 0.44], [0.45, 0.12, 0.85, 0.0]);
-    b.push_ring(28.5, 31.2, 36, [0.48, 1.75, 2.95, 0.72]);
-
-    // Flowing cerulean-cobalt long wavy hair back cape
-    b.push_tri([-4.0, 16.0], [-28.0, -8.0], [-11.0, -14.0], hair_cobalt);
-    b.push_tri([4.0, 16.0], [11.0, -14.0], [28.0, -8.0], hair_cobalt);
-    b.push_quad([-15.0, 16.0], [15.0, 16.0], [19.5, -13.0], [-19.5, -13.0], hair_cobalt);
-    b.push_quad([-11.5, 14.0], [11.5, 14.0], [14.5, -10.0], [-14.5, -10.0], hair_cerulean);
-
-    // Big sky-blue back waist bow (`水色リボン`)
-    b.push_tri([-8.0, 0.0], [-26.0, 6.5], [-22.5, -8.5], bow_sky);
-    b.push_tri([8.0, 0.0], [22.5, -8.5], [26.0, 6.5], bow_sky);
-
-    // Royal blue flaring skirt
-    b.push_tri([0.0, 4.5], [-23.5, -21.0], [23.5, -21.0], skirt_royal);
-
-    // Crisp white apron with black wave-scroll calligraphy motifs (`波紋・唐草`)
-    b.push_quad([-12.0, 1.5], [12.0, 1.5], [14.8, -17.5], [-14.8, -17.5], white_silk);
-    b.push_line([-11.2, -13.2], [-4.5, -15.4], 1.5, ink_dark);
-    b.push_line([-4.5, -15.4], [2.5, -13.0], 1.5, ink_dark);
-    b.push_line([2.5, -13.0], [10.5, -15.2], 1.5, ink_dark);
-    for &(dx, dy) in &[(-7.5_f32, -11.5_f32), (0.0, -10.8), (7.5, -11.8)] {
-        b.push_disc(dx, dy, 1.35, 8, ink_dark, ink_dark);
-    }
-
-    // Floating pleated 7-color rainbow ribbon sash along the apron hem!
-    let rainbow: [[f32; 4]; 7] = [
-        [2.85, 0.25, 0.25, 1.0], // red
-        [2.95, 1.25, 0.15, 1.0], // orange
-        [2.95, 2.55, 0.22, 1.0], // yellow
-        [0.32, 2.45, 0.55, 1.0], // green
-        [0.25, 2.35, 2.85, 1.0], // cyan
-        [0.35, 0.78, 2.95, 1.0], // blue
-        [2.05, 0.45, 2.85, 1.0], // violet
-    ];
-    for (idx, &col) in rainbow.iter().enumerate() {
-        let x0: f32 = -17.5 + (idx as f32) * 5.0;
-        let x1: f32 = x0 + 4.8;
-        let y_mid: f32 = -15.8 - ((idx as f32 - 3.0).abs() * 0.65);
-        b.push_quad([x0, y_mid + 2.4], [x1, y_mid + 2.4], [x1, y_mid - 2.4], [x0, y_mid - 2.4], col);
-    }
-
-    // White puff-sleeve blouse + charcoal-gold cuffs + vertical charcoal button placket + crimson neck bow
-    b.push_quad([-10.5, 10.5], [10.5, 10.5], [9.5, 1.0], [-9.5, 1.0], white_silk);
-    b.push_disc(-12.2, 7.6, 4.4, 12, white_silk, [2.25, 2.15, 2.18, 1.0]);
-    b.push_disc(12.2, 7.6, 4.4, 12, white_silk, [2.25, 2.15, 2.18, 1.0]);
-    b.push_line([-15.5, 4.8], [-9.5, 4.8], 2.2, ink_dark);
-    b.push_line([-15.0, 5.4], [-10.0, 5.4], 0.9, gold_trim);
-    b.push_line([9.5, 4.8], [15.5, 4.8], 2.2, ink_dark);
-    b.push_line([10.0, 5.4], [15.0, 5.4], 0.9, gold_trim);
-    b.push_quad([-2.2, 10.0], [2.2, 10.0], [2.2, 1.2], [-2.2, 1.2], ink_dark);
-    for &by in &[8.0_f32, 5.6, 3.2] {
-        b.push_disc(0.0, by, 0.95, 8, white_silk, white_silk);
-    }
-    b.push_tri([0.0, 9.6], [-5.8, 11.4], [-4.4, 6.2], crimson_bow);
-    b.push_tri([0.0, 9.6], [4.4, 6.2], [5.8, 11.4], crimson_bow);
-
-    // Sword of Hisou (`緋想の剣`): dark-bronze hilt + blazing golden-scarlet energy blade + crimson tassel
-    b.push_line([15.0, 3.5], [19.5, -2.5], 2.2, [0.55, 0.36, 0.28, 1.0]);
-    b.push_line([19.5, -2.5], [30.5, 24.5], 4.8, [2.95, 0.45, 0.25, 0.92]);
-    b.push_line([19.8, -1.8], [30.0, 24.0], 2.5, [3.15, 2.85, 0.72, 1.0]);
-    b.push_line([30.5, 24.5], [35.5, 19.0], 1.8, crimson_bow);
-
-    // Head, cerulean bangs & charcoal boater hat topped with twin pink-coral peaches + emerald leaves
-    b.push_disc(0.0, 16.5, 7.2, 18, [2.62, 2.48, 2.34, 1.0], [2.30, 2.12, 1.98, 1.0]);
-    b.push_disc(-2.5, 15.8, 1.25, 8, [2.55, 0.18, 0.28, 1.0], ink_dark);
-    b.push_disc(2.5, 15.8, 1.25, 8, [2.55, 0.18, 0.28, 1.0], ink_dark);
-    b.push_disc(0.0, 19.6, 8.6, 18, hair_cerulean, hair_cobalt);
-    b.push_quad([-8.8, 18.5], [-5.2, 18.5], [-7.2, 6.5], [-10.4, 7.5], hair_cerulean);
-    b.push_quad([5.2, 18.5], [8.8, 18.5], [10.4, 7.5], [7.2, 6.5], hair_cerulean);
-
-    // Charcoal boater hat + brim
-    b.push_quad([-14.5, 23.8], [13.5, 22.0], [12.5, 19.6], [-15.2, 21.4], hat_charcoal);
-    b.push_disc(-0.5, 25.0, 8.8, 18, hat_charcoal, [0.34, 0.30, 0.40, 1.0]);
-    // Emerald peach leaves sprouting on both sides
-    b.push_tri([-11.5, 25.5], [-19.5, 29.5], [-14.0, 23.0], leaf_green);
-    b.push_tri([-9.0, 28.5], [-14.5, 35.5], [-7.5, 31.0], leaf_green);
-    b.push_tri([6.5, 26.8], [15.5, 34.5], [11.5, 25.2], leaf_green);
-    b.push_tri([9.5, 25.8], [17.5, 29.0], [11.8, 23.2], leaf_green);
-    // Twin heavenly peaches (`天界の桃`) on left of hat
-    b.push_disc(-8.2, 26.8, 4.6, 14, peach_warm, peach_blush);
-    b.push_disc(-3.6, 25.2, 3.0, 12, peach_warm, peach_blush);
-    b.build()
-}
-
-/// Orbiting Celestial Keystone (`要石`) familiar surrounding Tenshi Hinanawi (matching DS Kaname Funnel).
-fn make_keystone_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    // Glowing Scarlet Weather crimson-gold aura ring around the floating stone
-    b.push_disc(0.0, 0.0, 16.5, 24, [2.75, 0.38, 0.52, 0.52], [0.45, 0.14, 1.25, 0.0]);
-    b.push_ring(10.8, 12.8, 24, [2.85, 1.85, 0.55, 0.85]);
-    // Chiseled faceted dark-granite Keystone monolith (diamond/hexagonal boulder)
-    let stone_dark = [0.22, 0.24, 0.30, 1.0];
-    let stone_mid = [0.56, 0.60, 0.68, 1.0];
-    let stone_lit = [1.05, 1.10, 1.22, 1.0];
-    b.push_tri([0.0, 11.5], [-9.2, 1.5], [0.0, -11.5], stone_mid);
-    b.push_tri([0.0, 11.5], [0.0, -11.5], [9.2, 1.5], stone_dark);
-    b.push_tri([0.0, 11.5], [-6.0, 3.2], [6.0, 3.2], stone_lit);
-    // Carved glowing scarlet celestial seal in center of the Keystone
-    b.push_disc(0.0, 0.5, 2.8, 12, [3.05, 0.55, 0.62, 1.0], [2.45, 0.25, 0.35, 0.85]);
-    b.build()
-}
-
 /// Eiki Shiki, Yamaxanadu silhouette (TH09 PoFV Final Boss, verified from THBWiki PoFV portrait & StB screenshots):
 /// solemn crimson-and-white Cleansed Crystal aura halo, flowing emerald-jade short hair,
 /// black pleated skirt under royal indigo-blue Yama tunic with 5 rose-pink front buttons,
@@ -1892,93 +1560,6 @@ fn make_yama_mirror_orb_mesh() -> Mesh {
     b.build()
 }
 
-/// Suika Ibuki silhouette (TH07.5 IaMP Final Boss / StB EX-7 & EX-8, verified from 6 THBWiki images):
-/// radiant violet-crimson Oni mist halo, flowing golden-apricot wavy hair tied with white ribbon,
-/// huge crimson back bow behind her left horn & royal-purple bow on her right horn,
-/// twin massive sinuous tan-beige Oni horns (`鬼の角`) with coiled white ribbons,
-/// sleeveless white blouse with crimson collar tie, dark-plum studded waist belt, deep royal-violet
-/// flared skirt with white scroll hem, and three geometric Oni shackle charms (○ △ □) on chains!
-fn make_boss_suika_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let hair_amber = [2.85, 1.68, 0.58, 1.0];
-    let hair_deep = [2.15, 1.02, 0.28, 1.0];
-    let horn_tan = [2.28, 1.88, 1.32, 1.0];
-    let horn_shade = [1.52, 1.15, 0.72, 1.0];
-    let bow_crimson = [2.85, 0.18, 0.22, 1.0];
-    let bow_purple = [0.68, 0.22, 2.25, 1.0];
-    let skirt_violet = [0.78, 0.16, 1.85, 1.0];
-    let white_silk = [2.65, 2.60, 2.58, 1.0];
-    let belt_plum = [0.35, 0.12, 0.26, 1.0];
-    let gourd_gold = [2.65, 1.55, 0.28, 1.0];
-
-    // Radiant violet-crimson Oni mist halo behind Suika
-    b.push_disc(0.0, 4.0, 44.0, 36, [1.85, 0.42, 2.85, 0.44], [0.22, 0.35, 1.45, 0.0]);
-    b.push_ring(28.5, 31.2, 36, [2.75, 1.45, 0.45, 0.76]);
-
-    // Flowing golden-apricot long wavy hair cape + huge crimson bow behind left horn
-    b.push_tri([-2.0, 18.0], [-29.0, -8.0], [-10.0, -15.0], hair_amber);
-    b.push_tri([2.0, 18.0], [10.0, -15.0], [26.0, -6.0], hair_amber);
-    b.push_quad([-15.5, 16.0], [14.5, 16.0], [17.5, -13.0], [-19.5, -13.0], hair_deep);
-    b.push_tri([-5.0, 21.0], [-27.0, 29.0], [-23.0, 12.0], bow_crimson);
-    b.push_tri([-6.0, 20.0], [-24.0, 13.0], [-15.0, 4.0], bow_crimson);
-
-    // Deep royal-violet flared skirt with crisp white scroll trim
-    b.push_tri([0.0, 4.0], [-23.5, -21.0], [23.5, -21.0], skirt_violet);
-    b.push_line([-21.5, -18.5], [21.5, -18.5], 1.6, white_silk);
-
-    // Sleeveless white blouse + crimson neck tie + dark-plum studded belt
-    b.push_quad([-10.2, 10.5], [10.2, 10.5], [9.8, 0.5], [-9.8, 0.5], white_silk);
-    b.push_tri([0.0, 9.8], [-5.2, 11.2], [-3.8, 6.2], bow_crimson);
-    b.push_tri([0.0, 9.8], [3.8, 6.2], [5.2, 11.2], bow_crimson);
-    b.push_quad([-11.2, 1.5], [11.2, 1.5], [11.6, -1.8], [-11.6, -1.8], belt_plum);
-    for &bx in &[-7.5_f32, -2.5, 2.5, 7.5] {
-        b.push_disc(bx, -0.1, 1.05, 8, white_silk, belt_plum);
-    }
-
-    // Three iconic geometric Oni shackle charms (○ △ □) dangling on silver-white chains!
-    b.push_line([-12.5, 2.0], [-19.0, -11.0], 1.3, white_silk);
-    b.push_disc(-19.5, -13.5, 3.6, 14, [2.75, 0.32, 0.38, 1.0], white_silk); // Circle ○
-    b.push_line([0.0, -1.5], [0.0, -13.5], 1.3, white_silk);
-    b.push_tri([0.0, -12.0], [-4.2, -18.2], [4.2, -18.2], [0.35, 1.35, 2.95, 1.0]); // Triangle △
-    b.push_line([12.5, 2.0], [18.5, -10.5], 1.3, white_silk);
-    b.push_quad([15.5, -10.2], [22.2, -10.2], [22.2, -16.8], [15.5, -16.8], [2.85, 0.35, 0.35, 1.0]); // Square □
-
-    // Ibuki Gourd (`伊吹瓢`) tucked at viewer-right waist
-    b.push_disc(16.2, 3.8, 4.6, 14, gourd_gold, [1.85, 0.92, 0.16, 1.0]);
-    b.push_disc(17.8, 8.2, 3.0, 12, gourd_gold, [1.85, 0.92, 0.16, 1.0]);
-    b.push_line([14.2, 6.2], [20.2, 6.2], 1.4, bow_crimson);
-
-    // Head, amber eyes, golden bangs & twin massive sinuous Oni horns (`鬼の角`)
-    b.push_disc(0.0, 16.5, 7.2, 18, [2.62, 2.48, 2.34, 1.0], [2.30, 2.12, 1.98, 1.0]);
-    b.push_disc(-2.5, 15.8, 1.35, 8, [2.35, 1.15, 0.18, 1.0], [0.18, 0.08, 0.06, 1.0]);
-    b.push_disc(2.5, 15.8, 1.35, 8, [2.35, 1.15, 0.18, 1.0], [0.18, 0.08, 0.06, 1.0]);
-    b.push_disc(0.0, 19.6, 8.6, 18, hair_amber, hair_deep);
-
-    // Left sinuous horn (coiled with white ribbons)
-    b.push_line([-5.5, 22.0], [-12.5, 29.5], 4.2, horn_tan);
-    b.push_line([-12.5, 29.5], [-19.5, 36.5], 2.8, horn_shade);
-    b.push_line([-7.5, 25.0], [-10.8, 27.2], 1.5, white_silk);
-    b.push_line([-12.2, 29.8], [-15.2, 32.2], 1.5, white_silk);
-    // Right sinuous horn (tied with royal-purple bow!)
-    b.push_line([5.5, 22.0], [13.5, 28.8], 4.2, horn_tan);
-    b.push_line([13.5, 28.8], [20.0, 35.8], 2.8, horn_shade);
-    b.push_tri([14.0, 31.2], [8.5, 35.5], [10.5, 28.5], bow_purple);
-    b.push_tri([14.8, 31.2], [20.5, 33.0], [18.5, 28.2], bow_purple);
-    b.build()
-}
-
-/// Orbiting Mini-Suika Oni Chain & Mist Orb familiar (`鬼群・鎖玉`).
-fn make_oni_chain_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    // Swirling blue-violet Oni mist aura
-    b.push_disc(0.0, 0.0, 16.0, 24, [1.55, 0.52, 2.95, 0.52], [0.22, 0.45, 1.85, 0.0]);
-    b.push_ring(10.2, 12.6, 24, [2.75, 1.65, 0.48, 0.90]);
-    // Geometric inner triangle-in-circle charm
-    b.push_tri([0.0, 9.2], [-8.0, -5.2], [8.0, -5.2], [2.85, 0.35, 0.42, 0.95]);
-    b.push_disc(0.0, 0.0, 4.2, 14, [3.05, 2.95, 3.15, 1.0], [0.45, 1.45, 2.95, 0.95]);
-    b.build()
-}
-
 /// Keiki Haniyasushin silhouette (WBaWC Final Boss — verified from THBWiki official portrait):
 /// sweeping kiln-flame crescent aura (pale gold -> orange -> crimson), cerulean wavy hair,
 /// deep forest-green sculptor's headscarf with lime ruffled trim, bright golden-yellow dress with
@@ -2074,89 +1655,6 @@ fn make_haniwa_idol_orb_mesh() -> Mesh {
     b.push_disc(-2.2, 4.8, 1.15, 8, hollow, hollow);
     b.push_disc(2.2, 4.8, 1.15, 8, hollow, hollow);
     b.push_disc(0.0, 1.8, 1.35, 8, hollow, hollow);
-    b.build()
-}
-
-/// Shinmyoumaru Sukuna silhouette (DDC Stage 6 Final Boss — verified from THBWiki official portrait):
-/// crimson-rainbow miracle aura, salmon-vermilion autumn-leaf kimono with black/gold criss-cross obi,
-/// gleaming silver Sewing Needle in right hand, golden-green pine-motif Miracle Mallet with lime tassels
-/// in left hand, short periwinkle-indigo hair, and upside-down black lacquer soup bowl hat (`お椀`)
-/// with warm vermilion interior & golden crescent-moon maki-e trim.
-fn make_boss_shinmyoumaru_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let bowl_black = [0.10, 0.10, 0.14, 1.0];
-    let bowl_vermilion = [2.65, 0.68, 0.16, 1.0];
-    let gold_makie = [3.0, 2.55, 0.42, 1.0];
-    let hair_indigo = [0.78, 0.72, 2.35, 1.0];
-    let hair_deep = [0.42, 0.36, 1.65, 1.0];
-    let kimono_coral = [2.85, 0.68, 0.56, 1.0];
-    let kimono_deep = [2.15, 0.24, 0.34, 1.0];
-    let obi_black = [0.12, 0.10, 0.14, 1.0];
-    let needle_silver = [2.45, 2.95, 3.10, 1.0];
-    let mallet_gold = [2.95, 2.55, 0.26, 1.0];
-    let mallet_pine = [0.22, 2.15, 0.48, 1.0];
-    let mallet_red = [2.65, 0.22, 0.22, 1.0];
-    let lime_cord = [1.55, 2.85, 0.35, 1.0];
-
-    // Crimson-violet miracle aura + rainbow ring behind Shinmyoumaru
-    b.push_disc(0.0, 2.0, 42.0, 36, [2.35, 0.28, 0.42, 0.44], [0.45, 0.12, 1.45, 0.0]);
-    b.push_ring(28.5, 31.2, 36, [2.75, 0.45, 1.85, 0.74]);
-
-    // Salmon-vermilion kimono skirt & flowing sleeves + black/gold obi
-    b.push_tri([0.0, 8.0], [-22.0, -20.0], [22.0, -20.0], kimono_coral);
-    b.push_tri([0.0, 4.0], [-14.0, -19.0], [14.0, -19.0], kimono_deep);
-    // Wide flared kimono sleeves
-    b.push_tri([-8.0, 10.0], [-25.0, 6.0], [-19.0, -6.0], kimono_coral);
-    b.push_tri([8.0, 10.0], [24.0, 6.0], [20.0, -6.0], kimono_coral);
-    // Black kimono collar + black obi with golden X-embroidery
-    b.push_line([-5.0, 11.5], [0.0, 5.5], 2.2, obi_black);
-    b.push_line([5.0, 11.5], [0.0, 5.5], 2.2, obi_black);
-    b.push_quad([-10.5, 2.8], [10.5, 2.8], [11.2, -2.4], [-11.2, -2.4], obi_black);
-    b.push_line([-8.5, 2.0], [-3.0, -1.8], 1.1, gold_makie);
-    b.push_line([-3.0, 2.0], [-8.5, -1.8], 1.1, gold_makie);
-    b.push_line([3.0, 2.0], [8.5, -1.8], 1.1, gold_makie);
-    b.push_line([8.5, 2.0], [3.0, -1.8], 1.1, gold_makie);
-
-    // Gleaming Silver Sewing Needle (`輝く針`) held in right hand (viewer-left)
-    b.push_line([-21.0, 22.0], [-32.0, -20.0], 2.4, needle_silver);
-    b.push_ring(3.2, 4.4, 14, needle_silver); // subtle hilt ring glint
-    b.push_disc(-20.2, 23.0, 3.2, 12, needle_silver, [0.45, 1.85, 2.45, 0.9]);
-
-    // Iconic Golden Miracle Mallet (`打ち出の小槌`) with pine motif & lime tassels (viewer-right)
-    b.push_line([16.5, 7.5], [24.5, 15.0], 3.2, mallet_gold);
-    b.push_quad([21.5, 21.5], [31.5, 15.0], [26.5, 8.2], [16.5, 14.8], mallet_gold);
-    b.push_disc(24.0, 15.0, 3.0, 10, mallet_pine, mallet_gold);
-    b.push_disc(29.0, 11.8, 3.2, 10, mallet_red, mallet_gold);
-    b.push_line([20.0, 10.5], [28.0, -6.5], 1.3, lime_cord);
-    b.push_line([20.0, 10.5], [33.0, -2.0], 1.3, lime_cord);
-
-    // Head, indigo eyes & short periwinkle-indigo bob hair
-    b.push_disc(0.0, 16.0, 7.2, 18, [2.64, 2.48, 2.34, 1.0], [2.32, 2.12, 1.98, 1.0]);
-    b.push_disc(-2.5, 15.2, 1.45, 8, hair_deep, [0.12, 0.08, 0.25, 1.0]);
-    b.push_disc(2.5, 15.2, 1.45, 8, hair_deep, [0.12, 0.08, 0.25, 1.0]);
-    b.push_disc(0.0, 19.2, 8.4, 18, hair_indigo, hair_deep);
-
-    // Upside-down Black Lacquer Soup Bowl Hat (`お椀`) with warm vermilion lining & gold crescent
-    b.push_tri([0.0, 31.5], [-17.5, 17.5], [17.5, 17.5], bowl_black);
-    b.push_quad([-17.5, 17.5], [17.5, 17.5], [15.5, 15.2], [-15.5, 15.2], bowl_vermilion);
-    b.push_quad([-7.5, 31.5], [7.5, 31.5], [9.0, 29.0], [-9.0, 29.0], bowl_black); // bowl base rim
-    b.push_disc(4.5, 22.8, 2.0, 10, gold_makie, bowl_black); // golden crescent moon accent
-    b.push_disc(-6.5, 22.0, 1.6, 8, gold_makie, bowl_black);
-    b.build()
-}
-
-/// Orbiting Miracle Mallet Reversing Sigil familiar (from TH14 Shinmyoumaru portrait:
-/// crimson flame ring enclosing twin magenta nodes and blue/pink curved reversal arcs).
-fn make_mallet_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    b.push_disc(0.0, 0.0, 16.5, 24, [2.55, 0.24, 0.55, 0.52], [0.95, 0.08, 0.22, 0.0]);
-    b.push_ring(10.5, 13.0, 24, [2.75, 0.22, 0.32, 0.92]);
-    // Upper cobalt-blue & lower hot-magenta miracle arcs + twin violet nodes
-    b.push_tri([0.0, 10.0], [-7.5, 4.5], [7.5, 4.5], [0.32, 0.65, 3.05, 0.96]);
-    b.push_tri([0.0, -10.0], [-7.5, -4.5], [7.5, -4.5], [3.05, 0.25, 1.95, 0.96]);
-    b.push_disc(-6.8, 0.0, 3.0, 12, [2.65, 0.35, 3.05, 1.0], [1.45, 0.15, 2.25, 0.9]);
-    b.push_disc(6.8, 0.0, 3.0, 12, [2.65, 0.35, 3.05, 1.0], [1.45, 0.15, 2.25, 0.9]);
-    b.push_disc(0.0, 0.0, 3.8, 12, [3.1, 3.1, 3.1, 1.0], [2.4, 2.6, 3.0, 0.85]);
     b.build()
 }
 
@@ -2435,101 +1933,6 @@ fn make_hell_moon_orb_mesh() -> Mesh {
     b.build()
 }
 
-/// Seija Kijin silhouette (verified from THBWiki DDC official portrait):
-/// magenta-violet rebellious spirit aura, raised right arm with orange wrist cuff,
-/// jet-black messy hair with crimson-red top streak, pure-white side streak & twin pale-blue
-/// amanojaku horns, ruby-crimson eyes, crimson jagged-arrow collar scarf, ice-white short-sleeved
-/// tunic, royal-blue waist bow, and iconic layered charcoal/crimson/jet-black arrow-chevron skirt.
-fn make_boss_seija_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let jet = [0.06, 0.06, 0.10, 1.0];
-    let charcoal = [0.34, 0.34, 0.40, 1.0];
-    let crimson = [3.05, 0.18, 0.22, 1.0];
-    let white = [2.90, 2.94, 3.00, 1.0];
-    let ice_white = [2.42, 2.74, 2.82, 1.0];
-    let royal_blue = [0.32, 0.26, 2.85, 1.0];
-    let horn_blue = [1.45, 1.95, 2.85, 1.0];
-    let skin = [2.72, 2.58, 2.38, 1.0];
-    let cuff_orange = [2.85, 1.48, 0.42, 1.0];
-    let sandal_purple = [1.45, 0.42, 2.25, 1.0];
-
-    // Rebellious magenta-violet amanojaku spirit aura flame behind Seija
-    b.push_disc(0.0, 2.0, 44.0, 36, [2.15, 0.24, 2.65, 0.40], [1.15, 0.08, 1.85, 0.0]);
-    b.push_ring(28.5, 31.0, 36, [2.95, 0.26, 0.44, 0.72]);
-
-    // Bare legs & purple-strapped wooden wedge sandals below skirt
-    b.push_quad([-6.5, -16.0], [-2.0, -16.0], [-4.5, -27.5], [-8.8, -27.5], skin);
-    b.push_quad([2.0, -16.0], [6.8, -16.0], [6.0, -28.0], [1.4, -28.0], skin);
-    b.push_quad([-9.2, -26.2], [-4.0, -26.2], [-4.4, -28.5], [-9.6, -28.5], sandal_purple);
-    b.push_quad([1.0, -26.6], [6.4, -26.6], [6.2, -29.0], [0.8, -29.0], sandal_purple);
-
-    // Iconic layered arrow-chevron skirt:
-    // 1) Outer ice-white flared dress base
-    b.push_tri([0.0, 10.5], [-16.5, -14.5], [16.5, -14.5], ice_white);
-    // 2) Jagged jet-black pointed-petal hem triangles
-    for i in 0..5 {
-        let cx = -13.0 + (i as f32) * 6.5;
-        b.push_tri([cx - 3.6, -11.5], [cx + 3.6, -11.5], [cx, -20.5], jet);
-        b.push_disc(cx, -16.5, 0.85, 6, white, white);
-    }
-    // 3) Interlocked crimson-red upward/downward arrow chevron band
-    for i in 0..4 {
-        let cx = -9.8 + (i as f32) * 6.5;
-        b.push_tri([cx - 3.8, -13.5], [cx + 3.8, -13.5], [cx, -7.2], crimson);
-    }
-    // 4) Upper charcoal downward chevron accents
-    for i in 0..4 {
-        let cx = -9.5 + (i as f32) * 6.3;
-        b.push_tri([cx - 2.6, -5.2], [cx + 2.6, -5.2], [cx, -11.2], charcoal);
-    }
-
-    // Crisp royal-blue waist sash & signature left-hip bow
-    b.push_quad([-9.2, 1.8], [9.2, 1.8], [10.0, -0.8], [-10.0, -0.8], royal_blue);
-    b.push_tri([-5.0, 0.5], [-12.5, 4.2], [-12.0, -3.6], royal_blue);
-    b.push_tri([-5.0, 0.5], [-1.5, 3.8], [-1.8, -3.2], royal_blue);
-
-    // Raised viewer-right arm in rebellious gesture with orange wrist cuff!
-    b.push_line([7.2, 9.8], [21.5, 22.8], 3.4, skin);
-    b.push_disc(17.8, 19.4, 2.2, 8, cuff_orange, cuff_orange);
-
-    // Crimson collar scarf with jagged black/white arrow trim
-    b.push_tri([0.0, 12.8], [-9.6, 5.2], [6.8, 5.2], crimson);
-    b.push_tri([-5.5, 6.5], [-1.5, 6.5], [-3.5, 2.8], jet);
-    b.push_tri([-1.5, 6.5], [2.5, 6.5], [0.5, 2.8], white);
-
-    // Messy chin-length jet-black hair behind head + iconic crimson & pure-white streaks!
-    b.push_disc(-1.5, 18.8, 10.2, 20, jet, jet);
-    b.push_tri([-10.5, 19.0], [-16.5, 9.5], [-6.5, 11.5], jet);
-    b.push_tri([7.5, 19.0], [12.5, 10.5], [4.5, 12.0], jet);
-    // Bold pure-white hair streak on side
-    b.push_tri([-4.5, 22.0], [-11.0, 10.5], [-6.8, 10.8], white);
-    // Bold crimson-red hair streak on crown
-    b.push_tri([-6.5, 24.8], [3.0, 26.8], [-1.2, 22.2], crimson);
-    // Twin tiny pale-blue amanojaku horns peeking from hair
-    b.push_tri([-8.2, 21.8], [-11.5, 26.2], [-5.2, 24.2], horn_blue);
-    b.push_tri([2.5, 25.8], [5.8, 30.2], [6.4, 24.4], horn_blue);
-
-    // Face & piercing ruby-crimson eyes
-    b.push_disc(0.5, 17.6, 6.8, 18, skin, [2.36, 2.20, 2.00, 1.0]);
-    b.push_disc(-2.0, 17.2, 1.65, 8, crimson, [1.35, 0.05, 0.12, 1.0]);
-    b.push_disc(2.8, 17.8, 1.65, 8, crimson, [1.35, 0.05, 0.12, 1.0]);
-    b.build()
-}
-
-/// Orbiting Amanojaku Flip-Arrow Mirror Crest (`amanojaku_arrow_orb`, DDC Stage 5).
-fn make_amanojaku_arrow_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    // Luminous violet-crimson looking-glass halo
-    b.push_disc(0.0, 0.0, 17.5, 24, [2.45, 0.25, 2.85, 0.52], [1.55, 0.08, 1.95, 0.0]);
-    b.push_ring(12.2, 14.4, 8, [3.05, 0.24, 0.34, 0.96]);
-    b.push_disc(0.0, 0.0, 12.0, 8, [0.16, 0.12, 0.28, 0.94], [0.38, 0.14, 0.56, 0.94]);
-    // Opposed twin flip-arrows (↑ crimson & ↓ ivory-white)
-    b.push_tri([0.0, 9.5], [-5.2, 1.5], [5.2, 1.5], [3.10, 0.26, 0.32, 1.0]);
-    b.push_tri([0.0, -9.5], [-5.2, -1.5], [5.2, -1.5], [2.95, 2.95, 3.05, 1.0]);
-    b.push_disc(0.0, 0.0, 2.4, 10, [3.15, 3.15, 3.20, 1.0], [2.45, 0.45, 2.85, 0.8]);
-    b.build()
-}
-
 /// Rin Kaenbyou / Orin silhouette (verified from THBWiki SA official portrait):
 /// crimson hellfire aura, pointed black cat ears with crimson inner ears, fiery crimson-red
 /// bangs & twin long crimson braids tied with black bows, ruby eyes, ruffled forest-green
@@ -2615,168 +2018,6 @@ fn make_vengeful_spirit_orb_mesh() -> Mesh {
     b.push_disc(0.0, 0.0, 6.4, 16, [3.05, 3.10, 3.20, 1.0], [2.25, 2.55, 3.05, 1.0]);
     b.push_disc(-2.1, 0.8, 1.4, 8, [0.12, 0.35, 1.95, 1.0], [0.12, 0.35, 1.95, 1.0]);
     b.push_disc(2.1, 0.8, 1.4, 8, [0.12, 0.35, 1.95, 1.0], [0.12, 0.35, 1.95, 1.0]);
-    b.build()
-}
-
-/// Raiko Horikawa silhouette (verified from THBWiki DDC Extra official portrait — 40-Boss Milestone!):
-/// perched atop her giant dusty-rose floral bass drum with mahogany rim & 8 golden brass lugs,
-/// crimson-red wavy bob hair & ruby eyes, crisp white coat & skirt over black-and-red plaid shirt
-/// and bright magenta necktie, wooden drumsticks raised in left hand, dark-indigo boots with
-/// bass-drum pedal beaters, and a crimson elliptical halo carrying hexagonal thunder taiko pads.
-fn make_boss_raiko_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let mahogany = [1.15, 0.16, 0.14, 1.0];
-    let drumhead = [2.12, 1.72, 1.78, 1.0];
-    let drum_center = [2.42, 2.08, 2.14, 1.0];
-    let gold_lug = [2.95, 2.62, 0.35, 1.0];
-    let crimson = [2.95, 0.24, 0.28, 1.0];
-    let hair_red = [2.55, 0.44, 0.44, 1.0];
-    let hair_deep = [1.75, 0.22, 0.26, 1.0];
-    let white_coat = [2.85, 2.88, 2.98, 1.0];
-    let plaid_dark = [0.18, 0.08, 0.12, 1.0];
-    let tie_magenta = [2.65, 0.42, 2.55, 1.0];
-    let boot_indigo = [0.28, 0.18, 0.44, 1.0];
-    let skin = [2.74, 2.58, 2.38, 1.0];
-    let wood = [2.25, 1.92, 1.35, 1.0];
-
-    // Electric thunder-gold & crimson drum halo aura behind Raiko
-    b.push_disc(0.0, 0.0, 45.0, 36, [2.75, 0.48, 0.28, 0.34], [2.45, 1.85, 0.18, 0.0]);
-    b.push_ring(29.0, 31.4, 36, [3.05, 0.24, 0.28, 0.78]);
-
-    // Giant circular bass drum underneath Raiko's seat!
-    b.push_disc(-2.0, -14.0, 16.8, 28, mahogany, mahogany);
-    b.push_disc(-2.0, -14.0, 14.8, 28, drum_center, drumhead);
-    // 8 golden brass tension lugs around bass drum rim
-    for k in 0..8 {
-        let ang = (k as f32 / 8.0) * std::f32::consts::TAU;
-        let lx = -2.0 + ang.cos() * 15.8;
-        let ly = -14.0 + ang.sin() * 15.8;
-        b.push_disc(lx, ly, 2.2, 6, gold_lug, [1.95, 1.55, 0.15, 1.0]);
-    }
-
-    // Floating crimson taiko-pad halo behind shoulders (4 hexagonal dark-crimson pads with gold rims!)
-    for &(px, py) in &[(-21.0_f32, 10.5), (-18.0, 22.0), (19.5, 22.5), (22.5, 11.5)] {
-        b.push_disc(px, py, 5.8, 6, gold_lug, gold_lug);
-        b.push_disc(px, py, 4.7, 6, crimson, [0.45, 0.05, 0.08, 1.0]);
-    }
-
-    // Legs & dark-indigo boots with red laces hanging over the right edge of the bass drum
-    b.push_quad([4.0, -2.0], [9.0, -2.0], [14.5, -14.5], [10.0, -14.5], skin);
-    b.push_quad([8.0, -1.0], [13.2, -1.0], [19.5, -12.5], [15.0, -12.5], skin);
-    b.push_disc(13.5, -16.5, 4.2, 10, boot_indigo, boot_indigo);
-    b.push_disc(19.0, -14.5, 4.2, 10, boot_indigo, boot_indigo);
-
-    // Crisp pure-white drummer coat & skirt + black-and-red plaid shirt + bright magenta necktie!
-    b.push_tri([0.0, 12.0], [-11.5, -4.5], [12.5, -4.5], white_coat);
-    b.push_quad([-4.5, 12.2], [4.5, 12.2], [5.2, 1.5], [-5.2, 1.5], plaid_dark);
-    b.push_line([-4.0, 8.2], [4.0, 8.2], 1.2, crimson);
-    b.push_line([-4.2, 4.8], [4.2, 4.8], 1.2, crimson);
-    b.push_tri([0.0, 12.0], [-2.0, 3.2], [2.0, 3.2], tie_magenta);
-    b.push_quad([-6.0, 2.0], [6.0, 2.0], [6.4, 0.0], [-6.4, 0.0], [0.08, 0.08, 0.12, 1.0]);
-
-    // Left hand raised holding twin wooden drumsticks!
-    b.push_line([7.2, 8.0], [10.5, 16.5], 2.8, skin);
-    b.push_line([9.5, 14.0], [6.5, 25.5], 1.6, wood);
-    b.push_line([10.8, 14.0], [12.5, 25.8], 1.6, wood);
-
-    // Head, warm crimson wavy bob hair & ruby eyes
-    b.push_disc(0.0, 18.8, 7.2, 18, skin, [2.38, 2.22, 2.00, 1.0]);
-    b.push_disc(0.0, 21.8, 8.4, 18, hair_red, hair_deep);
-    b.push_disc(-2.5, 18.2, 1.55, 8, crimson, [1.25, 0.06, 0.12, 1.0]);
-    b.push_disc(2.5, 18.2, 1.55, 8, crimson, [1.25, 0.06, 0.12, 1.0]);
-    b.build()
-}
-
-/// Orbiting Hexagonal Crimson-Lacquer Thunder Taiko Drum Pad (`taiko_drum_orb`, DDC Extra).
-fn make_taiko_drum_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    // Electric thunder-gold glow & hexagonal crimson-lacquer taiko drumhead
-    b.push_disc(0.0, 0.0, 17.5, 24, [3.05, 2.35, 0.25, 0.48], [2.65, 0.35, 0.18, 0.0]);
-    b.push_disc(0.0, 0.0, 12.6, 6, [0.14, 0.05, 0.07, 1.0], [0.14, 0.05, 0.07, 1.0]);
-    b.push_disc(0.0, 0.0, 10.6, 6, [3.05, 0.22, 0.26, 1.0], [1.45, 0.08, 0.12, 1.0]);
-    b.push_ring(10.8, 12.6, 6, [3.05, 2.65, 0.32, 0.96]);
-    // Luminous primal-beat spark core
-    b.push_disc(0.0, 0.0, 3.4, 10, [3.15, 3.10, 2.55, 1.0], [2.95, 2.25, 0.35, 0.8]);
-    b.build()
-}
-
-/// Mamizou Futatsuiwa silhouette (verified from THBWiki TD Extra official portrait):
-/// giant fluffy dark-brown & warm-tan striped tanuki tail behind right shoulder, pointed
-/// dark-brown tanuki ears topped with a vibrant emerald transformation leaf, fluffy chestnut
-/// bob hair, round silver spectacles & emerald eye, olive-tan sleeveless tunic with dusty-mauve
-/// lace collar, tucked white account ledger & ceramic sake bottle with amber stopper, and
-/// deep russet-maroon puffy skirt decorated with golden-tan wave swirls!
-fn make_boss_mamizou_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let tail_dark = [0.62, 0.24, 0.16, 1.0];
-    let tail_tan = [1.82, 1.48, 0.96, 1.0];
-    let leaf_green = [0.55, 2.65, 0.62, 1.0];
-    let leaf_dark = [0.18, 1.42, 0.28, 1.0];
-    let hair_brown = [1.45, 0.68, 0.56, 1.0];
-    let hair_deep = [0.78, 0.28, 0.24, 1.0];
-    let tunic_olive = [1.88, 1.66, 0.98, 1.0];
-    let collar_mauve = [2.05, 1.62, 1.64, 1.0];
-    let skirt_russet = [1.48, 0.42, 0.36, 1.0];
-    let skirt_dark = [0.78, 0.18, 0.16, 1.0];
-    let skin = [2.68, 2.64, 2.34, 1.0];
-    let sake_white = [2.62, 2.66, 2.74, 1.0];
-    let amber = [2.85, 1.85, 0.24, 1.0];
-
-    // Full harvest-moon crimson-amber tanuki aura behind Mamizou
-    b.push_disc(0.0, 2.0, 44.0, 36, [2.65, 0.46, 0.28, 0.36], [2.45, 1.72, 0.52, 0.0]);
-    b.push_ring(28.5, 31.2, 36, [2.95, 0.42, 0.32, 0.78]);
-
-    // GIANT fluffy striped tanuki tail sweeping behind her right side!
-    b.push_disc(14.5, 12.5, 15.0, 20, tail_dark, tail_dark);
-    b.push_disc(15.5, 18.5, 11.8, 18, tail_tan, tail_tan);
-    b.push_disc(14.0, 24.5, 9.8, 18, tail_dark, tail_dark);
-    b.push_disc(12.0, 4.5, 13.5, 18, tail_tan, tail_tan);
-    b.push_disc(9.5, -3.5, 11.5, 18, tail_dark, tail_dark);
-
-    // Puffy deep russet-maroon skirt with golden-tan wave accents & lilac bloomers
-    b.push_disc(-4.0, -16.5, 4.2, 10, collar_mauve, collar_mauve);
-    b.push_disc(4.0, -16.5, 4.2, 10, collar_mauve, collar_mauve);
-    b.push_disc(0.0, -8.5, 14.2, 22, skirt_russet, skirt_dark);
-    b.push_disc(-7.5, -9.5, 4.2, 10, tail_tan, tail_tan);
-    b.push_disc(7.8, -10.0, 3.8, 10, tail_tan, tail_tan);
-
-    // Olive-tan sleeveless tunic, mauve lace shoulder collar, sake bottle & ledger at waist
-    b.push_tri([0.0, 12.5], [-10.0, -3.5], [10.0, -3.5], tunic_olive);
-    b.push_quad([-11.8, 10.5], [11.8, 10.5], [8.5, 6.2], [-8.5, 6.2], collar_mauve);
-    // White account ledger (left waist) & ceramic sake tokkuri with amber stopper (right waist)
-    b.push_quad([-7.2, 2.2], [-1.8, 2.8], [-1.2, -5.2], [-6.8, -5.8], sake_white);
-    b.push_disc(5.2, -1.8, 4.4, 14, sake_white, [2.15, 2.20, 2.28, 1.0]);
-    b.push_disc(3.5, 2.4, 1.8, 8, amber, amber);
-
-    // Pointed dark-brown tanuki ears behind head
-    b.push_tri([-5.5, 21.5], [-9.2, 31.2], [-1.5, 24.5], tail_dark);
-    b.push_tri([5.5, 21.5], [9.2, 31.0], [1.5, 24.5], tail_dark);
-
-    // Fluffy chestnut bob hair, face, round silver spectacles & emerald eye
-    b.push_disc(0.0, 20.5, 9.8, 20, hair_brown, hair_deep);
-    b.push_disc(0.0, 18.2, 7.0, 18, skin, [2.36, 2.28, 2.02, 1.0]);
-    // Round silver-rimmed spectacles (centered discs!)
-    b.push_disc(-2.7, 18.0, 2.4, 12, [0.35, 0.45, 0.42, 1.0], [0.35, 0.45, 0.42, 1.0]);
-    b.push_disc(-2.7, 18.0, 1.8, 12, skin, skin);
-    b.push_disc(2.8, 18.0, 2.4, 12, [0.35, 0.45, 0.42, 1.0], [0.35, 0.45, 0.42, 1.0]);
-    b.push_disc(2.8, 18.0, 1.8, 12, leaf_green, [0.22, 0.95, 0.45, 1.0]);
-
-    // Iconic vibrant emerald-green transformation leaf perched atop her head!
-    b.push_tri([-7.8, 24.5], [4.5, 29.8], [1.2, 23.8], leaf_green);
-    b.push_line([-5.5, 25.0], [5.8, 30.2], 0.85, leaf_dark);
-    b.build()
-}
-
-/// Orbiting Bake-Danuki Transformation Leaf & Full-Moon Emblem (`tanuki_leaf_orb`, TD Extra).
-fn make_tanuki_leaf_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    // Luminous emerald-gold transformation glow
-    b.push_disc(0.0, 0.0, 17.5, 24, [0.55, 2.85, 0.88, 0.50], [2.65, 1.85, 0.35, 0.0]);
-    b.push_ring(10.8, 12.6, 24, [2.95, 2.45, 0.68, 0.90]);
-    // Stylized vivid emerald tanuki leaf silhouette inside ring
-    b.push_tri([-8.5, -4.5], [8.8, 6.2], [2.2, -7.8], [0.42, 2.95, 0.65, 1.0]);
-    b.push_tri([-8.5, -4.5], [8.8, 6.2], [-3.2, 7.2], [0.78, 3.10, 0.92, 1.0]);
-    b.push_line([-9.5, -5.2], [9.5, 6.8], 1.1, [0.14, 1.35, 0.28, 1.0]);
     b.build()
 }
 
@@ -3366,75 +2607,6 @@ fn make_murasa_anchor_orb_mesh() -> Mesh {
     b.build()
 }
 
-/// Mononobe no Futo silhouette (TH13 TD Stage 5 Boss, verified from THBWiki `portrait.png`):
-/// tall tilted navy-indigo `eboshi` court cap wrapped in crisp white cords & trailing white ribbons,
-/// silver-gray wavy ponytail hair, pure white Taoist `suikan` tunic with twin dark-burgundy pom-poms,
-/// wide sleeves lined in saffron-amber & sea-teal with green right cord and crimson left cord,
-/// deep royal indigo skirt over white petticoat, and navy boots with golden cords!
-fn make_boss_futo_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let eboshi_navy = [0.16, 0.18, 0.56, 1.0];
-    let white_robe = [2.88, 2.92, 3.04, 1.0];
-    let skirt_indigo = [0.24, 0.18, 0.62, 1.0];
-    let sleeve_amber = [2.85, 1.55, 0.18, 1.0];
-    let sleeve_teal = [0.12, 1.25, 1.28, 1.0];
-    let hair_silver = [1.85, 1.92, 1.98, 1.0];
-    let cord_green = [0.28, 1.95, 0.35, 1.0];
-    let cord_red = [2.95, 0.22, 0.28, 1.0];
-    let pom_dark = [0.42, 0.08, 0.10, 1.0];
-    let skin = [2.84, 2.74, 2.52, 1.0];
-
-    // Fiery Taoist Feng Shui aura behind Futo
-    b.push_disc(0.0, 2.0, 45.0, 36, [2.45, 1.15, 0.25, 0.34], [0.65, 0.25, 1.10, 0.0]);
-    b.push_ring(29.0, 31.6, 36, [2.85, 1.65, 0.32, 0.78]);
-
-    // Trailing green cord (right sleeve / viewer's left) & crimson cord (left sleeve / viewer's right)
-    b.push_line([-17.0, 8.0], [-34.0, 12.0], 1.6, cord_green);
-    b.push_line([-17.0, 6.0], [-33.0, 2.0], 1.5, cord_green);
-    b.push_line([17.0, 5.0], [34.0, 9.0], 1.6, cord_red);
-    b.push_line([17.0, 3.0], [32.0, -4.0], 1.5, cord_red);
-
-    // Deep indigo skirt + white petticoat + white front tabard
-    b.push_tri([0.0, 4.0], [-18.5, -18.5], [18.5, -18.5], skirt_indigo);
-    b.push_quad([-15.0, -19.5], [15.0, -19.5], [13.5, -16.8], [-13.5, -16.8], white_robe);
-    b.push_quad([-8.5, -1.0], [8.5, -1.0], [10.0, -14.5], [-10.0, -14.5], white_robe);
-
-    // Wide billowing white Taoist `suikan` tunic & saffron-amber/teal lined sleeves
-    b.push_quad([-19.5, 12.0], [-6.0, 12.0], [-9.0, -1.0], [-18.5, 3.0], white_robe);
-    b.push_line([-19.5, 11.5], [-10.0, 12.5], 2.2, sleeve_amber);
-    b.push_line([-19.0, 9.6], [-10.5, 10.6], 1.6, sleeve_teal);
-    b.push_quad([6.0, 11.5], [19.5, 8.5], [17.5, -2.5], [7.5, 0.5], white_robe);
-    b.push_line([8.5, 1.5], [18.0, -2.0], 2.2, sleeve_amber);
-    b.push_line([9.0, 3.2], [18.5, -0.2], 1.6, sleeve_teal);
-    b.push_quad([-9.5, 12.5], [9.5, 12.5], [8.8, -1.5], [-8.8, -1.5], white_robe);
-    // Twin dark burgundy chest pom-pom clasps
-    b.push_disc(0.0, 8.2, 2.3, 12, pom_dark, [0.15, 0.03, 0.04, 1.0]);
-    b.push_disc(0.0, 3.8, 1.7, 10, pom_dark, [0.15, 0.03, 0.04, 1.0]);
-
-    // Silver-gray hair, face & tall tilted navy `eboshi` cap with criss-cross white cords!
-    b.push_disc(0.0, 18.6, 8.4, 18, hair_silver, [1.25, 1.30, 1.36, 1.0]);
-    b.push_disc(0.0, 17.8, 6.5, 18, skin, [2.46, 2.38, 2.22, 1.0]);
-    b.push_quad([-7.2, 23.2], [7.2, 23.2], [6.2, 20.2], [-6.2, 20.2], hair_silver);
-    b.push_disc(-2.4, 17.8, 1.55, 10, [0.22, 0.24, 0.28, 1.0], [0.08, 0.08, 0.10, 1.0]);
-    b.push_disc(2.4, 17.8, 1.55, 10, [0.22, 0.24, 0.28, 1.0], [0.08, 0.08, 0.10, 1.0]);
-    // Tall tilted navy `eboshi` hat + criss-cross white cord + trailing white ribbons
-    b.push_quad([-6.0, 22.8], [6.2, 22.8], [8.5, 36.5], [-2.5, 36.5], eboshi_navy);
-    b.push_line([-5.0, 25.5], [7.2, 28.5], 1.1, white_robe);
-    b.push_line([-3.8, 30.5], [7.8, 25.5], 1.1, white_robe);
-    b.push_line([6.0, 24.5], [22.0, 18.0], 1.2, white_robe);
-    b.build()
-}
-
-/// Orbiting luminous ceramic Feng Shui Sake Plate (`futo_plate_orb`, TD Stage 5).
-fn make_futo_plate_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    b.push_disc(0.0, 0.0, 18.0, 24, [0.55, 1.15, 3.05, 0.48], [0.20, 0.45, 1.65, 0.0]);
-    b.push_disc(0.0, 0.0, 10.2, 22, [3.10, 3.12, 3.20, 1.0], [2.45, 2.55, 2.95, 1.0]);
-    b.push_ring(7.6, 9.6, 22, [0.42, 0.72, 2.85, 0.95]);
-    b.push_disc(0.0, 0.0, 4.0, 14, [2.95, 1.85, 0.35, 0.95], [2.25, 0.85, 0.18, 0.95]);
-    b.build()
-}
-
 /// Saki Kurokoma silhouette (TH17 WBaWC Extra Boss · 50-Boss Half-Century Milestone!, verified from
 /// THBWiki `portrait.png`): sweeping glossy obsidian-black Pegasus wings & horse-tail plumes,
 /// saddle-brown Western cowboy hat, short black hair & crimson eyes, pale ice-mint neckerchief,
@@ -3582,74 +2754,6 @@ fn make_yuugi_sake_orb_mesh() -> Mesh {
     b.push_disc(0.0, 0.0, 10.2, 20, [2.55, 0.18, 0.20, 1.0], [1.45, 0.08, 0.12, 1.0]);
     b.push_ring(7.8, 10.0, 20, [3.15, 2.55, 0.40, 0.96]);
     b.push_disc(0.0, 0.0, 5.2, 14, [3.05, 2.65, 2.15, 1.0], [2.85, 0.32, 0.28, 1.0]);
-    b.build()
-}
-
-/// Seiga Kaku silhouette (TH13 Ten Desires Stage 4 Boss, verified from `portrait.png`):
-/// deep cerulean wavy bob & twin top hair loops pierced diagonally by her bronze-gold
-/// wall-piercing hairpin with golden tassel, pale floating hagoromo scarf, mint-turquoise
-/// ruffled floral dress, cream-ivory open Taoist vest with dark-indigo border trim, and
-/// emerald-green waist bow with a red-white camellia clasp!
-fn make_boss_seiga_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let hair_blue = [0.22, 0.85, 1.75, 1.0];
-    let hair_dark = [0.10, 0.42, 0.96, 1.0];
-    let dress_mint = [1.55, 2.45, 2.38, 1.0];
-    let dress_shade = [1.05, 1.85, 1.82, 1.0];
-    let vest_cream = [2.75, 2.68, 2.42, 1.0];
-    let trim_indigo = [0.24, 0.42, 1.25, 1.0];
-    let scarf_pale = [2.45, 2.55, 2.68, 0.68];
-    let bow_green = [0.35, 2.35, 0.95, 1.0];
-    let clasp_red = [2.95, 0.28, 0.38, 1.0];
-    let pin_gold = [2.85, 2.05, 0.38, 1.0];
-    let skin = [2.80, 2.75, 2.45, 1.0];
-
-    // Luminous cyan-jade & crimson Taoist spirit-mandala aura behind Seiga
-    b.push_disc(0.0, 2.0, 47.0, 36, [0.32, 2.35, 2.55, 0.38], [0.85, 0.14, 0.32, 0.0]);
-    b.push_ring(30.5, 33.0, 36, [0.55, 2.75, 2.95, 0.82]);
-
-    // Floating sheer silver-white celestial hagoromo scarf drifting behind arms (`portrait.png`!)
-    b.push_line([-28.0, 6.0], [-12.0, 12.0], 4.5, scarf_pale);
-    b.push_line([12.0, 12.0], [28.0, 16.0], 4.5, scarf_pale);
-    b.push_line([-24.0, -8.0], [-10.0, -2.0], 3.8, scarf_pale);
-
-    // Mint-turquoise ruffled floral skirt (`portrait.png`!)
-    b.push_quad([-10.0, -1.0], [10.0, -1.0], [19.5, -20.5], [-19.5, -20.5], dress_mint);
-    b.push_line([-19.2, -20.0], [19.2, -20.0], 2.6, dress_shade);
-    // Mint puff-sleeve dress bodice + cream-ivory open Taoist vest with dark-indigo trim!
-    b.push_quad([-10.5, 11.8], [10.5, 11.8], [9.5, -1.5], [-9.5, -1.5], dress_mint);
-    b.push_quad([-10.2, 11.6], [-2.5, 11.6], [-3.2, -1.2], [-11.5, -1.2], vest_cream);
-    b.push_quad([2.5, 11.6], [10.2, 11.6], [11.5, -1.2], [3.2, -1.2], vest_cream);
-    b.push_line([-11.2, -0.8], [-3.0, -0.8], 2.0, trim_indigo);
-    b.push_line([3.0, -0.8], [11.2, -0.8], 2.0, trim_indigo);
-    b.push_line([-2.8, 11.6], [-3.2, -0.8], 1.6, trim_indigo);
-    b.push_line([2.8, 11.6], [3.2, -0.8], 1.6, trim_indigo);
-
-    // Emerald waist bow + red-white camellia flower clasp at belt (`portrait.png`!)
-    b.push_tri([-1.0, -1.2], [-7.0, -4.8], [-5.2, 1.2], bow_green);
-    b.push_tri([1.0, -1.2], [7.0, -4.8], [5.2, 1.2], bow_green);
-    b.push_disc(0.0, -1.2, 2.6, 12, [2.95, 2.95, 2.95, 1.0], clasp_red);
-    b.push_disc(0.0, -1.2, 1.2, 8, clasp_red, clasp_red);
-
-    // Head, cerulean wavy bob, twin top hair loops & diagonal wall-piercing golden hairpin!
-    b.push_disc(-4.2, 27.6, 4.6, 14, hair_blue, hair_dark);
-    b.push_disc(5.0, 26.2, 4.4, 14, hair_blue, hair_dark);
-    b.push_line([-16.5, 28.5], [15.0, 21.5], 2.0, pin_gold);
-    b.push_disc(-16.5, 28.5, 3.0, 10, pin_gold, [2.95, 2.95, 2.75, 1.0]);
-    b.push_disc(0.0, 18.2, 8.8, 18, hair_blue, hair_dark);
-    b.push_disc(0.0, 17.4, 6.5, 18, skin, [2.46, 2.40, 2.16, 1.0]);
-    b.push_disc(-2.4, 17.5, 1.6, 10, hair_dark, [0.06, 0.12, 0.25, 1.0]);
-    b.push_disc(2.4, 17.5, 1.6, 10, hair_dark, [0.06, 0.12, 0.25, 1.0]);
-    b.build()
-}
-
-/// Orbiting obsidian-crimson white-core Taoist Spirit Orb (`seiga_tao_orb`, TD Stage 4).
-fn make_seiga_tao_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    b.push_disc(0.0, 0.0, 20.0, 24, [1.85, 0.15, 0.25, 0.45], [0.05, 0.02, 0.04, 0.0]);
-    b.push_disc(0.0, 0.0, 11.5, 20, [0.04, 0.03, 0.06, 0.98], [0.18, 0.04, 0.08, 0.96]);
-    b.push_ring(10.0, 11.6, 20, [0.42, 2.65, 2.95, 0.85]);
-    b.push_disc(0.0, 0.0, 5.4, 16, [3.20, 3.25, 3.30, 1.0], [1.45, 2.85, 3.10, 0.95]);
     b.build()
 }
 
@@ -4581,179 +3685,6 @@ fn make_ichirin_cloud_orb_mesh() -> Mesh {
     b.build()
 }
 
-/// Kyouko Kasodani silhouette (`boss_kyouko`, Touhou 13 TD Stage 2 Boss):
-/// fuzzy white-lined yamabiko ears above mint-green bob hair, coral-orange & emerald temple
-/// dress with white trim, and iconic wooden bamboo broom framed by jade-cyan soundwave rings!
-fn make_boss_kyouko_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let hair_mint = [1.18, 2.55, 1.78, 1.0];
-    let hair_shade = [0.65, 1.75, 1.18, 1.0];
-    let dress_green = [0.34, 1.58, 0.72, 1.0];
-    let dress_coral = [2.75, 1.08, 0.58, 1.0];
-    let trim_white = [2.95, 2.96, 3.04, 1.0];
-    let broom_wood = [2.15, 1.55, 0.58, 1.0];
-    let skin = [2.92, 2.70, 2.50, 1.0];
-
-    // Concentric emerald-cyan soundwave aura behind Kyouko
-    b.push_disc(0.0, 4.0, 44.0, 36, [0.45, 2.55, 1.65, 0.34], [0.12, 0.85, 0.65, 0.0]);
-    b.push_ring(26.5, 28.6, 36, [0.85, 2.95, 2.15, 0.72]);
-    b.push_ring(34.0, 35.6, 36, [2.85, 2.45, 0.75, 0.52]);
-
-    // Iconic diagonal bamboo sweeping broom held behind/across silhouette
-    b.push_line([-26.0, -18.0], [22.0, 24.0], 2.0, broom_wood);
-    b.push_tri([-24.0, -16.0], [-34.0, -24.0], [-20.0, -28.0], [2.65, 2.15, 0.82, 0.96]);
-
-    // Coral-orange & emerald temple pinafore skirt with crisp white trim
-    b.push_tri([0.0, 8.0], [-19.5, -19.5], [19.5, -19.5], dress_green);
-    b.push_tri([0.0, 5.5], [-13.5, -17.0], [13.5, -17.0], dress_coral);
-    b.push_line([-18.5, -18.8], [18.5, -18.8], 2.2, trim_white);
-    b.push_quad([-10.5, 11.2], [10.5, 11.2], [9.2, 3.2], [-9.2, 3.2], trim_white);
-    b.push_quad([-6.8, 10.6], [6.8, 10.6], [6.0, 1.5], [-6.0, 1.5], dress_green);
-
-    // Tall fuzzy yamabiko dog ears (mint outer, bright white inner)
-    b.push_tri([-9.2, 20.5], [-2.5, 23.8], [-12.5, 34.5], hair_mint);
-    b.push_tri([-8.2, 21.8], [-4.0, 23.6], [-10.8, 31.6], trim_white);
-    b.push_tri([2.5, 23.8], [9.2, 20.5], [12.5, 34.5], hair_mint);
-    b.push_tri([4.0, 23.6], [8.2, 21.8], [10.8, 31.6], trim_white);
-
-    // Mint-green bob hair, face & warm amber-gold eyes
-    b.push_disc(0.0, 18.2, 9.2, 18, hair_mint, hair_shade);
-    b.push_disc(0.0, 16.5, 6.2, 18, skin, [2.56, 2.34, 2.12, 1.0]);
-    b.push_disc(-2.1, 16.8, 1.5, 10, [2.65, 1.45, 0.25, 1.0], [1.45, 0.65, 0.12, 1.0]);
-    b.push_disc(2.1, 16.8, 1.5, 10, [2.65, 1.45, 0.25, 1.0], [1.45, 0.65, 0.12, 1.0]);
-    b.build()
-}
-
-/// Orbiting Mountain Echo Acoustic-Wave Familiar (`kyouko_echo_orb`, TD Stage 2 — Kyouko).
-fn make_kyouko_echo_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    b.push_disc(0.0, 0.0, 19.0, 24, [0.45, 2.85, 1.75, 0.45], [0.15, 1.15, 0.72, 0.0]);
-    b.push_ring(12.2, 14.0, 24, [0.85, 3.05, 2.25, 0.88]);
-    b.push_ring(7.4, 9.2, 24, [2.95, 2.45, 0.62, 0.94]);
-    b.push_disc(0.0, 0.0, 4.4, 14, [3.10, 3.15, 2.95, 1.0], [0.55, 2.85, 1.65, 1.0]);
-    b.build()
-}
-
-/// Yoshika Miyako silhouette (`boss_yoshika`, Touhou 13 TD Stage 3 Boss):
-/// Qing mandarin cap with crimson button & hanging yellow Taoist paper talisman over lavender
-/// bangs, cerulean-indigo mandarin robe with pale-cyan cuffs, crimson-gold skirt & outstretched
-/// jiangshi arms framed by a violet-cyan graveyard soul aura!
-fn make_boss_yoshika_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let robe_indigo = [0.24, 0.36, 1.38, 1.0];
-    let robe_deep = [0.14, 0.20, 0.88, 1.0];
-    let cuff_cyan = [1.45, 2.45, 2.75, 1.0];
-    let skirt_crimson = [2.35, 0.28, 0.42, 1.0];
-    let talisman_gold = [3.05, 2.55, 0.42, 1.0];
-    let hair_lavender = [1.55, 1.48, 2.45, 1.0];
-    let cap_teal = [0.16, 0.52, 0.68, 1.0];
-    let skin = [2.58, 2.52, 2.66, 1.0];
-
-    // Graveyard violet-cyan desire spirit aura
-    b.push_disc(0.0, 4.0, 45.0, 36, [1.55, 0.45, 2.65, 0.36], [0.25, 0.85, 1.85, 0.0]);
-    b.push_ring(28.0, 30.2, 36, [0.55, 2.35, 2.95, 0.68]);
-
-    // Outstretched stiff jiangshi arms with pale-cyan wide cuffs
-    b.push_quad([-24.0, 8.5], [-8.0, 10.5], [-8.0, 4.5], [-24.0, 2.5], robe_indigo);
-    b.push_quad([8.0, 10.5], [24.0, 8.5], [24.0, 2.5], [8.0, 4.5], robe_indigo);
-    b.push_quad([-26.5, 9.0], [-21.5, 8.5], [-21.5, 2.2], [-26.5, 2.5], cuff_cyan);
-    b.push_quad([21.5, 8.5], [26.5, 9.0], [26.5, 2.5], [21.5, 2.2], cuff_cyan);
-
-    // Crimson pleated skirt & cerulean-indigo Qing mandarin tunic
-    b.push_tri([0.0, 6.0], [-19.5, -19.8], [19.5, -19.8], skirt_crimson);
-    b.push_line([-18.8, -19.2], [18.8, -19.2], 2.0, talisman_gold);
-    b.push_quad([-9.5, 11.5], [9.5, 11.5], [11.2, -5.5], [-11.2, -5.5], robe_indigo);
-    b.push_quad([-6.5, 10.0], [6.5, 10.0], [7.8, -4.5], [-7.8, -4.5], robe_deep);
-    // Crisp white frog-button clasps down the center
-    for &by in &[6.5_f32, 2.5, -1.5] {
-        b.push_line([-4.2, by], [4.2, by], 1.1, [2.85, 2.92, 3.05, 1.0]);
-    }
-
-    // Lavender bob hair, pale face & dark teal Qing mandarin cap with red top button
-    b.push_disc(0.0, 17.8, 9.2, 18, hair_lavender, [0.95, 0.88, 1.75, 1.0]);
-    b.push_disc(0.0, 16.2, 6.2, 18, skin, [2.15, 2.08, 2.28, 1.0]);
-    b.push_disc(-2.2, 16.2, 1.4, 8, [0.42, 0.85, 2.45, 1.0], [0.18, 0.35, 1.35, 1.0]);
-    b.push_disc(2.2, 16.2, 1.4, 8, [0.42, 0.85, 2.45, 1.0], [0.18, 0.35, 1.35, 1.0]);
-    b.push_disc(0.0, 23.2, 8.6, 16, cap_teal, [0.08, 0.28, 0.42, 1.0]);
-    b.push_disc(0.0, 29.5, 2.6, 10, [2.95, 0.24, 0.32, 1.0], [1.85, 0.12, 0.18, 1.0]);
-
-    // Iconic hanging golden yellow Taoist paper talisman (符) over forehead!
-    b.push_quad([-2.4, 24.5], [2.4, 24.5], [2.2, 14.5], [-2.2, 14.5], talisman_gold);
-    b.push_line([0.0, 22.8], [0.0, 16.2], 0.9, [2.85, 0.22, 0.26, 1.0]);
-    b.build()
-}
-
-/// Orbiting Jiangshi Talisman-Seal Familiar (`yoshika_talisman_orb`, TD Stage 3 — Yoshika).
-fn make_yoshika_talisman_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    b.push_disc(0.0, 0.0, 19.0, 24, [1.65, 0.42, 2.85, 0.48], [0.32, 0.12, 1.25, 0.0]);
-    b.push_ring(11.0, 13.0, 24, [0.45, 2.45, 2.95, 0.88]);
-    b.push_quad([-4.6, 8.5], [4.6, 8.5], [4.6, -8.5], [-4.6, -8.5], [3.05, 2.55, 0.42, 0.98]);
-    b.push_line([0.0, 6.2], [0.0, -6.2], 1.3, [2.95, 0.22, 0.26, 1.0]);
-    b.push_line([-2.6, 2.2], [2.6, 2.2], 1.0, [2.95, 0.22, 0.26, 1.0]);
-    b.build()
-}
-
-/// Soga no Tojiko silhouette (`boss_tojiko`, Touhou 13 TD Stage 5 Midboss — Milestone #70):
-/// legless translucent pale-mint phantom tail below emerald-teal & white Asuka court robe with
-/// gold obi sash, curly mint-green hair, traditional white/pale-blue court eboshi cap, and
-/// crackling jade-gold lightning arcs!
-fn make_boss_tojiko_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    let robe_teal = [0.24, 1.65, 1.25, 1.0];
-    let robe_deep = [0.12, 0.95, 0.78, 1.0];
-    let white = [2.92, 2.98, 3.06, 1.0];
-    let gold = [3.05, 2.52, 0.48, 1.0];
-    let hair_mint = [1.42, 2.68, 2.05, 1.0];
-    let ghost_tail = [1.95, 2.95, 2.68, 0.76];
-    let eboshi_blue = [1.45, 2.25, 2.95, 1.0];
-    let skin = [2.90, 2.72, 2.54, 1.0];
-
-    // Electric imperial-jade & storm-gold lightning aura
-    b.push_disc(0.0, 4.0, 46.0, 36, [0.42, 2.65, 1.75, 0.36], [0.15, 0.85, 0.65, 0.0]);
-    b.push_ring(28.5, 30.8, 36, gold);
-    // Crackling twin lightning arcs flanking Tojiko
-    b.push_line([-28.0, 22.0], [-18.0, 8.0], 1.6, gold);
-    b.push_line([-18.0, 8.0], [-25.0, -6.0], 1.6, [0.55, 2.95, 2.25, 0.92]);
-    b.push_line([28.0, 22.0], [18.0, 8.0], 1.6, gold);
-    b.push_line([18.0, 8.0], [25.0, -6.0], 1.6, [0.55, 2.95, 2.25, 0.92]);
-
-    // Iconic legless tapering phantom ghost tail below her robe!
-    b.push_tri([-11.0, -14.0], [11.0, -14.0], [3.5, -31.5], ghost_tail);
-    b.push_tri([-6.0, -15.0], [6.0, -15.0], [2.5, -28.0], white);
-
-    // Emerald-teal & white Asuka-era court robe with crisp white wide sleeves & golden obi
-    b.push_tri([0.0, 8.5], [-19.0, -16.0], [19.0, -16.0], robe_teal);
-    b.push_tri([0.0, 6.0], [-13.5, -14.5], [13.5, -14.5], robe_deep);
-    b.push_quad([-16.5, 10.5], [16.5, 10.5], [13.5, 1.5], [-13.5, 1.5], white);
-    b.push_quad([-8.8, 11.2], [8.8, 11.2], [7.6, -1.0], [-7.6, -1.0], robe_teal);
-    b.push_quad([-10.2, 0.5], [10.2, 0.5], [11.2, -3.2], [-11.2, -3.2], gold);
-
-    // Curly pale-mint bob hair, face & emerald eyes
-    b.push_disc(0.0, 18.0, 9.6, 18, hair_mint, [0.85, 1.95, 1.45, 1.0]);
-    b.push_disc(0.0, 16.4, 6.0, 18, skin, [2.54, 2.34, 2.14, 1.0]);
-    b.push_disc(-2.1, 16.6, 1.5, 10, [0.28, 2.45, 1.25, 1.0], [0.12, 1.25, 0.65, 1.0]);
-    b.push_disc(2.1, 16.6, 1.5, 10, [0.28, 2.45, 1.25, 1.0], [0.12, 1.25, 0.65, 1.0]);
-
-    // Traditional white & sky-blue Asuka court eboshi cap perched atop her head!
-    b.push_quad([-7.2, 23.2], [7.2, 23.2], [5.4, 30.8], [-5.4, 30.8], white);
-    b.push_tri([-5.4, 30.8], [5.4, 30.8], [0.0, 34.8], eboshi_blue);
-    b.push_line([-7.0, 24.4], [7.0, 24.4], 1.4, gold);
-    b.build()
-}
-
-/// Orbiting Vengeful Thunder-Arrow Familiar (`tojiko_thunder_orb`, TD Stage 5 — Soga no Tojiko).
-fn make_tojiko_thunder_orb_mesh() -> Mesh {
-    let mut b = MeshBuilder::new();
-    b.push_disc(0.0, 0.0, 19.5, 24, [0.42, 2.95, 1.85, 0.48], [0.14, 1.05, 0.68, 0.0]);
-    b.push_ring(10.5, 12.6, 24, [3.05, 2.55, 0.52, 0.94]);
-    // Crisp forked thunderbolt arrow emblem inside the ghost ring
-    b.push_tri([0.0, 9.5], [-4.8, 0.8], [4.8, 0.8], [0.55, 3.05, 2.15, 1.0]);
-    b.push_tri([0.0, -9.5], [-4.8, -0.8], [4.8, -0.8], [3.05, 2.65, 0.58, 1.0]);
-    b.push_disc(0.0, 0.0, 3.2, 12, [3.15, 3.15, 3.05, 1.0], [0.65, 2.95, 2.15, 1.0]);
-    b.build()
-}
-
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -5319,20 +4250,12 @@ pub fn init_assets(
         lunar_seal: meshes.add(make_lunar_seal_mesh()),
         third_eye_orb: meshes.add(make_third_eye_orb_mesh()),
         onbashira_orb: meshes.add(make_onbashira_orb_mesh()),
-        taoist_wheel_orb: meshes.add(make_taoist_wheel_orb_mesh()),
-        backdoor_orb: meshes.add(make_backdoor_orb_mesh()),
-        keystone_orb: meshes.add(make_keystone_orb_mesh()),
         yama_mirror_orb: meshes.add(make_yama_mirror_orb_mesh()),
-        oni_chain_orb: meshes.add(make_oni_chain_orb_mesh()),
         haniwa_idol_orb: meshes.add(make_haniwa_idol_orb_mesh()),
-        mallet_orb: meshes.add(make_mallet_orb_mesh()),
         market_card_orb: meshes.add(make_market_card_orb_mesh()),
         tengu_leaf_orb: meshes.add(make_tengu_leaf_orb_mesh()),
         hell_moon_orb: meshes.add(make_hell_moon_orb_mesh()),
-        amanojaku_arrow_orb: meshes.add(make_amanojaku_arrow_orb_mesh()),
         vengeful_spirit_orb: meshes.add(make_vengeful_spirit_orb_mesh()),
-        taiko_drum_orb: meshes.add(make_taiko_drum_orb_mesh()),
-        tanuki_leaf_orb: meshes.add(make_tanuki_leaf_orb_mesh()),
         dragon_star_orb: meshes.add(make_dragon_star_orb_mesh()),
         dream_soul_orb: meshes.add(make_dream_soul_orb_mesh()),
         pagoda_orb: meshes.add(make_pagoda_orb_mesh()),
@@ -5340,10 +4263,8 @@ pub fn init_assets(
         kappa_water_orb: meshes.add(make_kappa_water_orb_mesh()),
         sagume_orb: meshes.add(make_sagume_orb_mesh()),
         murasa_anchor_orb: meshes.add(make_murasa_anchor_orb_mesh()),
-        futo_plate_orb: meshes.add(make_futo_plate_orb_mesh()),
         saki_wing_orb: meshes.add(make_saki_wing_orb_mesh()),
         yuugi_sake_orb: meshes.add(make_yuugi_sake_orb_mesh()),
-        seiga_tao_orb: meshes.add(make_seiga_tao_orb_mesh()),
         momoyo_centipede_orb: meshes.add(make_momoyo_centipede_orb_mesh()),
         letty_crystal_orb: meshes.add(make_letty_crystal_orb_mesh()),
         chen_oni_orb: meshes.add(make_chen_oni_orb_mesh()),
@@ -5359,9 +4280,6 @@ pub fn init_assets(
         nazrin_pendulum_orb: meshes.add(make_nazrin_pendulum_orb_mesh()),
         kogasa_umbrella_orb: meshes.add(make_kogasa_umbrella_orb_mesh()),
         ichirin_cloud_orb: meshes.add(make_ichirin_cloud_orb_mesh()),
-        kyouko_echo_orb: meshes.add(make_kyouko_echo_orb_mesh()),
-        yoshika_talisman_orb: meshes.add(make_yoshika_talisman_orb_mesh()),
-        tojiko_thunder_orb: meshes.add(make_tojiko_thunder_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -5394,20 +4312,12 @@ pub fn init_assets(
         boss_eirin: meshes.add(make_boss_eirin_mesh()),
         boss_satori: meshes.add(make_boss_satori_mesh()),
         boss_kanako: meshes.add(make_boss_kanako_mesh()),
-        boss_miko: meshes.add(make_boss_miko_mesh()),
-        boss_okina: meshes.add(make_boss_okina_mesh()),
-        boss_tenshi: meshes.add(make_boss_tenshi_mesh()),
         boss_eiki: meshes.add(make_boss_eiki_mesh()),
-        boss_suika: meshes.add(make_boss_suika_mesh()),
         boss_keiki: meshes.add(make_boss_keiki_mesh()),
-        boss_shinmyoumaru: meshes.add(make_boss_shinmyoumaru_mesh()),
         boss_chimata: meshes.add(make_boss_chimata_mesh()),
         boss_aya: meshes.add(make_boss_aya_mesh()),
         boss_clownpiece: meshes.add(make_boss_clownpiece_mesh()),
-        boss_seija: meshes.add(make_boss_seija_mesh()),
         boss_orin: meshes.add(make_boss_orin_mesh()),
-        boss_raiko: meshes.add(make_boss_raiko_mesh()),
-        boss_mamizou: meshes.add(make_boss_mamizou_mesh()),
         boss_meiling: meshes.add(make_boss_meiling_mesh()),
         boss_doremy: meshes.add(make_boss_doremy_mesh()),
         boss_shou: meshes.add(make_boss_shou_mesh()),
@@ -5415,10 +4325,8 @@ pub fn init_assets(
         boss_nitori: meshes.add(make_boss_nitori_mesh()),
         boss_sagume: meshes.add(make_boss_sagume_mesh()),
         boss_murasa: meshes.add(make_boss_murasa_mesh()),
-        boss_futo: meshes.add(make_boss_futo_mesh()),
         boss_saki: meshes.add(make_boss_saki_mesh()),
         boss_yuugi: meshes.add(make_boss_yuugi_mesh()),
-        boss_seiga: meshes.add(make_boss_seiga_mesh()),
         boss_momoyo: meshes.add(make_boss_momoyo_mesh()),
         boss_letty: meshes.add(make_boss_letty_mesh()),
         boss_chen: meshes.add(make_boss_chen_mesh()),
@@ -5434,9 +4342,6 @@ pub fn init_assets(
         boss_nazrin: meshes.add(make_boss_nazrin_mesh()),
         boss_kogasa: meshes.add(make_boss_kogasa_mesh()),
         boss_ichirin: meshes.add(make_boss_ichirin_mesh()),
-        boss_kyouko: meshes.add(make_boss_kyouko_mesh()),
-        boss_yoshika: meshes.add(make_boss_yoshika_mesh()),
-        boss_tojiko: meshes.add(make_boss_tojiko_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

@@ -7,7 +7,7 @@ Play online: **https://lunaluteus.github.io/grimoire/**
 ## Design Principles
 
 - **Single Spell Card Practice Only**: Focused, clean, zero-latency retry (`R`), per-difficulty capture tracking, and deterministic 60Hz ECS simulation with WebGL2 HDR Bloom.
-- **LuaSTG Weekly Style Remixes**: Each entry adapts a specific named original Touhou Spell Card across **红·妖·永·风·地·星·绀** (EoSD / PCB / IN / MoF / SA / UFO / LoLK), verifying real sequential in-game screenshots and exact mechanics before designing its creative twist.
+- **LuaSTG Weekly Style Remixes**: Each entry adapts a specific named original Touhou Spell Card across **红-星 + 绀 + 鬼 + 虹** (EoSD / PCB / IN / PoFV / MoF / SA / UFO / LoLK / WBaWC / UM), verifying real sequential in-game screenshots and exact mechanics before designing its creative twist.
 - **Chronological Archive**: Entries are ordered by release date (newest first).
 
 ## Spell Card Index

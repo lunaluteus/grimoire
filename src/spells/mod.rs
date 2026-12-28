@@ -25,20 +25,12 @@ pub mod s24_izuna_gongen;
 pub mod s25_astronomical_entombing;
 pub mod s26_terrible_souvenir;
 pub mod s27_mountain_of_faith;
-pub mod s28_divine_spirit_mausoleum;
-pub mod s29_hidden_four_seasons;
-pub mod s30_scarlet_weather_rhapsody;
 pub mod s31_last_judgement;
-pub mod s32_million_demons;
 pub mod s33_idola_diabolus;
-pub mod s34_seven_issun_boshi;
 pub mod s35_asylum_of_danmaku;
 pub mod s36_peerless_wind_god;
 pub mod s37_apollo_hoax;
-pub mod s38_reverse_hierarchy;
 pub mod s39_needle_mountain;
-pub mod s40_pristine_beat;
-pub mod s41_ten_transformations;
 pub mod s42_rainbow_wind_chime;
 pub mod s43_eternal_spring_dream;
 pub mod s44_tiger_bishamonten;
@@ -46,10 +38,8 @@ pub mod s45_flower_land;
 pub mod s46_candid_friend;
 pub mod s47_wheel_of_fortune;
 pub mod s48_captain_murasa;
-pub mod s49_omiwa_legend;
 pub mod s50_shoutoku_pegasus;
 pub mod s51_three_steps_ooe;
-pub mod s52_wicked_hermit_tao;
 pub mod s53_dragon_eater;
 pub mod s54_crystallized_silver;
 pub mod s55_phoenix_spread_wings;
@@ -65,9 +55,6 @@ pub mod s64_green_eyed_jealousy;
 pub mod s65_little_dowser;
 pub mod s66_forgotten_umbrella;
 pub mod s67_sky_splitting_fist;
-pub mod s68_mountain_echo;
-pub mod s69_poison_nails;
-pub mod s70_gagoji_cyclone;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -82,24 +69,6 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
-        70 => SpellMeta {
-            base_hp: 13000.0,
-            time_limit: 104.0,
-            base_bonus: 18_800_000,
-            is_survival: false,
-        },
-        69 => SpellMeta {
-            base_hp: 12400.0,
-            time_limit: 100.0,
-            base_bonus: 17_400_000,
-            is_survival: false,
-        },
-        68 => SpellMeta {
-            base_hp: 11800.0,
-            time_limit: 98.0,
-            base_bonus: 16_400_000,
-            is_survival: false,
-        },
         67 => SpellMeta {
             base_hp: 12600.0,
             time_limit: 102.0,
@@ -190,12 +159,6 @@ pub fn spell_meta(spell_id: u32) -> SpellMeta {
             base_bonus: 18_500_000,
             is_survival: false,
         },
-        52 => SpellMeta {
-            base_hp: 12400.0,
-            time_limit: 100.0,
-            base_bonus: 16_400_000,
-            is_survival: false,
-        },
         51 => SpellMeta {
             base_hp: 12600.0,
             time_limit: 102.0,
@@ -206,12 +169,6 @@ pub fn spell_meta(spell_id: u32) -> SpellMeta {
             base_hp: 13200.0,
             time_limit: 105.0,
             base_bonus: 20_000_000,
-            is_survival: false,
-        },
-        49 => SpellMeta {
-            base_hp: 12400.0,
-            time_limit: 100.0,
-            base_bonus: 16_000_000,
             is_survival: false,
         },
         48 => SpellMeta {
@@ -256,28 +213,10 @@ pub fn spell_meta(spell_id: u32) -> SpellMeta {
             base_bonus: 13_800_000,
             is_survival: false,
         },
-        41 => SpellMeta {
-            base_hp: 12200.0,
-            time_limit: 100.0,
-            base_bonus: 14_500_000,
-            is_survival: false,
-        },
-        40 => SpellMeta {
-            base_hp: 12400.0,
-            time_limit: 102.0,
-            base_bonus: 15_000_000,
-            is_survival: false,
-        },
         39 => SpellMeta {
             base_hp: 11800.0,
             time_limit: 98.0,
             base_bonus: 13_000_000,
-            is_survival: false,
-        },
-        38 => SpellMeta {
-            base_hp: 11600.0,
-            time_limit: 96.0,
-            base_bonus: 12_800_000,
             is_survival: false,
         },
         37 => SpellMeta {
@@ -298,46 +237,16 @@ pub fn spell_meta(spell_id: u32) -> SpellMeta {
             base_bonus: 12_000_000,
             is_survival: false,
         },
-        34 => SpellMeta {
-            base_hp: 10800.0,
-            time_limit: 92.0,
-            base_bonus: 11_800_000,
-            is_survival: false,
-        },
         33 => SpellMeta {
             base_hp: 10600.0,
             time_limit: 92.0,
             base_bonus: 11_600_000,
             is_survival: false,
         },
-        32 => SpellMeta {
-            base_hp: 10400.0,
-            time_limit: 90.0,
-            base_bonus: 11_400_000,
-            is_survival: false,
-        },
         31 => SpellMeta {
             base_hp: 10300.0,
             time_limit: 90.0,
             base_bonus: 11_200_000,
-            is_survival: false,
-        },
-        30 => SpellMeta {
-            base_hp: 10200.0,
-            time_limit: 90.0,
-            base_bonus: 11_000_000,
-            is_survival: false,
-        },
-        29 => SpellMeta {
-            base_hp: 10000.0,
-            time_limit: 88.0,
-            base_bonus: 10_800_000,
-            is_survival: false,
-        },
-        28 => SpellMeta {
-            base_hp: 9900.0,
-            time_limit: 88.0,
-            base_bonus: 10_500_000,
             is_survival: false,
         },
         27 => SpellMeta {
@@ -517,9 +426,6 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
-        70 => s70_gagoji_cyclone::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        69 => s69_poison_nails::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        68 => s68_mountain_echo::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         67 => s67_sky_splitting_fist::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         66 => s66_forgotten_umbrella::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         65 => s65_little_dowser::step(commands, state, assets, player_pos, boss_pos, e_bullets),
@@ -535,10 +441,8 @@ pub fn update_active_spell(
         55 => s55_phoenix_spread_wings::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         54 => s54_crystallized_silver::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         53 => s53_dragon_eater::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        52 => s52_wicked_hermit_tao::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         51 => s51_three_steps_ooe::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         50 => s50_shoutoku_pegasus::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        49 => s49_omiwa_legend::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         48 => s48_captain_murasa::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         47 => s47_wheel_of_fortune::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         46 => s46_candid_friend::step(commands, state, assets, player_pos, boss_pos, e_bullets),
@@ -546,20 +450,12 @@ pub fn update_active_spell(
         44 => s44_tiger_bishamonten::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         43 => s43_eternal_spring_dream::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         42 => s42_rainbow_wind_chime::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        41 => s41_ten_transformations::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        40 => s40_pristine_beat::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         39 => s39_needle_mountain::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        38 => s38_reverse_hierarchy::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         37 => s37_apollo_hoax::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         36 => s36_peerless_wind_god::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         35 => s35_asylum_of_danmaku::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        34 => s34_seven_issun_boshi::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         33 => s33_idola_diabolus::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        32 => s32_million_demons::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         31 => s31_last_judgement::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        30 => s30_scarlet_weather_rhapsody::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        29 => s29_hidden_four_seasons::step(commands, state, assets, player_pos, boss_pos, e_bullets),
-        28 => s28_divine_spirit_mausoleum::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         27 => s27_mountain_of_faith::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         26 => s26_terrible_souvenir::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         25 => s25_astronomical_entombing::step(commands, state, assets, player_pos, boss_pos, e_bullets),
