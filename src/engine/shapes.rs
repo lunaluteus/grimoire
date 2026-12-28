@@ -119,6 +119,9 @@ pub struct DanmakuAssets {
     pub nazrin_pendulum_orb: Handle<Mesh>,
     pub kogasa_umbrella_orb: Handle<Mesh>,
     pub ichirin_cloud_orb: Handle<Mesh>,
+    pub kyouko_echo_orb: Handle<Mesh>,
+    pub yoshika_talisman_orb: Handle<Mesh>,
+    pub tojiko_thunder_orb: Handle<Mesh>,
 
     // Player & Boss visuals
     pub player_body: Handle<Mesh>,
@@ -192,6 +195,9 @@ pub struct DanmakuAssets {
     pub boss_nazrin: Handle<Mesh>,
     pub boss_kogasa: Handle<Mesh>,
     pub boss_ichirin: Handle<Mesh>,
+    pub boss_kyouko: Handle<Mesh>,
+    pub boss_yoshika: Handle<Mesh>,
+    pub boss_tojiko: Handle<Mesh>,
     pub boss_hexagram: Handle<Mesh>,
     pub boss_vortex_violet: Handle<Mesh>,
     pub solar_core: Handle<Mesh>,
@@ -4575,6 +4581,179 @@ fn make_ichirin_cloud_orb_mesh() -> Mesh {
     b.build()
 }
 
+/// Kyouko Kasodani silhouette (`boss_kyouko`, Touhou 13 TD Stage 2 Boss):
+/// fuzzy white-lined yamabiko ears above mint-green bob hair, coral-orange & emerald temple
+/// dress with white trim, and iconic wooden bamboo broom framed by jade-cyan soundwave rings!
+fn make_boss_kyouko_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let hair_mint = [1.18, 2.55, 1.78, 1.0];
+    let hair_shade = [0.65, 1.75, 1.18, 1.0];
+    let dress_green = [0.34, 1.58, 0.72, 1.0];
+    let dress_coral = [2.75, 1.08, 0.58, 1.0];
+    let trim_white = [2.95, 2.96, 3.04, 1.0];
+    let broom_wood = [2.15, 1.55, 0.58, 1.0];
+    let skin = [2.92, 2.70, 2.50, 1.0];
+
+    // Concentric emerald-cyan soundwave aura behind Kyouko
+    b.push_disc(0.0, 4.0, 44.0, 36, [0.45, 2.55, 1.65, 0.34], [0.12, 0.85, 0.65, 0.0]);
+    b.push_ring(26.5, 28.6, 36, [0.85, 2.95, 2.15, 0.72]);
+    b.push_ring(34.0, 35.6, 36, [2.85, 2.45, 0.75, 0.52]);
+
+    // Iconic diagonal bamboo sweeping broom held behind/across silhouette
+    b.push_line([-26.0, -18.0], [22.0, 24.0], 2.0, broom_wood);
+    b.push_tri([-24.0, -16.0], [-34.0, -24.0], [-20.0, -28.0], [2.65, 2.15, 0.82, 0.96]);
+
+    // Coral-orange & emerald temple pinafore skirt with crisp white trim
+    b.push_tri([0.0, 8.0], [-19.5, -19.5], [19.5, -19.5], dress_green);
+    b.push_tri([0.0, 5.5], [-13.5, -17.0], [13.5, -17.0], dress_coral);
+    b.push_line([-18.5, -18.8], [18.5, -18.8], 2.2, trim_white);
+    b.push_quad([-10.5, 11.2], [10.5, 11.2], [9.2, 3.2], [-9.2, 3.2], trim_white);
+    b.push_quad([-6.8, 10.6], [6.8, 10.6], [6.0, 1.5], [-6.0, 1.5], dress_green);
+
+    // Tall fuzzy yamabiko dog ears (mint outer, bright white inner)
+    b.push_tri([-9.2, 20.5], [-2.5, 23.8], [-12.5, 34.5], hair_mint);
+    b.push_tri([-8.2, 21.8], [-4.0, 23.6], [-10.8, 31.6], trim_white);
+    b.push_tri([2.5, 23.8], [9.2, 20.5], [12.5, 34.5], hair_mint);
+    b.push_tri([4.0, 23.6], [8.2, 21.8], [10.8, 31.6], trim_white);
+
+    // Mint-green bob hair, face & warm amber-gold eyes
+    b.push_disc(0.0, 18.2, 9.2, 18, hair_mint, hair_shade);
+    b.push_disc(0.0, 16.5, 6.2, 18, skin, [2.56, 2.34, 2.12, 1.0]);
+    b.push_disc(-2.1, 16.8, 1.5, 10, [2.65, 1.45, 0.25, 1.0], [1.45, 0.65, 0.12, 1.0]);
+    b.push_disc(2.1, 16.8, 1.5, 10, [2.65, 1.45, 0.25, 1.0], [1.45, 0.65, 0.12, 1.0]);
+    b.build()
+}
+
+/// Orbiting Mountain Echo Acoustic-Wave Familiar (`kyouko_echo_orb`, TD Stage 2 — Kyouko).
+fn make_kyouko_echo_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [0.45, 2.85, 1.75, 0.45], [0.15, 1.15, 0.72, 0.0]);
+    b.push_ring(12.2, 14.0, 24, [0.85, 3.05, 2.25, 0.88]);
+    b.push_ring(7.4, 9.2, 24, [2.95, 2.45, 0.62, 0.94]);
+    b.push_disc(0.0, 0.0, 4.4, 14, [3.10, 3.15, 2.95, 1.0], [0.55, 2.85, 1.65, 1.0]);
+    b.build()
+}
+
+/// Yoshika Miyako silhouette (`boss_yoshika`, Touhou 13 TD Stage 3 Boss):
+/// Qing mandarin cap with crimson button & hanging yellow Taoist paper talisman over lavender
+/// bangs, cerulean-indigo mandarin robe with pale-cyan cuffs, crimson-gold skirt & outstretched
+/// jiangshi arms framed by a violet-cyan graveyard soul aura!
+fn make_boss_yoshika_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let robe_indigo = [0.24, 0.36, 1.38, 1.0];
+    let robe_deep = [0.14, 0.20, 0.88, 1.0];
+    let cuff_cyan = [1.45, 2.45, 2.75, 1.0];
+    let skirt_crimson = [2.35, 0.28, 0.42, 1.0];
+    let talisman_gold = [3.05, 2.55, 0.42, 1.0];
+    let hair_lavender = [1.55, 1.48, 2.45, 1.0];
+    let cap_teal = [0.16, 0.52, 0.68, 1.0];
+    let skin = [2.58, 2.52, 2.66, 1.0];
+
+    // Graveyard violet-cyan desire spirit aura
+    b.push_disc(0.0, 4.0, 45.0, 36, [1.55, 0.45, 2.65, 0.36], [0.25, 0.85, 1.85, 0.0]);
+    b.push_ring(28.0, 30.2, 36, [0.55, 2.35, 2.95, 0.68]);
+
+    // Outstretched stiff jiangshi arms with pale-cyan wide cuffs
+    b.push_quad([-24.0, 8.5], [-8.0, 10.5], [-8.0, 4.5], [-24.0, 2.5], robe_indigo);
+    b.push_quad([8.0, 10.5], [24.0, 8.5], [24.0, 2.5], [8.0, 4.5], robe_indigo);
+    b.push_quad([-26.5, 9.0], [-21.5, 8.5], [-21.5, 2.2], [-26.5, 2.5], cuff_cyan);
+    b.push_quad([21.5, 8.5], [26.5, 9.0], [26.5, 2.5], [21.5, 2.2], cuff_cyan);
+
+    // Crimson pleated skirt & cerulean-indigo Qing mandarin tunic
+    b.push_tri([0.0, 6.0], [-19.5, -19.8], [19.5, -19.8], skirt_crimson);
+    b.push_line([-18.8, -19.2], [18.8, -19.2], 2.0, talisman_gold);
+    b.push_quad([-9.5, 11.5], [9.5, 11.5], [11.2, -5.5], [-11.2, -5.5], robe_indigo);
+    b.push_quad([-6.5, 10.0], [6.5, 10.0], [7.8, -4.5], [-7.8, -4.5], robe_deep);
+    // Crisp white frog-button clasps down the center
+    for &by in &[6.5_f32, 2.5, -1.5] {
+        b.push_line([-4.2, by], [4.2, by], 1.1, [2.85, 2.92, 3.05, 1.0]);
+    }
+
+    // Lavender bob hair, pale face & dark teal Qing mandarin cap with red top button
+    b.push_disc(0.0, 17.8, 9.2, 18, hair_lavender, [0.95, 0.88, 1.75, 1.0]);
+    b.push_disc(0.0, 16.2, 6.2, 18, skin, [2.15, 2.08, 2.28, 1.0]);
+    b.push_disc(-2.2, 16.2, 1.4, 8, [0.42, 0.85, 2.45, 1.0], [0.18, 0.35, 1.35, 1.0]);
+    b.push_disc(2.2, 16.2, 1.4, 8, [0.42, 0.85, 2.45, 1.0], [0.18, 0.35, 1.35, 1.0]);
+    b.push_disc(0.0, 23.2, 8.6, 16, cap_teal, [0.08, 0.28, 0.42, 1.0]);
+    b.push_disc(0.0, 29.5, 2.6, 10, [2.95, 0.24, 0.32, 1.0], [1.85, 0.12, 0.18, 1.0]);
+
+    // Iconic hanging golden yellow Taoist paper talisman (符) over forehead!
+    b.push_quad([-2.4, 24.5], [2.4, 24.5], [2.2, 14.5], [-2.2, 14.5], talisman_gold);
+    b.push_line([0.0, 22.8], [0.0, 16.2], 0.9, [2.85, 0.22, 0.26, 1.0]);
+    b.build()
+}
+
+/// Orbiting Jiangshi Talisman-Seal Familiar (`yoshika_talisman_orb`, TD Stage 3 — Yoshika).
+fn make_yoshika_talisman_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.0, 24, [1.65, 0.42, 2.85, 0.48], [0.32, 0.12, 1.25, 0.0]);
+    b.push_ring(11.0, 13.0, 24, [0.45, 2.45, 2.95, 0.88]);
+    b.push_quad([-4.6, 8.5], [4.6, 8.5], [4.6, -8.5], [-4.6, -8.5], [3.05, 2.55, 0.42, 0.98]);
+    b.push_line([0.0, 6.2], [0.0, -6.2], 1.3, [2.95, 0.22, 0.26, 1.0]);
+    b.push_line([-2.6, 2.2], [2.6, 2.2], 1.0, [2.95, 0.22, 0.26, 1.0]);
+    b.build()
+}
+
+/// Soga no Tojiko silhouette (`boss_tojiko`, Touhou 13 TD Stage 5 Midboss — Milestone #70):
+/// legless translucent pale-mint phantom tail below emerald-teal & white Asuka court robe with
+/// gold obi sash, curly mint-green hair, traditional white/pale-blue court eboshi cap, and
+/// crackling jade-gold lightning arcs!
+fn make_boss_tojiko_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    let robe_teal = [0.24, 1.65, 1.25, 1.0];
+    let robe_deep = [0.12, 0.95, 0.78, 1.0];
+    let white = [2.92, 2.98, 3.06, 1.0];
+    let gold = [3.05, 2.52, 0.48, 1.0];
+    let hair_mint = [1.42, 2.68, 2.05, 1.0];
+    let ghost_tail = [1.95, 2.95, 2.68, 0.76];
+    let eboshi_blue = [1.45, 2.25, 2.95, 1.0];
+    let skin = [2.90, 2.72, 2.54, 1.0];
+
+    // Electric imperial-jade & storm-gold lightning aura
+    b.push_disc(0.0, 4.0, 46.0, 36, [0.42, 2.65, 1.75, 0.36], [0.15, 0.85, 0.65, 0.0]);
+    b.push_ring(28.5, 30.8, 36, gold);
+    // Crackling twin lightning arcs flanking Tojiko
+    b.push_line([-28.0, 22.0], [-18.0, 8.0], 1.6, gold);
+    b.push_line([-18.0, 8.0], [-25.0, -6.0], 1.6, [0.55, 2.95, 2.25, 0.92]);
+    b.push_line([28.0, 22.0], [18.0, 8.0], 1.6, gold);
+    b.push_line([18.0, 8.0], [25.0, -6.0], 1.6, [0.55, 2.95, 2.25, 0.92]);
+
+    // Iconic legless tapering phantom ghost tail below her robe!
+    b.push_tri([-11.0, -14.0], [11.0, -14.0], [3.5, -31.5], ghost_tail);
+    b.push_tri([-6.0, -15.0], [6.0, -15.0], [2.5, -28.0], white);
+
+    // Emerald-teal & white Asuka-era court robe with crisp white wide sleeves & golden obi
+    b.push_tri([0.0, 8.5], [-19.0, -16.0], [19.0, -16.0], robe_teal);
+    b.push_tri([0.0, 6.0], [-13.5, -14.5], [13.5, -14.5], robe_deep);
+    b.push_quad([-16.5, 10.5], [16.5, 10.5], [13.5, 1.5], [-13.5, 1.5], white);
+    b.push_quad([-8.8, 11.2], [8.8, 11.2], [7.6, -1.0], [-7.6, -1.0], robe_teal);
+    b.push_quad([-10.2, 0.5], [10.2, 0.5], [11.2, -3.2], [-11.2, -3.2], gold);
+
+    // Curly pale-mint bob hair, face & emerald eyes
+    b.push_disc(0.0, 18.0, 9.6, 18, hair_mint, [0.85, 1.95, 1.45, 1.0]);
+    b.push_disc(0.0, 16.4, 6.0, 18, skin, [2.54, 2.34, 2.14, 1.0]);
+    b.push_disc(-2.1, 16.6, 1.5, 10, [0.28, 2.45, 1.25, 1.0], [0.12, 1.25, 0.65, 1.0]);
+    b.push_disc(2.1, 16.6, 1.5, 10, [0.28, 2.45, 1.25, 1.0], [0.12, 1.25, 0.65, 1.0]);
+
+    // Traditional white & sky-blue Asuka court eboshi cap perched atop her head!
+    b.push_quad([-7.2, 23.2], [7.2, 23.2], [5.4, 30.8], [-5.4, 30.8], white);
+    b.push_tri([-5.4, 30.8], [5.4, 30.8], [0.0, 34.8], eboshi_blue);
+    b.push_line([-7.0, 24.4], [7.0, 24.4], 1.4, gold);
+    b.build()
+}
+
+/// Orbiting Vengeful Thunder-Arrow Familiar (`tojiko_thunder_orb`, TD Stage 5 — Soga no Tojiko).
+fn make_tojiko_thunder_orb_mesh() -> Mesh {
+    let mut b = MeshBuilder::new();
+    b.push_disc(0.0, 0.0, 19.5, 24, [0.42, 2.95, 1.85, 0.48], [0.14, 1.05, 0.68, 0.0]);
+    b.push_ring(10.5, 12.6, 24, [3.05, 2.55, 0.52, 0.94]);
+    // Crisp forked thunderbolt arrow emblem inside the ghost ring
+    b.push_tri([0.0, 9.5], [-4.8, 0.8], [4.8, 0.8], [0.55, 3.05, 2.15, 1.0]);
+    b.push_tri([0.0, -9.5], [-4.8, -0.8], [4.8, -0.8], [3.05, 2.65, 0.58, 1.0]);
+    b.push_disc(0.0, 0.0, 3.2, 12, [3.15, 3.15, 3.05, 1.0], [0.65, 2.95, 2.15, 1.0]);
+    b.build()
+}
+
 /// Kaguya Houraisan silhouette: jet-black Hime-cut long hair, blush-pink silk blouse, crimson-burgundy kimono skirt & floating 5-colored Hourai Jeweled Branch (IN Stage 6B).
 fn make_boss_kaguya_mesh() -> Mesh {
     let mut b = MeshBuilder::new();
@@ -5180,6 +5359,9 @@ pub fn init_assets(
         nazrin_pendulum_orb: meshes.add(make_nazrin_pendulum_orb_mesh()),
         kogasa_umbrella_orb: meshes.add(make_kogasa_umbrella_orb_mesh()),
         ichirin_cloud_orb: meshes.add(make_ichirin_cloud_orb_mesh()),
+        kyouko_echo_orb: meshes.add(make_kyouko_echo_orb_mesh()),
+        yoshika_talisman_orb: meshes.add(make_yoshika_talisman_orb_mesh()),
+        tojiko_thunder_orb: meshes.add(make_tojiko_thunder_orb_mesh()),
 
         player_body: meshes.add(make_player_body_mesh()),
         player_hitbox: meshes.add(make_player_hitbox_mesh()),
@@ -5252,6 +5434,9 @@ pub fn init_assets(
         boss_nazrin: meshes.add(make_boss_nazrin_mesh()),
         boss_kogasa: meshes.add(make_boss_kogasa_mesh()),
         boss_ichirin: meshes.add(make_boss_ichirin_mesh()),
+        boss_kyouko: meshes.add(make_boss_kyouko_mesh()),
+        boss_yoshika: meshes.add(make_boss_yoshika_mesh()),
+        boss_tojiko: meshes.add(make_boss_tojiko_mesh()),
         boss_hexagram: meshes.add(make_hexagram_mesh()),
         boss_vortex_violet: meshes.add(make_vortex_violet_mesh()),
         solar_core: meshes.add(make_solar_core_mesh()),

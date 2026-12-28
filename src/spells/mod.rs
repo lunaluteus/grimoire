@@ -65,6 +65,9 @@ pub mod s64_green_eyed_jealousy;
 pub mod s65_little_dowser;
 pub mod s66_forgotten_umbrella;
 pub mod s67_sky_splitting_fist;
+pub mod s68_mountain_echo;
+pub mod s69_poison_nails;
+pub mod s70_gagoji_cyclone;
 
 use crate::engine::{shapes::DanmakuAssets, BombOrb, Boss, EnemyBullet, Player, PlayerBullet, PracticeState};
 use bevy::prelude::*;
@@ -79,6 +82,24 @@ pub struct SpellMeta {
 
 pub fn spell_meta(spell_id: u32) -> SpellMeta {
     match spell_id {
+        70 => SpellMeta {
+            base_hp: 13000.0,
+            time_limit: 104.0,
+            base_bonus: 18_800_000,
+            is_survival: false,
+        },
+        69 => SpellMeta {
+            base_hp: 12400.0,
+            time_limit: 100.0,
+            base_bonus: 17_400_000,
+            is_survival: false,
+        },
+        68 => SpellMeta {
+            base_hp: 11800.0,
+            time_limit: 98.0,
+            base_bonus: 16_400_000,
+            is_survival: false,
+        },
         67 => SpellMeta {
             base_hp: 12600.0,
             time_limit: 102.0,
@@ -496,6 +517,9 @@ pub fn update_active_spell(
     >,
 ) {
     match state.spell_id {
+        70 => s70_gagoji_cyclone::step(commands, state, assets, player_pos, boss_pos, e_bullets),
+        69 => s69_poison_nails::step(commands, state, assets, player_pos, boss_pos, e_bullets),
+        68 => s68_mountain_echo::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         67 => s67_sky_splitting_fist::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         66 => s66_forgotten_umbrella::step(commands, state, assets, player_pos, boss_pos, e_bullets),
         65 => s65_little_dowser::step(commands, state, assets, player_pos, boss_pos, e_bullets),
